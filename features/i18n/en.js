@@ -280,6 +280,9 @@ export const english = {
   newPasswordNotMatch: "New Password and Confirm Password must not be same",
   passwordChangedSuccessfully: "Password Changed Successfully",
   passwordChangedSuccessfullyDescription: "Your password has been changed successfully.",
+  passwordChangedSignInAgain:
+    "Your password has been changed. For your security you have been signed out on all devices: please log in again with your new password.",
+  passwordChangeFailed: "Could not change your password. Please try again.",
   notificationTitle: "Notifications",
   noNotifications: "No notifications yet",
   noNotificationsDescription: "When you get notifications, they'll show up here",
@@ -1114,6 +1117,8 @@ export const english = {
   cancel_request_description:
     "The provider will be told you no longer need this service. This cannot be undone.",
   booking_cancelled_success: "Your request has been cancelled",
+  booking_update_failed: "Could not update the booking. Please try again.",
+  provider_booking_cancelled_success: "Booking cancelled. The customer has been told.",
   booking_cancel_failed: "Could not cancel the request. Please try again.",
   cancel_booking_title: "Cancel Booking?",
   cancel_booking_description:
@@ -1854,4 +1859,10 @@ export const english = {
   bk_none_cta: "Clear search",
   businessInfoUpdated: "Business Info Updated",
   businessInfoUpdatedDesc: "Your business information has been successfully updated.",
+  // Pull to refresh (list screens on phones)
+  pull_to_refresh: "Pull to refresh",
+  release_to_refresh: "Release to refresh",
+  refreshing: "Refreshing…",
+  // List your business: the sample dashboard illustration
+  example_dashboard: "Example dashboard",
 };

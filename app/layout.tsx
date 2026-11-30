@@ -1,3 +1,4 @@
+import { ViewTransition } from "react";
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans, Mukta } from "next/font/google";
 import { SpeedInsights } from "@vercel/speed-insights/next";
@@ -202,7 +203,12 @@ export default function RootLayout({
             store, services, business listings) emit their own via
             lib/seo/breadcrumbs.ts. A single sitewide "Home"-only entry would
             duplicate/conflict with those page-specific breadcrumbs. */}
-        <Providers>{children}</Providers>
+        <Providers>
+          {/* In-app taps between screens cross-fade like a native app (View Transitions; the
+              experimental.viewTransition flag in next.config.ts). The first load never animates,
+              so nothing above the fold waits on it. Timing and reduced motion: app/globals.css. */}
+          <ViewTransition>{children}</ViewTransition>
+        </Providers>
         <SpeedInsights />
       </body>
     </html>

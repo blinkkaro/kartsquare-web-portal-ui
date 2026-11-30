@@ -14,8 +14,11 @@ import { TranslationProvider } from "@/features/i18n/TranslationContext";
 import RegistrationGuard from "@/helper/RegistrationGuard";
 import { SocketProvider } from "@/contexts/SocketContext";
 import { useHydrateStore } from "@/hooks/useHydrateStore";
+import { useSessionSync } from "@/hooks/useSessionSync";
 import NativeBridge from "@/components/common/NativeBridge";
+import GlobalLoading from "@/components/common/Loader/GlobalLoading";
 import NavigationProgress from "@/components/common/Loader/NavigationProgress";
+import OfflineScreen from "@/components/common/OfflineScreen";
 import { onSessionEnd } from "@/utils/auth";
 
 function ThemeWrapper({ children }: { children: React.ReactNode }) {
@@ -23,6 +26,8 @@ function ThemeWrapper({ children }: { children: React.ReactNode }) {
 
   // Hydrate store from localStorage on mount
   useHydrateStore();
+  // Keep every open tab on the same session (sign-out / sign-in elsewhere).
+  useSessionSync();
 
   const theme = useMemo(() => createCustomTheme(mode), [mode]);
 
@@ -83,6 +88,8 @@ export function Providers({ children }: { children: React.ReactNode }) {
                 <Suspense fallback={null}>
                   <NavigationProgress />
                 </Suspense>
+                <GlobalLoading />
+                <OfflineScreen />
                 <RegistrationGuard>{children}</RegistrationGuard>
               </ThemeWrapper>
             </SocketProvider>

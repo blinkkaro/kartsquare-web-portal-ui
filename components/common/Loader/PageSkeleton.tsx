@@ -36,26 +36,61 @@ function DetailSkeleton() {
   );
 }
 
+interface ListCardsSkeletonProps {
+  /** How many placeholder cards. Default 6 (two rows on a laptop, enough to fill a phone). */
+  count?: number;
+  /** Read by screen readers, e.g. "Loading bookings". Omit when a parent already announces loading. */
+  label?: string;
+  /** `rows` for a list shown as a table (desktop bookings), so the placeholder matches what replaces it. */
+  layout?: "cards" | "rows";
+}
+
+/**
+ * The grid of card placeholders a list shows while its items load, for use *inside* a page that already has
+ * its header and tabs (customer and provider bookings, service lists). Same shapes as the `list` page
+ * skeleton, so a route's loading.tsx and the page's own loading state look alike.
+ */
+export function ListCardsSkeleton({ count = 6, label, layout = "cards" }: ListCardsSkeletonProps) {
+  const status = label ? { role: "status", "aria-busy": true, "aria-label": label } : {};
+  if (layout === "rows") {
+    return (
+      <Box {...status} sx={{ display: "flex", flexDirection: "column", gap: 1.5 }}>
+        {Array.from({ length: count }, (_, i) => (
+          <Skeleton
+            key={i}
+            variant="rounded"
+            sx={{ width: "100%", height: 72, borderRadius: "12px" }}
+          />
+        ))}
+      </Box>
+    );
+  }
+  return (
+    <Box
+      {...status}
+      sx={{
+        display: "grid",
+        gap: 2,
+        gridTemplateColumns: { xs: "1fr", sm: "repeat(2, 1fr)", md: "repeat(3, 1fr)" },
+      }}
+    >
+      {Array.from({ length: count }, (_, i) => (
+        <Box key={i}>
+          <Skeleton variant="rounded" sx={{ width: "100%", height: 160, borderRadius: "16px" }} />
+          <Skeleton variant="text" sx={{ width: "75%", mt: 1 }} />
+          <Skeleton variant="text" sx={{ width: "50%" }} />
+        </Box>
+      ))}
+    </Box>
+  );
+}
+
 function ListSkeleton() {
   return (
     <>
       <Skeleton variant="text" sx={{ fontSize: "1.8rem", width: { xs: "80%", md: "45%" } }} />
       <Skeleton variant="text" sx={{ width: { xs: "60%", md: "30%" }, mb: 2 }} />
-      <Box
-        sx={{
-          display: "grid",
-          gap: 2,
-          gridTemplateColumns: { xs: "1fr", sm: "repeat(2, 1fr)", md: "repeat(3, 1fr)" },
-        }}
-      >
-        {Array.from({ length: 6 }, (_, i) => (
-          <Box key={i}>
-            <Skeleton variant="rounded" sx={{ width: "100%", height: 160, borderRadius: "16px" }} />
-            <Skeleton variant="text" sx={{ width: "75%", mt: 1 }} />
-            <Skeleton variant="text" sx={{ width: "50%" }} />
-          </Box>
-        ))}
-      </Box>
+      <ListCardsSkeleton />
     </>
   );
 }

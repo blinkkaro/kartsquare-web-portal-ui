@@ -5,9 +5,11 @@ import axios, {
   type AxiosResponse,
   type AxiosRequestConfig,
 } from "axios";
-import { requestTimeoutMs, shouldRetryOnTimeout } from "@/lib/http/retry";
+import { isAccountOnlyPath, LOGIN_REASON, loginHref } from "@/constants/authRoutes";
 import { secureStorage } from "@/helper/SecureStorage";
-import { persistTokens } from "@/utils/auth";
+import { requestTimeoutMs, shouldRetryOnTimeout } from "@/lib/http/retry";
+import { notifySessionEnded } from "@/lib/sessionNotice";
+import { persistTokens, SESSION_KEYS } from "@/utils/auth";
 import { authService } from "./auth/auth.service";
 import { API_ENDPOINTS as AUTH_API } from "./auth/apiEndPoint";
 
@@ -64,7 +66,7 @@ const api: CustomAxiosInstance = axios.create({
 api.interceptors.request.use(
   (config: InternalAxiosRequestConfig & { requiresAuth?: boolean }) => {
     // You can add auth tokens here
-    const token = secureStorage.getItem("token");
+    const token = secureStorage.getItem(SESSION_KEYS.accessToken);
     if (token && config.requiresAuth !== false) {
       config.headers.Authorization = `Bearer ${token}`;
     }
@@ -156,7 +158,17 @@ api.interceptors.response.use(
     }
 
     if (error.response?.status === 401 && !originalRequest._retry) {
-      if (!secureStorage.getItem("token")) {
+      // This request left with an older token, and a refresh (here or in another tab) has finished since:
+      // retry with the current token instead of refreshing again.
+      const currentToken = secureStorage.getItem(SESSION_KEYS.accessToken) as string | null;
+      const sentAuth = originalRequest.headers?.Authorization;
+      // Not marked `_retry`: if the current token is refused too, that 401 refreshes normally (and cannot
+      // come back here, since it was sent with the current token).
+      if (!isRefreshing && currentToken && sentAuth && sentAuth !== `Bearer ${currentToken}`) {
+        originalRequest.headers.Authorization = `Bearer ${currentToken}`;
+        return api(originalRequest);
+      }
+      if (!secureStorage.getItem(SESSION_KEYS.accessToken)) {
         (await session()).askToSignIn();
         return Promise.resolve({
           data: null,
@@ -193,11 +205,14 @@ api.interceptors.response.use(
       isRefreshing = true;
 
       try {
-        const refreshToken = secureStorage.getItem("refreshToken");
+        const refreshToken = secureStorage.getItem(SESSION_KEYS.refreshToken);
         if (!refreshToken) {
-          // No refresh token — clear session and show login modal
+          // No refresh token — clear session and show login modal. Settle the requests queued behind this
+          // one first: without it they wait forever and their screens spin with no end.
+          processQueue(error, null);
           const { signOut, askToSignIn } = await session();
           signOut();
+          notifySessionEnded();
           askToSignIn();
           return Promise.resolve({
             data: null,
@@ -225,19 +240,19 @@ api.interceptors.response.use(
       } catch (refreshError) {
         processQueue(refreshError, null);
 
-        // Clear session and show login modal instead of redirecting
+        // Clear session and say so, instead of signing the person out without a word.
         const { signOut, askToSignIn } = await session();
         signOut();
+        notifySessionEnded();
 
         // Public pages (service details, home, lists) must never be yanked away
         // because a background call hit an expired session — show the login modal.
         // Only account-only areas hard-redirect to /login.
         if (typeof window !== "undefined") {
-          const path = window.location.pathname;
-          const needsAuth =
-            /^\/(myAccount|spr|chat|cus\/bookings|services\/[^/]+\/book)(\/|$)/.test(path);
-          if (needsAuth) {
-            window.location.href = "/login";
+          const here = window.location.pathname + window.location.search;
+          if (isAccountOnlyPath(window.location.pathname)) {
+            // A full page load drops the toast, so /login says it instead (reason=expired).
+            window.location.replace(loginHref({ next: here, reason: LOGIN_REASON.expired }));
           } else {
             askToSignIn();
           }

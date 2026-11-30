@@ -6,12 +6,13 @@ import {
   SearchOffRounded,
   TableRowsRounded,
 } from "@mui/icons-material";
-import { Box, IconButton, Skeleton, Typography } from "@mui/material";
+import { Box, IconButton, Skeleton } from "@mui/material";
 import { SERVICE_FALLBACK_IMAGE } from "@/constants/media";
 import MainLayout from "@/app/mainLayout";
 import BookingStatusCard from "@/components/common/BookingStatusCard";
 import Button from "@/components/common/Button";
 import PageTitle from "@/components/common/PageTitle";
+import PullToRefresh from "@/components/common/PullToRefresh";
 import EmptyPanel from "@/components/common/list/EmptyPanel";
 import FilterChips from "@/components/common/list/FilterChips";
 import ListSearchBar from "@/components/common/list/ListSearchBar";
@@ -36,7 +37,7 @@ const ProviderBookingsPage = () => {
   const [selectedBooking, setSelectedBooking] = useState<UserBooking | null>(null);
   const [viewMode, setViewMode] = useState<ViewMode>("table");
 
-  const { data: bookingsData, isLoading: loading } = useProviderBookings();
+  const { data: bookingsData, isLoading: loading, refetch } = useProviderBookings();
   // The API answers null, not [], when a provider has no bookings, and a default value only covers undefined.
   const bookings = useMemo(() => bookingsData ?? [], [bookingsData]);
 
@@ -243,7 +244,9 @@ const ProviderBookingsPage = () => {
           />
         </Box>
 
-        {renderContent()}
+        <PullToRefresh onRefresh={refetch} disabled={isDrawerOpen}>
+          {renderContent()}
+        </PullToRefresh>
       </Box>
 
       <ProviderBookingDetailsDrawer

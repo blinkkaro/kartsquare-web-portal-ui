@@ -1,8 +1,8 @@
 "use client";
 
 import React from "react";
-import { Box, Typography, useTheme, Stack } from "@mui/material";
 import Link from "next/link";
+import { Box, Typography, useTheme, Stack } from "@mui/material";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import { COLORS } from "@/constants/colors";
 import GradientIcon from "@/components/common/GradientIcon";
@@ -14,12 +14,7 @@ interface CustomBoxProps {
   onClick?: () => void;
 }
 
-const CustomBox: React.FC<CustomBoxProps> = ({
-  icon,
-  label,
-  path,
-  onClick,
-}) => {
+const CustomBox: React.FC<CustomBoxProps> = ({ icon, label, path, onClick }) => {
   const theme = useTheme();
   const isDark = theme.palette.mode === "dark";
 
@@ -28,12 +23,8 @@ const CustomBox: React.FC<CustomBoxProps> = ({
       sx={{
         p: 2,
         borderRadius: 4,
-        bgcolor: isDark
-          ? COLORS.BACKGROUND.PRIMARY_DARK
-          : COLORS.BACKGROUND.PRIMARY_LIGHT, // Using paper background
-        border: `1px solid ${
-          isDark ? COLORS.BORDER.DEFAULT_DARK : COLORS.BORDER.DEFAULT_LIGHT
-        }`,
+        bgcolor: isDark ? COLORS.BACKGROUND.PRIMARY_DARK : COLORS.BACKGROUND.PRIMARY_LIGHT, // Using paper background
+        border: `1px solid ${isDark ? COLORS.BORDER.DEFAULT_DARK : COLORS.BORDER.DEFAULT_LIGHT}`,
         minWidth: { xs: 140, sm: 160 },
         transition: "all 0.3s ease",
         cursor: "pointer",
@@ -86,9 +77,7 @@ const CustomBox: React.FC<CustomBoxProps> = ({
                 bgcolor: isDark ? COLORS.BACKGROUND.PAPER_DARK : COLORS.WHITE,
                 borderRadius: "50%",
                 //   p:2,
-                color: isDark
-                  ? COLORS.TEXT.PRIMARY_DARK
-                  : COLORS.TEXT.PRIMARY_LIGHT,
+                color: isDark ? COLORS.TEXT.PRIMARY_DARK : COLORS.TEXT.PRIMARY_LIGHT,
               }}
             />
           </Box>
@@ -100,9 +89,7 @@ const CustomBox: React.FC<CustomBoxProps> = ({
           sx={{
             fontWeight: 500,
             fontSize: { xs: "0.875rem", sm: "1rem" },
-            color: isDark
-              ? COLORS.TEXT.PRIMARY_DARK
-              : COLORS.TEXT.PRIMARY_LIGHT,
+            color: isDark ? COLORS.TEXT.PRIMARY_DARK : COLORS.TEXT.PRIMARY_LIGHT,
           }}
         >
           {label}
@@ -111,19 +98,45 @@ const CustomBox: React.FC<CustomBoxProps> = ({
     </Box>
   );
 
-  // If onClick is provided, use a div wrapper; otherwise use Link
+  // An action (Logout, Change password) is a real button: reachable by keyboard, announced as a button.
+  // A destination is a link.
   if (onClick) {
     return (
-      <Box onClick={onClick} sx={{ textDecoration: "none" }}>
+      <Box
+        component="button"
+        type="button"
+        onClick={onClick}
+        sx={{
+          display: "block",
+          width: "100%",
+          p: 0,
+          border: "none",
+          bgcolor: "transparent",
+          font: "inherit",
+          textAlign: "left",
+          cursor: "pointer",
+          borderRadius: 4,
+          "&:focus-visible": { outline: `2px solid ${COLORS.PRIMARY_PURPLE}`, outlineOffset: 2 },
+        }}
+      >
         {boxContent}
       </Box>
     );
   }
 
   return (
-    <Link href={path} style={{ textDecoration: "none" }}>
+    <Box
+      component={Link}
+      href={path}
+      sx={{
+        display: "block",
+        textDecoration: "none",
+        borderRadius: 4,
+        "&:focus-visible": { outline: `2px solid ${COLORS.PRIMARY_PURPLE}`, outlineOffset: 2 },
+      }}
+    >
       {boxContent}
-    </Link>
+    </Box>
   );
 };
 

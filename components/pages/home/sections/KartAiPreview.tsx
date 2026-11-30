@@ -326,7 +326,7 @@ function KartAiPreviewContent() {
               visibility: "hidden",
             }}
             // the copy is never interactive or focusable
-            {...({ inert: "" } as Record<string, string>)}
+            inert
           >
             <Conversation step={LAST_STEP} animate={false} />
           </Box>

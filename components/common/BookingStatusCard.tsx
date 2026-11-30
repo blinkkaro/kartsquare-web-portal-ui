@@ -1,24 +1,20 @@
 import React, { useState } from "react";
 import { Box, Typography, useTheme, Chip, Divider } from "@mui/material";
+import { AccessTime, CheckCircle, Cancel, HourglassEmpty } from "@mui/icons-material";
+import toast from "react-hot-toast";
+import { BookingStatus, type UserBooking } from "@/services/booking/bookingInterface";
 import { COLORS } from "@/constants/colors";
-import { BookingStatus } from "@/services/booking/bookingInterface";
-import {
-  AccessTime,
-  CheckCircle,
-  Cancel,
-  HourglassEmpty,
-  ArrowForwardIos,
-} from "@mui/icons-material";
-import Button from "./Button";
 import { useTranslate } from "@/hooks/useTranslate";
-import { useQueryClient } from "@tanstack/react-query";
-import { bookingService } from "@/services/booking/bookingService";
+import { useUpdateBookingStatus } from "@/hooks/useBookings";
+import { BOOKING_STATUS_COLOR, BOOKING_STATUS_LABEL_KEY } from "@/constants/bookingStatus";
+import { errorMessage } from "@/lib/http/errorMessage";
 import ProviderBookingDetailsDrawer from "@/components/pages/provider/bookings/ProviderBookingDetailsDrawer";
 import BookingDetailsDrawer from "@/components/pages/bookings/BookingDetailsDrawer";
 import OtpDiaBox from "@/components/pages/dashboard/components/otpDiaBox";
-import WarningModel from "./WarningModel";
-import { service_address } from "@/services/providerDashboard/providerDashboard.interface";
+import { type service_address } from "@/services/providerDashboard/providerDashboard.interface";
 import { formatAddress } from "@/helper/helper";
+import Button from "./Button";
+import CancelBookingDialog from "./CancelBookingDialog";
 
 interface booking {
   booking_id: string;
@@ -47,85 +43,50 @@ const BookingStatusCard: React.FC<BookingStatusCardProps> = ({
   const theme = useTheme();
   const isDark = theme.palette.mode === "dark";
   const { t } = useTranslate();
-  const queryClient = useQueryClient();
+  const { mutateAsync: updateStatus, isPending: loading } = useUpdateBookingStatus();
 
   // Internal state for dialogs and drawers
   const [openOtpDialog, setOpenOtpDialog] = useState(false);
   const [otp, setOtp] = useState("");
-  const [loading, setLoading] = useState(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [isCancelDialogOpen, setIsCancelDialogOpen] = useState(false);
 
-  // Handle booking status update
-  const handleUpdateStatus = async (
-    id: string,
-    status: string,
-    otpValue?: string,
-  ) => {
-    setLoading(true);
+  // Accept / start / complete. Cancelling goes through CancelBookingDialog. Every booking list refreshes
+  // afterwards (useUpdateBookingStatus), and a refusal is shown instead of failing silently.
+  const handleUpdateStatus = async (id: string, status: string, otpValue?: string) => {
     try {
-      await bookingService.updateBookingStatus(id, status, otpValue);
-      // Invalidate queries to refresh the list
-      queryClient.invalidateQueries({ queryKey: ["provider-bookings"] });
-      queryClient.invalidateQueries({ queryKey: ["provider-dashboard"] });
+      await updateStatus({ bookingId: id, status, otp: otpValue });
       setOpenOtpDialog(false);
       setOtp("");
-      setIsCancelDialogOpen(false);
     } catch (error) {
-      console.error("Failed to update status:", error);
-    } finally {
-      setLoading(false);
+      toast.error(errorMessage(error, t("booking_update_failed")));
     }
   };
 
-  // Get status color and icon
+  // Status chip: the app's one colour per status, labelled the way the bookings tabs name it.
+  const STATUS_ICON: Partial<Record<BookingStatus, React.ReactElement>> = {
+    [BookingStatus.ACTIVE]: <AccessTime sx={{ fontSize: 14 }} />,
+    [BookingStatus.PENDING]: <HourglassEmpty sx={{ fontSize: 14 }} />,
+    [BookingStatus.CONFIRMED]: <CheckCircle sx={{ fontSize: 14 }} />,
+    [BookingStatus.COMPLETED]: <CheckCircle sx={{ fontSize: 14 }} />,
+    [BookingStatus.CANCELLED]: <Cancel sx={{ fontSize: 14 }} />,
+  };
   const getStatusConfig = (status: BookingStatus) => {
-    switch (status) {
-      case BookingStatus.ACTIVE:
-        return {
-          color: "#4e4dff",
-          borderColor: "#4e4dff",
-          label: "Active",
-          icon: <AccessTime sx={{ fontSize: 14 }} />,
-        };
-      case BookingStatus.PENDING:
-        return {
-          color: "#ffc74d",
-          borderColor: "#ffc74d",
-          label: "Upcoming",
-          icon: <HourglassEmpty sx={{ fontSize: 14 }} />,
-        };
-      case BookingStatus.CONFIRMED:
-        return {
-          color: "#4e4dff",
-          borderColor: "#4e4dff",
-          label: "Confirmed",
-          icon: <CheckCircle sx={{ fontSize: 14 }} />,
-        };
-      case BookingStatus.COMPLETED:
-        return {
-          color: "#33d198",
-          borderColor: "#33d198",
-          label: "Completed",
-          icon: <CheckCircle sx={{ fontSize: 14 }} />,
-        };
-      case BookingStatus.CANCELLED:
-        return {
-          color: "#ff5757",
-          borderColor: "#ff5757",
-          label: "Cancelling",
-          icon: <Cancel sx={{ fontSize: 14 }} />,
-        };
-      default:
-        return {
-          color: COLORS.TEXT.SECONDARY_LIGHT,
-          borderColor: isDark
-            ? "rgba(255, 255, 255, 0.05)"
-            : "rgba(0, 0, 0, 0.05)",
-          label: status,
-          icon: null,
-        };
+    const color = BOOKING_STATUS_COLOR[status];
+    if (!color) {
+      return {
+        color: COLORS.TEXT.SECONDARY_LIGHT,
+        borderColor: COLORS.BORDER.DEFAULT_LIGHT,
+        label: status,
+        icon: null,
+      };
     }
+    return {
+      color,
+      borderColor: color,
+      label: t(BOOKING_STATUS_LABEL_KEY[status]),
+      icon: STATUS_ICON[status] ?? null,
+    };
   };
 
   const statusConfig = getStatusConfig(booking.status);
@@ -144,10 +105,7 @@ const BookingStatusCard: React.FC<BookingStatusCardProps> = ({
                 if (onActionClick) {
                   onActionClick(BookingStatus.COMPLETED, booking.booking_id);
                 } else {
-                  handleUpdateStatus(
-                    booking.booking_id,
-                    BookingStatus.COMPLETED,
-                  );
+                  handleUpdateStatus(booking.booking_id, BookingStatus.COMPLETED);
                 }
               }}
             >
@@ -188,10 +146,7 @@ const BookingStatusCard: React.FC<BookingStatusCardProps> = ({
                   if (onActionClick) {
                     onActionClick(BookingStatus.CONFIRMED, booking.booking_id);
                   } else {
-                    handleUpdateStatus(
-                      booking.booking_id,
-                      BookingStatus.CONFIRMED,
-                    );
+                    handleUpdateStatus(booking.booking_id, BookingStatus.CONFIRMED);
                   }
                 }}
               >
@@ -275,12 +230,8 @@ const BookingStatusCard: React.FC<BookingStatusCardProps> = ({
               <Button
                 variant="outlined"
                 sx={{
-                  borderColor: isDark
-                    ? COLORS.BORDER.DEFAULT_DARK
-                    : COLORS.BORDER.DEFAULT_LIGHT,
-                  color: isDark
-                    ? COLORS.TEXT.PRIMARY_DARK
-                    : COLORS.TEXT.PRIMARY_LIGHT,
+                  borderColor: isDark ? COLORS.BORDER.DEFAULT_DARK : COLORS.BORDER.DEFAULT_LIGHT,
+                  color: isDark ? COLORS.TEXT.PRIMARY_DARK : COLORS.TEXT.PRIMARY_LIGHT,
                   textTransform: "none",
                   py: 1,
                   fontWeight: 600,
@@ -363,9 +314,7 @@ const BookingStatusCard: React.FC<BookingStatusCardProps> = ({
     <>
       <Box
         sx={{
-          bgcolor: isDark
-            ? COLORS.BACKGROUND.PAPER_DARK
-            : COLORS.BACKGROUND.PAPER_LIGHT,
+          bgcolor: isDark ? COLORS.BACKGROUND.PAPER_DARK : COLORS.BACKGROUND.PAPER_LIGHT,
           p: { xs: 2, sm: 2.5 },
           borderRadius: "16px",
           boxShadow: isDark
@@ -396,11 +345,9 @@ const BookingStatusCard: React.FC<BookingStatusCardProps> = ({
           <Typography
             sx={{
               fontSize: "12px",
-              color: isDark
-                ? COLORS.TEXT.SECONDARY_DARK
-                : COLORS.TEXT.SECONDARY_LIGHT,
+              color: isDark ? COLORS.TEXT.SECONDARY_DARK : COLORS.TEXT.SECONDARY_LIGHT,
               fontWeight: 600,
-              fontFamily: 'monospace',
+              fontFamily: "monospace",
             }}
           >
             #{booking.booking_id.substring(0, 8).toUpperCase()}
@@ -445,9 +392,7 @@ const BookingStatusCard: React.FC<BookingStatusCardProps> = ({
               sx={{
                 fontSize: { xs: "15px", sm: "16px" },
                 fontWeight: 700,
-                color: isDark
-                  ? COLORS.TEXT.PRIMARY_DARK
-                  : COLORS.TEXT.PRIMARY_LIGHT,
+                color: isDark ? COLORS.TEXT.PRIMARY_DARK : COLORS.TEXT.PRIMARY_LIGHT,
                 mb: 0.5,
                 lineHeight: 1.2,
                 display: "-webkit-box",
@@ -458,9 +403,7 @@ const BookingStatusCard: React.FC<BookingStatusCardProps> = ({
             >
               {booking.name}
             </Typography>
-            <Box
-              sx={{ display: "flex", alignItems: "center", gap: 0.5, mb: 0.5 }}
-            >
+            <Box sx={{ display: "flex", alignItems: "center", gap: 0.5, mb: 0.5 }}>
               <AccessTime
                 sx={{
                   fontSize: 14,
@@ -471,9 +414,7 @@ const BookingStatusCard: React.FC<BookingStatusCardProps> = ({
                 sx={{
                   fontSize: "12px",
                   fontWeight: 500,
-                  color: isDark
-                    ? COLORS.TEXT.SECONDARY_DARK
-                    : COLORS.TEXT.SECONDARY_LIGHT,
+                  color: isDark ? COLORS.TEXT.SECONDARY_DARK : COLORS.TEXT.SECONDARY_LIGHT,
                 }}
               >
                 {formatBookingDate(booking.time)}
@@ -482,9 +423,7 @@ const BookingStatusCard: React.FC<BookingStatusCardProps> = ({
             <Typography
               sx={{
                 fontSize: "12px",
-                color: isDark
-                  ? COLORS.TEXT.SECONDARY_DARK
-                  : COLORS.TEXT.SECONDARY_LIGHT,
+                color: isDark ? COLORS.TEXT.SECONDARY_DARK : COLORS.TEXT.SECONDARY_LIGHT,
                 display: "-webkit-box",
                 WebkitLineClamp: 1,
                 WebkitBoxOrient: "vertical",
@@ -525,9 +464,7 @@ const BookingStatusCard: React.FC<BookingStatusCardProps> = ({
                   sx={{
                     fontSize: "11px",
                     fontWeight: 600,
-                    color: isDark
-                      ? COLORS.TEXT.SECONDARY_DARK
-                      : COLORS.TEXT.SECONDARY_LIGHT,
+                    color: isDark ? COLORS.TEXT.SECONDARY_DARK : COLORS.TEXT.SECONDARY_LIGHT,
                   }}
                 >
                   {booking.currency}
@@ -536,9 +473,7 @@ const BookingStatusCard: React.FC<BookingStatusCardProps> = ({
                   sx={{
                     fontSize: "18px",
                     fontWeight: 700,
-                    color: isDark
-                      ? COLORS.TEXT.PRIMARY_DARK
-                      : COLORS.TEXT.PRIMARY_LIGHT,
+                    color: isDark ? COLORS.TEXT.PRIMARY_DARK : COLORS.TEXT.PRIMARY_LIGHT,
                   }}
                 >
                   {booking.price}
@@ -546,9 +481,7 @@ const BookingStatusCard: React.FC<BookingStatusCardProps> = ({
               </>
             )}
           </Box>
-          <Box sx={{ ml: "auto" }}>
-            {getActionButtons()}
-          </Box>
+          <Box sx={{ ml: "auto" }}>{getActionButtons()}</Box>
         </Box>
       </Box>
       {/* Booking Details Drawer */}
@@ -570,7 +503,7 @@ const BookingStatusCard: React.FC<BookingStatusCardProps> = ({
               service_price: booking.price,
               booking_at: booking.time,
               service_name: booking.name,
-            } as any
+            } as unknown as UserBooking
           }
         />
       )}
@@ -585,40 +518,12 @@ const BookingStatusCard: React.FC<BookingStatusCardProps> = ({
           handleUpdateStatus(booking.booking_id, status, otpValue)
         }
       />
-      {/* Cancel Warning Dialog */}
-      <WarningModel
+      {/* Cancel: the shared confirm step (customer and provider wording) */}
+      <CancelBookingDialog
         open={isCancelDialogOpen}
         onClose={() => setIsCancelDialogOpen(false)}
-        title={t("cancel_booking_title")}
-        description={t("cancel_booking_description")}
-        ActionsButtons={
-          <Box sx={{ display: "flex", gap: 2 }}>
-            <Button
-              variant="outlined"
-              color="error"
-              onClick={(e) => {
-                e.stopPropagation();
-                setIsCancelDialogOpen(false);
-              }}
-            >
-              {t("cancel")}
-            </Button>
-            <Button
-              variant="contained"
-              sx={{
-                bgcolor: "error.main",
-                "&:hover": { bgcolor: "error.dark" },
-              }}
-              loading={loading}
-              onClick={(e) => {
-                e.stopPropagation();
-                handleUpdateStatus(booking.booking_id, BookingStatus.CANCELLED);
-              }}
-            >
-              {t("confirm")}
-            </Button>
-          </Box>
-        }
+        bookingId={booking.booking_id}
+        audience={isProvider ? "provider" : "customer"}
       />
     </>
   );

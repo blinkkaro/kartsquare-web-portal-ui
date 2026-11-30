@@ -1,20 +1,20 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
-import { Box, Grid, Typography } from "@mui/material";
-import { useTranslate } from "@/hooks/useTranslate";
-import { COLORS } from "@/constants/colors";
+import { Box, Typography } from "@mui/material";
 import { useTheme } from "@mui/material";
-import CustomBox from "./components/CustomBox";
+import { COLORS } from "@/constants/colors";
+import { useTranslate } from "@/hooks/useTranslate";
 import { myAccountNav, myAccountSettingNav } from "@/constants/myAccount";
-import { AppUserType } from "@/services/auth/auth.interface";
+import { type AppUserType } from "@/services/auth/auth.interface";
 import ProfileWrapper from "@/components/common/profile/profileWrapper";
 import WarningModel from "@/components/common/WarningModel";
 import Button from "@/components/common/Button";
 import { useLogout } from "@/hooks/useLogout";
-import ChangePassword from "./components/changePassword";
 import RightDrawer from "@/components/common/RightDrawer";
 import { secureStorage } from "@/helper/SecureStorage";
+import CustomBox from "./components/CustomBox";
+import ChangePassword from "./components/changePassword";
 import PostModel from "./components/post/postModel";
 
 function MyAccountView() {
@@ -22,19 +22,15 @@ function MyAccountView() {
   const { t } = useTranslate();
   const role = secureStorage.getItem("role");
   const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
-  const [isChangePasswordModalOpen, setIsChangePasswordModalOpen] =
-    useState(false);
+  const [isChangePasswordModalOpen, setIsChangePasswordModalOpen] = useState(false);
   const [isPostsModalOpen, setIsPostsModalOpen] = useState(false);
 
   const { handleLogout } = useLogout();
 
   const isDark = theme.palette.mode === "dark";
 
-  const MyAccount = useMemo(
-    () => myAccountNav(role as AppUserType, t),
-    [role, t],
-  );
-  const Settings = useMemo(() => myAccountSettingNav(t), [role, t]);
+  const MyAccount = useMemo(() => myAccountNav(role as AppUserType, t), [role, t]);
+  const Settings = useMemo(() => myAccountSettingNav(t), [t]);
 
   const onLogoutClick = async () => {
     await handleLogout();
@@ -48,9 +44,7 @@ function MyAccountView() {
           sx={{
             fontWeight: "500",
             color:
-              theme.palette.mode === "dark"
-                ? COLORS.TEXT.PRIMARY_DARK
-                : COLORS.TEXT.PRIMARY_LIGHT,
+              theme.palette.mode === "dark" ? COLORS.TEXT.PRIMARY_DARK : COLORS.TEXT.PRIMARY_LIGHT,
           }}
         >
           {t("myAccount")}
@@ -104,9 +98,7 @@ function MyAccountView() {
           sx={{
             fontWeight: "500",
             color:
-              theme.palette.mode === "dark"
-                ? COLORS.TEXT.PRIMARY_DARK
-                : COLORS.TEXT.PRIMARY_LIGHT,
+              theme.palette.mode === "dark" ? COLORS.TEXT.PRIMARY_DARK : COLORS.TEXT.PRIMARY_LIGHT,
           }}
         >
           {t("settings")}
@@ -143,9 +135,7 @@ function MyAccountView() {
                 label={item.label}
                 path={item.href}
                 onClick={
-                  item.isChangePassword
-                    ? () => setIsChangePasswordModalOpen(true)
-                    : undefined
+                  item.isChangePassword ? () => setIsChangePasswordModalOpen(true) : undefined
                 }
               />
             </Box>
@@ -166,12 +156,8 @@ function MyAccountView() {
               onClick={() => setIsLogoutModalOpen(false)}
               sx={{
                 flex: 1,
-                borderColor: isDark
-                  ? COLORS.BORDER.DEFAULT_DARK
-                  : COLORS.BORDER.DEFAULT_LIGHT,
-                color: isDark
-                  ? COLORS.TEXT.PRIMARY_DARK
-                  : COLORS.TEXT.PRIMARY_LIGHT,
+                borderColor: isDark ? COLORS.BORDER.DEFAULT_DARK : COLORS.BORDER.DEFAULT_LIGHT,
+                color: isDark ? COLORS.TEXT.PRIMARY_DARK : COLORS.TEXT.PRIMARY_LIGHT,
               }}
             >
               {t("logoutCancel")}
@@ -181,10 +167,10 @@ function MyAccountView() {
               onClick={onLogoutClick}
               sx={{
                 flex: 1,
-                bgcolor: "error.main",
-                color: "white",
+                bgcolor: COLORS.PRIMARY_PURPLE,
+                color: COLORS.WHITE,
                 "&:hover": {
-                  bgcolor: "error.dark",
+                  bgcolor: COLORS.PURPLE_HOVER,
                 },
               }}
             >

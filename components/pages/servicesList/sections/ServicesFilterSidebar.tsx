@@ -3,7 +3,6 @@ import React from "react";
 import {
   Box,
   Typography,
-  Switch,
   RadioGroup,
   FormControlLabel,
   Radio,
@@ -26,7 +25,6 @@ export type RatingFilterType = "any" | "4.0" | "4.5";
 
 export interface ServicesFilterState {
   rating: RatingFilterType;
-  verifiedOnly: boolean;
   pricing: PricingFilterType;
   selectedAreas: string[];
   sortByDistance: boolean;
@@ -34,7 +32,10 @@ export interface ServicesFilterState {
 
 interface ServicesFilterSidebarProps {
   filters: ServicesFilterState;
-  onChangeFilter: (key: keyof ServicesFilterState, value: any) => void;
+  onChangeFilter: <K extends keyof ServicesFilterState>(
+    key: K,
+    value: ServicesFilterState[K],
+  ) => void;
   onResetFilters: () => void;
   areaItems: AreaFilterItem[];
   onTriggerDistanceSort: () => void;
@@ -161,40 +162,6 @@ export default function ServicesFilterSidebar({
         </Box>
       </Box>
 
-      {/* 2. Verified only */}
-      <Box
-        sx={{
-          mb: 3,
-          pb: 2.5,
-          borderBottom: "1px solid",
-          borderColor: dark ? "rgba(255,255,255,0.08)" : "#ede9f2",
-        }}
-      >
-        <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          <Box>
-            <Typography sx={{ fontSize: "0.88rem", fontWeight: 700, color: "text.primary" }}>
-              Verified only
-            </Typography>
-            <Typography sx={{ fontSize: "0.76rem", color: "text.secondary", mt: 0.2 }}>
-              Details checked by Kartsquare
-            </Typography>
-          </Box>
-          <Switch
-            checked={filters.verifiedOnly}
-            onChange={(e) => onChangeFilter("verifiedOnly", e.target.checked)}
-            sx={{
-              "& .MuiSwitch-switchBase.Mui-checked": {
-                color: COLORS.PRIMARY_PURPLE,
-                "&:hover": { bgcolor: COLORS.PURPLE_ALPHA_10 },
-              },
-              "& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track": {
-                bgcolor: COLORS.PRIMARY_PURPLE,
-              },
-            }}
-          />
-        </Box>
-      </Box>
-
       {/* 3. Pricing */}
       <Box
         sx={{
@@ -266,7 +233,9 @@ export default function ServicesFilterSidebar({
       {/* 4. Area / Localities */}
       {areaItems.length > 0 && (
         <Box sx={{ mb: 3 }}>
-          <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mb: 1 }}>
+          <Box
+            sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mb: 1 }}
+          >
             <Typography sx={{ fontSize: "0.85rem", fontWeight: 700, color: "text.primary" }}>
               Main Area
             </Typography>
@@ -377,11 +346,9 @@ export default function ServicesFilterSidebar({
           borderColor: filters.sortByDistance
             ? COLORS.PRIMARY_PURPLE
             : dark
-            ? "rgba(255,255,255,0.2)"
-            : "#d9d3e3",
-          bgcolor: filters.sortByDistance
-            ? COLORS.PURPLE_ALPHA_10
-            : "transparent",
+              ? "rgba(255,255,255,0.2)"
+              : "#d9d3e3",
+          bgcolor: filters.sortByDistance ? COLORS.PURPLE_ALPHA_10 : "transparent",
           color: dark ? "#d2b4ff" : COLORS.PRIMARY_PURPLE,
           fontSize: "0.82rem",
           fontWeight: 700,
@@ -395,8 +362,8 @@ export default function ServicesFilterSidebar({
         {isLocating
           ? "Locating..."
           : filters.sortByDistance
-          ? "✓ Sorted by distance"
-          : "+ Sort by distance from me"}
+            ? "✓ Sorted by distance"
+            : "+ Sort by distance from me"}
       </Button>
     </Box>
   );

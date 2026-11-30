@@ -1,5 +1,26 @@
-import { createTheme, ThemeOptions } from "@mui/material/styles";
+import { createTheme } from "@mui/material/styles";
 import { COLORS } from "@/constants/colors";
+import type { ThemeOptions } from "@mui/material/styles";
+
+/**
+ * Native-feeling press: a tapped control shrinks slightly while the finger is down. 0.96 is what most of the
+ * site's hand-written `:active` rules already use; 150 ms ease-out is the micro-motion timing in docs/03.
+ * Under reduced motion the press shows no movement (MUI's ripple still marks it).
+ */
+const MUI_STANDARD_EASING = "250ms cubic-bezier(0.4, 0, 0.2, 1)";
+const pressFeedback = {
+  // MUI's own colour/shadow transitions are kept in the list; setting `transition` replaces them.
+  transition: [
+    "transform 150ms ease-out",
+    `background-color ${MUI_STANDARD_EASING}`,
+    `box-shadow ${MUI_STANDARD_EASING}`,
+    `border-color ${MUI_STANDARD_EASING}`,
+    `color ${MUI_STANDARD_EASING}`,
+  ].join(", "),
+  "&:active": { transform: "scale(0.96)" },
+  "&.Mui-disabled": { transform: "none" },
+  "@media (prefers-reduced-motion: reduce)": { "&:active": { transform: "none" } },
+} as const;
 
 const getDesignTokens = (mode: "light" | "dark"): ThemeOptions => ({
   palette: {
@@ -12,27 +33,14 @@ const getDesignTokens = (mode: "light" | "dark"): ThemeOptions => ({
       main: "#00B2FF", // --color-secondary
     },
     background: {
-      default:
-        mode === "light"
-          ? COLORS.BACKGROUND.PRIMARY_LIGHT
-          : COLORS.BACKGROUND.PRIMARY_DARK,
-      paper:
-        mode === "light"
-          ? COLORS.BACKGROUND.PAPER_LIGHT
-          : COLORS.BACKGROUND.PAPER_DARK,
+      default: mode === "light" ? COLORS.BACKGROUND.PRIMARY_LIGHT : COLORS.BACKGROUND.PRIMARY_DARK,
+      paper: mode === "light" ? COLORS.BACKGROUND.PAPER_LIGHT : COLORS.BACKGROUND.PAPER_DARK,
     },
     text: {
-      primary:
-        mode === "light" ? COLORS.TEXT.PRIMARY_LIGHT : COLORS.TEXT.PRIMARY_DARK,
-      secondary:
-        mode === "light"
-          ? COLORS.TEXT.SECONDARY_LIGHT
-          : COLORS.TEXT.SECONDARY_DARK,
+      primary: mode === "light" ? COLORS.TEXT.PRIMARY_LIGHT : COLORS.TEXT.PRIMARY_DARK,
+      secondary: mode === "light" ? COLORS.TEXT.SECONDARY_LIGHT : COLORS.TEXT.SECONDARY_DARK,
     },
-    divider:
-      mode === "light"
-        ? COLORS.BORDER.DEFAULT_LIGHT
-        : COLORS.BORDER.DEFAULT_DARK,
+    divider: mode === "light" ? COLORS.BORDER.DEFAULT_LIGHT : COLORS.BORDER.DEFAULT_DARK,
     success: {
       main: COLORS.SUCCESS_GREEN,
     },
@@ -126,6 +134,7 @@ const getDesignTokens = (mode: "light" | "dark"): ThemeOptions => ({
           textTransform: "none",
           fontWeight: 600,
           fontSize: "0.875rem",
+          ...pressFeedback,
         },
         sizeSmall: { minHeight: 36, paddingInline: 16 },
         sizeMedium: { minHeight: 44, paddingInline: 20 },
@@ -134,6 +143,8 @@ const getDesignTokens = (mode: "light" | "dark"): ThemeOptions => ({
     },
     // One text field: compact (40px) by default, a 10px radius and the body2 size, matching the shared Input
     // (components/common/Input). Pass size="medium" only where a form needs a taller field.
+    MuiIconButton: { styleOverrides: { root: pressFeedback } },
+    MuiListItemButton: { styleOverrides: { root: pressFeedback } },
     MuiTextField: { defaultProps: { size: "small" } },
     MuiFormControl: { defaultProps: { size: "small" } },
     MuiOutlinedInput: {
@@ -144,5 +155,4 @@ const getDesignTokens = (mode: "light" | "dark"): ThemeOptions => ({
   },
 });
 
-export const createCustomTheme = (mode: "light" | "dark") =>
-  createTheme(getDesignTokens(mode));
+export const createCustomTheme = (mode: "light" | "dark") => createTheme(getDesignTokens(mode));
