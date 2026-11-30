@@ -13,17 +13,15 @@ import {
   useTheme,
 } from "@mui/material";
 import StarRoundedIcon from "@mui/icons-material/StarRounded";
-import CheckCircleRoundedIcon from "@mui/icons-material/CheckCircleRounded";
 import KeyboardArrowDownRoundedIcon from "@mui/icons-material/KeyboardArrowDownRounded";
 import KeyboardArrowUpRoundedIcon from "@mui/icons-material/KeyboardArrowUpRounded";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
-import ChatBubbleOutlineRoundedIcon from "@mui/icons-material/ChatBubbleOutlineRounded";
 import PlayArrowRoundedIcon from "@mui/icons-material/PlayArrowRounded";
 import PlaceRoundedIcon from "@mui/icons-material/PlaceRounded";
 import DirectionsRoundedIcon from "@mui/icons-material/DirectionsRounded";
 import { COLORS } from "@/constants/colors";
-import { EnrichedServiceItem, ProviderRecentWork } from "../servicesSampleData";
 import { HOME_PHOTOS } from "@/components/pages/home/sections/homePhotos";
+import { type EnrichedServiceItem, type ProviderRecentWork } from "../servicesSampleData";
 
 interface ServiceCardHorizontalProps {
   service: EnrichedServiceItem;
@@ -50,15 +48,19 @@ export default function ServiceCardHorizontal({
     Array.isArray(service.image_urls) && service.image_urls.length > 0
       ? service.image_urls[0]
       : typeof service.image_urls === "string"
-      ? (service.image_urls as string)
-      : service.provider_image_url || "";
+        ? (service.image_urls as string)
+        : service.provider_image_url || "";
   // Placeholder for the photo slot only — never shown as the provider's own work.
   const primaryImg =
-    realImg || "https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=800&q=80";
+    realImg ||
+    "https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=800&q=80";
 
-  const displayName = service.business_name || service.service_name || service.provider_name || "Service Expert";
+  const displayName =
+    service.business_name || service.service_name || service.provider_name || "Service Expert";
   const providerName = service.provider_name?.trim() || service.business_name || "this provider";
-  const categoryLabel = Array.isArray(service.category_name) ? service.category_name[0] : (service.category_name || "Service");
+  const categoryLabel = Array.isArray(service.category_name)
+    ? service.category_name[0]
+    : service.category_name || "Service";
 
   // Sub-services text line
   const subServicesList =
@@ -71,17 +73,24 @@ export default function ServiceCardHorizontal({
   // Real location only: area when the backend knows it, else the address city.
   const locCity = service.service_address?.city_town?.trim() || "";
   const locArea = service.area_name?.trim() || "";
-  const landmarkText = service.landmark_name && service.landmark_name !== locArea
-    ? service.landmark_name.replace(/^(near|opp|opposite)\s+/i, "")
-    : "";
+  const landmarkText =
+    service.landmark_name && service.landmark_name !== locArea
+      ? service.landmark_name.replace(/^(near|opp|opposite)\s+/i, "")
+      : "";
   const distanceKm =
     typeof service.distance_km === "number" && Number.isFinite(service.distance_km)
       ? service.distance_km
       : null;
   const distanceAmount =
-    distanceKm === null ? "" : distanceKm < 1 ? `${Math.round(distanceKm * 1000)} m` : `${distanceKm.toFixed(1)} km`;
+    distanceKm === null
+      ? ""
+      : distanceKm < 1
+        ? `${Math.round(distanceKm * 1000)} m`
+        : `${distanceKm.toFixed(1)} km`;
   // Only ever set from the user's real location, so it is always "away".
-  const distanceText = distanceAmount ? `${service.distance_approx ? "≈ " : ""}${distanceAmount} away` : "";
+  const distanceText = distanceAmount
+    ? `${service.distance_approx ? "≈ " : ""}${distanceAmount} away`
+    : "";
 
   // Rating: avg_service_rating defaults to 4.00 in the DB, so it only counts with reviews.
   const reviewCount = Number(service.review_count) || 0;
@@ -96,8 +105,8 @@ export default function ServiceCardHorizontal({
     service.recent_works && service.recent_works.length > 0
       ? service.recent_works
       : realImg
-      ? [{ id: `${service.service_id}-w1`, title: displayName, image: realImg, type: "image" }]
-      : [];
+        ? [{ id: `${service.service_id}-w1`, title: displayName, image: realImg, type: "image" }]
+        : [];
 
   return (
     <Box
@@ -145,7 +154,7 @@ export default function ServiceCardHorizontal({
             component="img"
             src={primaryImg}
             alt={displayName}
-            onError={(e: any) => {
+            onError={(e: React.SyntheticEvent<HTMLImageElement>) => {
               e.currentTarget.src = HOME_PHOTOS.electricianHero.src;
             }}
             sx={{
@@ -157,29 +166,6 @@ export default function ServiceCardHorizontal({
               "&:hover": { transform: "scale(1.04)" },
             }}
           />
-
-          {/* Mobile-only Verified Badge Overlay */}
-          <Box
-            sx={{
-              display: { xs: "inline-flex", sm: "none" },
-              position: "absolute",
-              top: 10,
-              left: 10,
-              alignItems: "center",
-              gap: 0.5,
-              px: 1,
-              py: 0.35,
-              borderRadius: "999px",
-              bgcolor: "rgba(255,255,255,0.92)",
-              color: "#166534",
-              fontSize: "0.72rem",
-              fontWeight: 700,
-              boxShadow: "0 2px 8px rgba(0,0,0,0.15)",
-            }}
-          >
-            <CheckCircleRoundedIcon sx={{ fontSize: 13, color: "#16a34a" }} />
-            Verified
-          </Box>
         </Box>
 
         {/* 2. Middle: Identity, Details, Tags & Recent Work */}
@@ -199,7 +185,7 @@ export default function ServiceCardHorizontal({
             </Typography>
           </Box>
 
-          {/* Provider picture (opens their profile), title (opens the service) & verified badge */}
+          {/* Provider picture (opens their profile), title (opens the service) */}
           <Box sx={{ display: "flex", alignItems: "center", gap: 0.75, flexWrap: "wrap", mb: 0.5 }}>
             {service.provider_id && (
               <Tooltip title={`View ${providerName}'s profile`}>
@@ -212,7 +198,10 @@ export default function ServiceCardHorizontal({
                   sx={{
                     borderRadius: "50%",
                     flexShrink: 0,
-                    "&:focus-visible": { outline: `2px solid ${COLORS.PRIMARY_PURPLE}`, outlineOffset: 2 },
+                    "&:focus-visible": {
+                      outline: `2px solid ${COLORS.PRIMARY_PURPLE}`,
+                      outlineOffset: 2,
+                    },
                   }}
                 >
                   <Avatar
@@ -226,7 +215,9 @@ export default function ServiceCardHorizontal({
                       bgcolor: dark ? COLORS.NEW_UI.CHIP_BG_DARK : COLORS.PURPLE_ALPHA_10,
                       color: dark ? COLORS.NEW_UI.CHIP_TEXT_DARK : COLORS.PRIMARY_PURPLE,
                       border: "1.5px solid",
-                      borderColor: dark ? COLORS.NEW_UI.CARD_BORDER_DARK : COLORS.NEW_UI.CARD_BORDER_LIGHT,
+                      borderColor: dark
+                        ? COLORS.NEW_UI.CARD_BORDER_DARK
+                        : COLORS.NEW_UI.CARD_BORDER_LIGHT,
                       transition: "border-color 150ms ease",
                       "&:hover": { borderColor: COLORS.PRIMARY_PURPLE },
                     }}
@@ -249,14 +240,6 @@ export default function ServiceCardHorizontal({
             >
               {displayName}
             </Typography>
-            <CheckCircleRoundedIcon
-              sx={{
-                fontSize: 18,
-                color: "#16a34a",
-                display: { xs: "none", sm: "inline-block" },
-              }}
-              titleAccess="Listed on Kartsquare"
-            />
           </Box>
 
           {/* Rating, distance & location (real data only) */}
@@ -292,7 +275,9 @@ export default function ServiceCardHorizontal({
                 <Box sx={{ display: "inline-flex", alignItems: "center", gap: 0.35 }}>
                   <PlaceRoundedIcon sx={{ fontSize: 16, color: COLORS.PRIMARY_PURPLE }} />
                   {locArea && (
-                    <Typography sx={{ fontSize: "0.84rem", fontWeight: 700, color: "text.primary" }}>
+                    <Typography
+                      sx={{ fontSize: "0.84rem", fontWeight: 700, color: "text.primary" }}
+                    >
                       {locArea}
                       {locCity && locCity !== locArea ? "," : ""}
                     </Typography>
@@ -309,7 +294,13 @@ export default function ServiceCardHorizontal({
                     </Typography>
                   )}
                   {landmarkText ? (
-                    <Typography sx={{ fontSize: "0.76rem", color: "text.secondary", display: { xs: "none", md: "inline" } }}>
+                    <Typography
+                      sx={{
+                        fontSize: "0.76rem",
+                        color: "text.secondary",
+                        display: { xs: "none", md: "inline" },
+                      }}
+                    >
                       ({landmarkText})
                     </Typography>
                   ) : null}
@@ -320,20 +311,20 @@ export default function ServiceCardHorizontal({
 
           {/* Sub-services tags */}
           {subServicesText && (
-          <Typography
-            sx={{
-              fontSize: "0.84rem",
-              color: "text.secondary",
-              lineHeight: 1.45,
-              mb: 1.5,
-              display: "-webkit-box",
-              WebkitLineClamp: 2,
-              WebkitBoxOrient: "vertical",
-              overflow: "hidden",
-            }}
-          >
-            {subServicesText}
-          </Typography>
+            <Typography
+              sx={{
+                fontSize: "0.84rem",
+                color: "text.secondary",
+                lineHeight: 1.45,
+                mb: 1.5,
+                display: "-webkit-box",
+                WebkitLineClamp: 2,
+                WebkitBoxOrient: "vertical",
+                overflow: "hidden",
+              }}
+            >
+              {subServicesText}
+            </Typography>
           )}
 
           {/* Recent Work Thumbnails + Preview Toggle */}
@@ -540,7 +531,9 @@ export default function ServiceCardHorizontal({
             bgcolor: dark ? "rgba(255,255,255,0.02)" : "#faf8fc",
           }}
         >
-          <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mb: 1.5 }}>
+          <Box
+            sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mb: 1.5 }}
+          >
             <Typography sx={{ fontSize: "0.86rem", fontWeight: 700, color: "text.primary" }}>
               Recent work by {displayName}
             </Typography>

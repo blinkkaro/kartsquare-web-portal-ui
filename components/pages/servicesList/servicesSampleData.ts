@@ -1,4 +1,4 @@
-import { Service } from "@/services/serviceList/listInteraface";
+import { type Service } from "@/services/serviceList/listInteraface";
 
 export interface ProviderRecentWork {
   id: string;
@@ -27,8 +27,7 @@ export interface EnrichedServiceItem extends Service {
  * Maps real backend provider/service data into EnrichedServiceItem without any sample fallback
  */
 export const mapRealServiceToEnriched = (s: Service): EnrichedServiceItem => {
-  const displayName =
-    s.business_name || s.service_name || s.provider_name || "Verified Service";
+  const displayName = s.business_name || s.service_name || s.provider_name || "Service";
   const providerName = s.provider_name || s.business_name || displayName;
 
   // Extract sub services from real sub_category_name, price_items, or category_name
@@ -125,8 +124,9 @@ export const mapRealServiceToEnriched = (s: Service): EnrichedServiceItem => {
     starting_price_label: priceLabel,
     avg_service_rating: rating,
     review_count: reviews,
-    // The public list only returns services Kartsquare has approved.
-    is_verified: true,
+    // "Approved to be listed" is not "verified" (docs/01, business rules). The list API sends no
+    // verification status, so no card may claim one.
+    is_verified: false,
     landmark_name: s.service_address?.landmark || undefined,
     sub_services: subServices,
     recent_works: recentWorks,

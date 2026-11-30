@@ -4,7 +4,7 @@ import { seoAuth } from "@/lib/seo/buildMetadata";
 export const metadata = seoAuth({
   title: "Choose account type",
   description:
-    "Select how you will use kartsquare — customer, service provider, or supplier — to personalize your experience.",
+    "Choose how you will use kartsquare: as a customer, or as a service provider listing your business.",
 });
 
 export default function SelectRole() {

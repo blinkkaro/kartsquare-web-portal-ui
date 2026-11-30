@@ -1,5 +1,10 @@
 import { mapRealServiceToEnriched } from "@/components/pages/servicesList/servicesSampleData";
-import { Service, ServiceStatus, BookingLocationType, PricingType } from "@/services/serviceList/listInteraface";
+import {
+  type Service,
+  ServiceStatus,
+  BookingLocationType,
+  PricingType,
+} from "@/services/serviceList/listInteraface";
 
 describe("Real Providers Data Integration", () => {
   it("maps real provider data accurately without relying on sample data", () => {
@@ -36,7 +41,8 @@ describe("Real Providers Data Integration", () => {
       provider_phone_number: "9829011111",
       provider_whatsapp_country_code: "+91",
       provider_whatsapp_number: "9829011111",
-      provider_image_url: "https://kartsquare-document.s3.ap-south-1.amazonaws.com/documents/aditya-avatar.jpg",
+      provider_image_url:
+        "https://kartsquare-document.s3.ap-south-1.amazonaws.com/documents/aditya-avatar.jpg",
       pricing_type: PricingType.MULTIPLE,
       category_name: ["Home Services"],
       sub_category_name: ["AC Repair & Service", "Electrician"],
@@ -54,7 +60,11 @@ describe("Real Providers Data Integration", () => {
         longitude: 75.7147,
       },
       price_items: [
-        { service_name: "AC Jet Service", service_desc: "Deep foam wash & jet cleaning", price: 499 },
+        {
+          service_name: "AC Jet Service",
+          service_desc: "Deep foam wash & jet cleaning",
+          price: 499,
+        },
         { service_name: "AC Installation", service_desc: "Standard split AC mount", price: 1200 },
       ],
     };
@@ -64,7 +74,8 @@ describe("Real Providers Data Integration", () => {
     // Business identity
     expect(enriched.business_name).toBe("Aditiya Air Con");
     expect(enriched.provider_name).toBe("Aditya Bhagat");
-    expect(enriched.is_verified).toBe(true);
+    // Listed is not verified: the list API sends no verification status, so nothing may claim one.
+    expect(enriched.is_verified).toBe(false);
 
     // Computed starting price
     expect(enriched.price).toBe(499);
@@ -86,7 +97,7 @@ describe("Real Providers Data Integration", () => {
     // Recent works built from real S3 images and price items
     expect(enriched.recent_works).toHaveLength(2);
     expect(enriched.recent_works?.[0].image).toBe(
-      "https://kartsquare-document.s3.ap-south-1.amazonaws.com/documents/aditya-1.png"
+      "https://kartsquare-document.s3.ap-south-1.amazonaws.com/documents/aditya-1.png",
     );
     expect(enriched.recent_works?.[0].title).toBe("AC Jet Service");
     expect(enriched.recent_works?.[0].caption).toBe("Deep foam wash & jet cleaning");

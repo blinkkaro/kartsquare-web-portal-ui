@@ -6,7 +6,6 @@ import {
   Typography,
   IconButton,
   Button,
-  Switch,
   RadioGroup,
   FormControlLabel,
   Radio,
@@ -19,18 +18,21 @@ import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
 import { COLORS } from "@/constants/colors";
 import {
-  ServicesFilterState,
-  AreaFilterItem,
-  RatingFilterType,
-  PricingFilterType,
+  type ServicesFilterState,
+  type AreaFilterItem,
+  type RatingFilterType,
+  type PricingFilterType,
 } from "./ServicesFilterSidebar";
-import { SortOptionType } from "./ServicesToolbar";
+import { type SortOptionType } from "./ServicesToolbar";
 
 interface ServicesMobileFilterDrawerProps {
   open: boolean;
   onClose: () => void;
   filters: ServicesFilterState;
-  onChangeFilter: (key: keyof ServicesFilterState, value: any) => void;
+  onChangeFilter: <K extends keyof ServicesFilterState>(
+    key: K,
+    value: ServicesFilterState[K],
+  ) => void;
   onResetFilters: () => void;
   sortBy: SortOptionType;
   onChangeSort: (sort: SortOptionType) => void;
@@ -178,7 +180,9 @@ export default function ServicesMobileFilterDrawer({
 
           {/* 2. Rating */}
           <Box sx={{ mb: 3 }}>
-            <Typography sx={{ fontSize: "0.85rem", fontWeight: 700, mb: 1.25, color: "text.primary" }}>
+            <Typography
+              sx={{ fontSize: "0.85rem", fontWeight: 700, mb: 1.25, color: "text.primary" }}
+            >
               Rating
             </Typography>
             <Box
@@ -208,7 +212,11 @@ export default function ServicesMobileFilterDrawer({
                       border: "none",
                       cursor: "pointer",
                       bgcolor: isSelected ? (dark ? "#262332" : "#ffffff") : "transparent",
-                      color: isSelected ? (dark ? "#ffffff" : COLORS.PRIMARY_PURPLE) : "text.secondary",
+                      color: isSelected
+                        ? dark
+                          ? "#ffffff"
+                          : COLORS.PRIMARY_PURPLE
+                        : "text.secondary",
                       boxShadow: isSelected ? "0 2px 8px rgba(0,0,0,0.08)" : "none",
                     }}
                   >
@@ -220,30 +228,6 @@ export default function ServicesMobileFilterDrawer({
           </Box>
 
           <Divider sx={{ my: 2 }} />
-
-          {/* 3. Verified only */}
-          <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mb: 3 }}>
-            <Box>
-              <Typography sx={{ fontSize: "0.88rem", fontWeight: 700, color: "text.primary" }}>
-                Verified only
-              </Typography>
-              <Typography sx={{ fontSize: "0.76rem", color: "text.secondary" }}>
-                Details checked by Kartsquare
-              </Typography>
-            </Box>
-            <Switch
-              checked={filters.verifiedOnly}
-              onChange={(e) => onChangeFilter("verifiedOnly", e.target.checked)}
-              sx={{
-                "& .MuiSwitch-switchBase.Mui-checked": {
-                  color: COLORS.PRIMARY_PURPLE,
-                },
-                "& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track": {
-                  bgcolor: COLORS.PRIMARY_PURPLE,
-                },
-              }}
-            />
-          </Box>
 
           <Divider sx={{ my: 2 }} />
 
@@ -279,7 +263,14 @@ export default function ServicesMobileFilterDrawer({
             <>
               <Divider sx={{ my: 2 }} />
               <Box sx={{ mb: 2 }}>
-                <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mb: 1 }}>
+                <Box
+                  sx={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    mb: 1,
+                  }}
+                >
                   <Typography sx={{ fontSize: "0.85rem", fontWeight: 700, color: "text.primary" }}>
                     Main Area
                   </Typography>
@@ -356,7 +347,9 @@ export default function ServicesMobileFilterDrawer({
                           </Typography>
                         </Box>
                         {typeof area.count === "number" && (
-                          <Typography sx={{ fontSize: "0.75rem", color: "text.secondary", pr: 0.5 }}>
+                          <Typography
+                            sx={{ fontSize: "0.75rem", color: "text.secondary", pr: 0.5 }}
+                          >
                             {area.count}
                           </Typography>
                         )}

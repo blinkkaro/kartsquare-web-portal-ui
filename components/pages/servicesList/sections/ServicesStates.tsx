@@ -4,14 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { useDispatch, useSelector } from "react-redux";
 import AutoAwesomeRoundedIcon from "@mui/icons-material/AutoAwesomeRounded";
-import {
-  Box,
-  Typography,
-  Button,
-  InputBase,
-  Skeleton,
-  useTheme,
-} from "@mui/material";
+import { Box, Typography, Button, InputBase, Skeleton, useTheme } from "@mui/material";
 import MyLocationRoundedIcon from "@mui/icons-material/MyLocationRounded";
 import PlaceRoundedIcon from "@mui/icons-material/PlaceRounded";
 import WarningAmberRoundedIcon from "@mui/icons-material/WarningAmberRounded";
@@ -28,9 +21,7 @@ interface ServicesLoadingSkeletonProps {
   count?: number;
 }
 
-export const ServicesLoadingSkeleton: React.FC<ServicesLoadingSkeletonProps> = ({
-  count = 3,
-}) => {
+export const ServicesLoadingSkeleton: React.FC<ServicesLoadingSkeletonProps> = ({ count = 3 }) => {
   const theme = useTheme();
   const dark = theme.palette.mode === "dark";
 
@@ -194,7 +185,7 @@ export const ServicesEmptyState: React.FC<ServicesEmptyStateProps> = ({
       >
         {hasActiveFilters
           ? "Try clearing some filters, widening your rating range, or expanding your search to all nearby localities."
-          : `We couldn't find active verified ${categoryName} in this area right now. Browse related services or explore all categories.`}
+          : `We couldn't find active ${categoryName} in this area right now. Browse related services or explore all categories.`}
       </Typography>
 
       {hasActiveFilters && onResetFilters && (
@@ -241,7 +232,14 @@ export const ServicesEmptyState: React.FC<ServicesEmptyStateProps> = ({
       )}
 
       {/* Related categories */}
-      <Box sx={{ mt: 4, pt: 4, borderTop: "1px solid", borderColor: dark ? "rgba(255,255,255,0.06)" : "#ede9f2" }}>
+      <Box
+        sx={{
+          mt: 4,
+          pt: 4,
+          borderTop: "1px solid",
+          borderColor: dark ? "rgba(255,255,255,0.06)" : "#ede9f2",
+        }}
+      >
         <Typography
           sx={{
             fontSize: "0.74rem",
@@ -254,7 +252,15 @@ export const ServicesEmptyState: React.FC<ServicesEmptyStateProps> = ({
         >
           Popular related categories {cityName ? `in ${cityName}` : ""}
         </Typography>
-        <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "center", gap: 1 }}>
+        <Box
+          sx={{
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: 1,
+          }}
+        >
           {RELATED_CATEGORIES_FOR_EMPTY.map((cat) => (
             <Box
               key={cat.name}
@@ -291,65 +297,65 @@ export const ServicesEmptyState: React.FC<ServicesEmptyStateProps> = ({
 
       {/* Merchant / Provider Callout: only for visitors who aren't signed in */}
       {!isAuthenticated && (
-      <Box
-        sx={{
-          mt: 4,
-          p: 2.5,
-          borderRadius: "14px",
-          bgcolor: dark ? "rgba(130,72,247,0.08)" : "#f6f2fc",
-          border: "1px solid",
-          borderColor: dark ? "rgba(130,72,247,0.2)" : "#e8dff7",
-          display: "flex",
-          flexDirection: { xs: "column", sm: "row" },
-          alignItems: { xs: "flex-start", sm: "center" },
-          justifyContent: "space-between",
-          gap: 2,
-          textAlign: "left",
-        }}
-      >
-        <Box>
-          <Typography
-            sx={{
-              fontSize: "0.92rem",
-              fontWeight: 700,
-              color: "text.primary",
-              display: "flex",
-              alignItems: "center",
-              gap: 1,
-              mb: 0.25,
-            }}
-          >
-            <AddCircleOutlineRoundedIcon sx={{ fontSize: 18, color: COLORS.PRIMARY_PURPLE }} />
-            Run a business or provide services here?
-          </Typography>
-          <Typography sx={{ fontSize: "0.82rem", color: "text.secondary" }}>
-            List your business on Kartsquare for free and start receiving verified customer leads today.
-          </Typography>
-        </Box>
-        <Button
-          component={Link}
-          href="/business-listing"
-          variant="contained"
-          endIcon={<ArrowForwardRoundedIcon sx={{ fontSize: 15 }} />}
+        <Box
           sx={{
-            bgcolor: COLORS.PRIMARY_PURPLE,
-            color: "#ffffff",
-            borderRadius: "10px",
-            px: 2.5,
-            py: 0.8,
-            fontSize: "0.82rem",
-            fontWeight: 700,
-            textTransform: "none",
-            whiteSpace: "nowrap",
-            boxShadow: "none",
-            "&:hover": {
-              bgcolor: COLORS.PURPLE_HOVER,
-            },
+            mt: 4,
+            p: 2.5,
+            borderRadius: "14px",
+            bgcolor: dark ? "rgba(130,72,247,0.08)" : "#f6f2fc",
+            border: "1px solid",
+            borderColor: dark ? "rgba(130,72,247,0.2)" : "#e8dff7",
+            display: "flex",
+            flexDirection: { xs: "column", sm: "row" },
+            alignItems: { xs: "flex-start", sm: "center" },
+            justifyContent: "space-between",
+            gap: 2,
+            textAlign: "left",
           }}
         >
-          List your business
-        </Button>
-      </Box>
+          <Box>
+            <Typography
+              sx={{
+                fontSize: "0.92rem",
+                fontWeight: 700,
+                color: "text.primary",
+                display: "flex",
+                alignItems: "center",
+                gap: 1,
+                mb: 0.25,
+              }}
+            >
+              <AddCircleOutlineRoundedIcon sx={{ fontSize: 18, color: COLORS.PRIMARY_PURPLE }} />
+              Run a business or provide services here?
+            </Typography>
+            <Typography sx={{ fontSize: "0.82rem", color: "text.secondary" }}>
+              List your business on Kartsquare for free and start receiving customer requests today.
+            </Typography>
+          </Box>
+          <Button
+            component={Link}
+            href="/business-listing"
+            variant="contained"
+            endIcon={<ArrowForwardRoundedIcon sx={{ fontSize: 15 }} />}
+            sx={{
+              bgcolor: COLORS.PRIMARY_PURPLE,
+              color: "#ffffff",
+              borderRadius: "10px",
+              px: 2.5,
+              py: 0.8,
+              fontSize: "0.82rem",
+              fontWeight: 700,
+              textTransform: "none",
+              whiteSpace: "nowrap",
+              boxShadow: "none",
+              "&:hover": {
+                bgcolor: COLORS.PURPLE_HOVER,
+              },
+            }}
+          >
+            List your business
+          </Button>
+        </Box>
       )}
     </Box>
   );
@@ -422,10 +428,19 @@ export const ServicesErrorState: React.FC<ServicesErrorStateProps> = ({
           mb: 3,
         }}
       >
-        Something went wrong while connecting to our servers. Your connection might be unstable, or our team is updating services.
+        Something went wrong while connecting to our servers. Your connection might be unstable, or
+        our team is updating services.
       </Typography>
 
-      <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "center", gap: 1.5 }}>
+      <Box
+        sx={{
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "center",
+          justifyContent: "center",
+          gap: 1.5,
+        }}
+      >
         {onRetry && (
           <Button
             variant="contained"
@@ -545,10 +560,20 @@ export const ServicesLocationPrompt: React.FC<ServicesLocationPromptProps> = ({
           mb: 3,
         }}
       >
-        We show providers who serve your exact location. Share your location, or type your area, city or pincode.
+        We show providers who serve your exact location. Share your location, or type your area,
+        city or pincode.
       </Typography>
 
-      <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 1.5, maxWidth: 420, mx: "auto" }}>
+      <Box
+        sx={{
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          gap: 1.5,
+          maxWidth: 420,
+          mx: "auto",
+        }}
+      >
         <Button
           variant="contained"
           fullWidth
@@ -563,7 +588,10 @@ export const ServicesLocationPrompt: React.FC<ServicesLocationPromptProps> = ({
             fontWeight: 700,
             textTransform: "none",
             boxShadow: "none",
-            "&:hover": { bgcolor: COLORS.PURPLE_HOVER, boxShadow: COLORS.NEW_UI.BUTTON_SHADOW_HOVER },
+            "&:hover": {
+              bgcolor: COLORS.PURPLE_HOVER,
+              boxShadow: COLORS.NEW_UI.BUTTON_SHADOW_HOVER,
+            },
           }}
         >
           {locating ? "Finding your location…" : "Use my current location"}
@@ -587,13 +615,24 @@ export const ServicesLocationPrompt: React.FC<ServicesLocationPromptProps> = ({
             bgcolor: "background.paper",
           }}
         >
-          <PlaceRoundedIcon sx={{ color: dark ? COLORS.NEW_UI.ACCENT_TEXT_DARK : COLORS.PRIMARY_PURPLE, fontSize: 19 }} />
+          <PlaceRoundedIcon
+            sx={{
+              color: dark ? COLORS.NEW_UI.ACCENT_TEXT_DARK : COLORS.PRIMARY_PURPLE,
+              fontSize: 19,
+            }}
+          />
           <InputBase
             value={place}
             onChange={(e) => setPlace(e.target.value)}
             placeholder="Area, city or pincode"
             inputProps={{ "aria-label": "Area, city or pincode" }}
-            sx={{ flex: 1, fontSize: "0.9rem", fontWeight: 500, color: "text.primary", "& input": { p: 0 } }}
+            sx={{
+              flex: 1,
+              fontSize: "0.9rem",
+              fontWeight: 500,
+              color: "text.primary",
+              "& input": { p: 0 },
+            }}
           />
           <Button
             type="submit"
