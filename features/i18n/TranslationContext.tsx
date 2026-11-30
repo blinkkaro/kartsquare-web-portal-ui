@@ -7,6 +7,14 @@ import { english } from "./en";
 
 // Define translation keys (example)
 export type TranslationKey =
+  | "booking_update_failed"
+  | "passwordChangedSignInAgain"
+  | "passwordChangeFailed"
+  | "provider_booking_cancelled_success"
+  | "pull_to_refresh"
+  | "release_to_refresh"
+  | "refreshing"
+  | "example_dashboard"
   | "explore_services"
   | "businessCategory"
   | "businessSubCategory"

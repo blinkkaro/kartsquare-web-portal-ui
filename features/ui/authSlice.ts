@@ -26,6 +26,11 @@ interface AuthState {
   register_step: UserRegisterSteps | null;
   loading: boolean;
   error: string | null;
+  /**
+   * "user" right after the person signed out on purpose (useLogout), until they land on a public page. Tells
+   * RegistrationGuard not to send them to /login: logout makes its own way to the page it chose.
+   */
+  signOutReason: "user" | null;
 }
 
 const initialState: AuthState = {
@@ -35,6 +40,7 @@ const initialState: AuthState = {
   register_step: null,
   loading: false,
   error: null,
+  signOutReason: null,
 };
 
 export const loginUser = createAsyncThunk(
@@ -69,6 +75,7 @@ const signIn = (state: AuthState, payload: AuthResponse) => {
   state.user = payload.user;
   state.token = payload.tokens.access_token;
   state.register_step = payload.user.register_step;
+  state.signOutReason = null;
   persistSession(payload.user, payload.tokens);
 };
 
@@ -96,7 +103,9 @@ export const authSlice = createSlice({
     sessionStarted: (state, action: PayloadAction<AuthResponse>) => {
       signIn(state, action.payload);
     },
-    logout: (state) => {
+    /** `logout("user")` for a deliberate sign-out; no argument when the session ended by itself. */
+    logout: (state, action: PayloadAction<"user" | undefined>) => {
+      state.signOutReason = action.payload ?? null;
       state.user = null;
       state.token = null;
       state.isAuthenticated = false;
@@ -104,6 +113,9 @@ export const authSlice = createSlice({
 
       // Wipe everything stored about the person (and, via onSessionEnd, the query cache).
       clearSession();
+    },
+    clearSignOutReason: (state) => {
+      state.signOutReason = null;
     },
     updateUser: (state, action: PayloadAction<Partial<User>>) => {
       if (state.user) {
@@ -157,8 +169,14 @@ export const authSlice = createSlice({
   },
 });
 
-export const { setCredentials, sessionStarted, logout, updateUser, hydrateAuth } =
-  authSlice.actions;
+export const {
+  setCredentials,
+  sessionStarted,
+  logout,
+  clearSignOutReason,
+  updateUser,
+  hydrateAuth,
+} = authSlice.actions;
 
 export const selectCurrentUser = (state: RootState) => state.auth.user;
 export const selectCurrentToken = (state: RootState) => state.auth.token;

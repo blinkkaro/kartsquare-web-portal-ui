@@ -3,16 +3,18 @@
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { usePathname, useRouter } from "next/navigation";
-import { useAppSelector } from "@/store/hooks";
+import { clearSignOutReason } from "@/features/ui/authSlice";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import {
   registrationStepMap,
   UserRegisterSteps,
   getPathForScreen,
 } from "@/types/resgistrationFlow";
 import { AppUserType } from "@/services/auth/auth.interface";
+import { isAccountOnlyPath, loginHref, safeNextPath } from "@/constants/authRoutes";
 import { secureStorage } from "./SecureStorage";
 
-// Only shown on auth/onboarding routes, so its code (and framer-motion) loads only there.
+// Only rendered by this guard on auth/onboarding routes; the app-wide instance lives in app/providers.tsx.
 const GlobalLoading = dynamic(() => import("@/components/common/Loader/GlobalLoading"));
 
 // 1. Move static constants outside the component to avoid recreation on re-renders
@@ -45,7 +47,12 @@ export default function RegistrationGuard({ children }: { children: React.ReactN
   // page's server HTML was just the "Hold on !!" loader.
   const [isChecking, setIsChecking] = useState(() => isBlockingPath(pathname));
 
-  const { user, isAuthenticated: isAuthRedux } = useAppSelector((state) => state.auth);
+  const {
+    user,
+    isAuthenticated: isAuthRedux,
+    signOutReason,
+  } = useAppSelector((state) => state.auth);
+  const dispatch = useAppDispatch();
 
   useEffect(() => {
     // 3. All logic and localStorage access happens safely inside useEffect
@@ -64,8 +71,19 @@ export default function RegistrationGuard({ children }: { children: React.ReactN
         setIsChecking(true);
       }
 
-      // --- UNAUTHENTICATED: allow them to stay on any public/auth page ---
+      // --- UNAUTHENTICATED: public and auth pages are fine; account pages need a session ---
       if (!isAuthenticated) {
+        if (isAccountOnlyPath(pathname)) {
+          // A deliberate logout is already on its way to the page it chose: do not send it to /login.
+          if (signOutReason === "user") {
+            setIsChecking(false);
+            return;
+          }
+          router.replace(loginHref({ next: pathname + window.location.search }));
+          return;
+        }
+        // Landed on a public page: a deliberate logout is complete.
+        if (signOutReason) dispatch(clearSignOutReason());
         setIsChecking(false);
         return;
       }
@@ -98,7 +116,9 @@ export default function RegistrationGuard({ children }: { children: React.ReactN
       // If it's incomplete, let them stay (e.g. /signUp during onboarding).
       if (isAuthenticated && isRestrictedPath) {
         if (isCompleted) {
-          router.replace("/");
+          // Back to where they were sent from (an account page, a booking), or home.
+          const next = safeNextPath(new URLSearchParams(window.location.search).get("next"));
+          router.replace(next ?? "/");
           return;
         }
         // Not complete: allow them to proceed (e.g. complete /signUp)
@@ -145,7 +165,7 @@ export default function RegistrationGuard({ children }: { children: React.ReactN
     };
 
     checkAccess();
-  }, [isAuthRedux, pathname, router, user]);
+  }, [isAuthRedux, pathname, router, user, signOutReason, dispatch]);
 
   // 4. Show nothing (or a spinner) while we are verifying where the user belongs
   if (isChecking) {

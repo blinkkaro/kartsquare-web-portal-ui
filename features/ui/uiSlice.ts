@@ -1,6 +1,13 @@
-import { createSlice, PayloadAction } from "@reduxjs/toolkit";
+import { createSlice } from "@reduxjs/toolkit";
+import type { PayloadAction } from "@reduxjs/toolkit";
 
 interface UiState {
+  /**
+   * The full-screen loader. A counter, not a flag: two overlapping tasks each show and hide it, and it stays
+   * up until both are done. Use `useGlobalLoader`, never these actions directly.
+   */
+  globalLoaderCount: number;
+  globalLoaderMessage: string | null;
   mode: "light" | "dark";
   isAiOpen: boolean;
   /** A query another screen wants the assistant to run when it opens (home search, symptom chips). */
@@ -12,6 +19,8 @@ interface UiState {
 }
 
 const initialState: UiState = {
+  globalLoaderCount: 0,
+  globalLoaderMessage: null,
   mode: "light", // Default to light, but will be hydrated from localStorage/system
   isAiOpen: false,
   aiPendingQuery: null,
@@ -23,6 +32,19 @@ export const uiSlice = createSlice({
   name: "ui",
   initialState,
   reducers: {
+    showGlobalLoader: (state, action: PayloadAction<string | undefined>) => {
+      state.globalLoaderCount += 1;
+      state.globalLoaderMessage = action.payload ?? state.globalLoaderMessage;
+    },
+    hideGlobalLoader: (state) => {
+      state.globalLoaderCount = Math.max(0, state.globalLoaderCount - 1);
+      if (state.globalLoaderCount === 0) state.globalLoaderMessage = null;
+    },
+    /** Drop every pending loader (sign-out, so a stuck task can never leave the screen covered). */
+    resetGlobalLoader: (state) => {
+      state.globalLoaderCount = 0;
+      state.globalLoaderMessage = null;
+    },
     // Light-only site: both stay as no-ops so existing imports keep compiling.
     toggleTheme: (state) => {
       state.mode = "light";
@@ -63,9 +85,22 @@ export const uiSlice = createSlice({
       state.aiPendingQuery = null;
     },
   },
+  extraReducers: (builder) => {
+    // Matched by type, not by importing authSlice, which would pull the auth service into this slice.
+    builder.addMatcher(
+      (action) => action.type === "auth/logout",
+      (state) => {
+        state.globalLoaderCount = 0;
+        state.globalLoaderMessage = null;
+      },
+    );
+  },
 });
 
 export const {
+  showGlobalLoader,
+  hideGlobalLoader,
+  resetGlobalLoader,
   toggleTheme,
   setTheme,
   hydrateTheme,

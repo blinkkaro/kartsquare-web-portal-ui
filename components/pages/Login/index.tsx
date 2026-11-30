@@ -1,20 +1,20 @@
 "use client";
 
-import LoginForm from "./components/LoginForm";
+import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import NextLink from "next/link";
-import AuthCarouselWrapper, {
-  CarouselItem,
-} from "@/components/auth/authCarouselWrapper";
-import { LoginFormData } from "./loginSchema";
-import { useState } from "react";
+import { Box, Link } from "@mui/material";
+import AuthCarouselWrapper, { type CarouselItem } from "@/components/auth/authCarouselWrapper";
+import { LOGIN_REASON, safeNextPath } from "@/constants/authRoutes";
+import { notifySessionEnded } from "@/lib/sessionNotice";
 import { UserRegisterSteps } from "@/types/resgistrationFlow";
 import { handleRegistrationStepNavigation } from "@/helper/registrationNavigation";
 import { useAppDispatch } from "@/store/hooks";
 import { loginUser } from "@/features/ui/authSlice";
 import { useTranslate } from "@/hooks/useTranslate";
-import { Box, Link } from "@mui/material";
 import Title from "@/components/auth/title";
+import { type LoginFormData } from "./loginSchema";
+import LoginForm from "./components/LoginForm";
 
 export default function LoginView() {
   const router = useRouter();
@@ -24,6 +24,12 @@ export default function LoginView() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { t } = useTranslate();
+
+  // Sent here because the session ended: say so (the toast from the page they were on is lost on reload).
+  const reason = searchParams.get("reason");
+  useEffect(() => {
+    if (reason === LOGIN_REASON.expired) notifySessionEnded();
+  }, [reason]);
 
   const carouselData: CarouselItem[] = [
     {
@@ -61,25 +67,22 @@ export default function LoginView() {
         const user = result.user;
         const registerStep = user.register_step;
 
-        // If registration is complete, go to home
+        // If registration is complete, go back to where they were sent from, or home
         if (
           registerStep === UserRegisterSteps.COMPLETED ||
           registerStep === UserRegisterSteps.PREFERENCES_ADDED ||
           registerStep === UserRegisterSteps.SUPPLIER_KYC_SUBMITTED
         ) {
-          router.replace("/");
+          router.replace(safeNextPath(searchParams.get("next")) ?? "/");
           return;
         }
 
         // Otherwise, redirect to the required registration step
-        handleRegistrationStepNavigation(
-          dispatch,
-          router,
-          registerStep as UserRegisterSteps
-        );
+        handleRegistrationStepNavigation(dispatch, router, registerStep as UserRegisterSteps);
       }
-    } catch (error: any) {
-      setError(error || "An unexpected error occurred");
+    } catch (error: unknown) {
+      // loginUser rejects with the backend's message (a string).
+      setError(typeof error === "string" && error ? error : "An unexpected error occurred");
     } finally {
       setLoading(false);
     }
@@ -122,12 +125,7 @@ export default function LoginView() {
           {t("skip")}
         </Link>
       </Box>
-      <LoginForm
-        role={role || ""}
-        onSubmit={OnSubmit}
-        loading={loading}
-        error={error}
-      />
+      <LoginForm role={role || ""} onSubmit={OnSubmit} loading={loading} error={error} />
     </AuthCarouselWrapper>
   );
 }
