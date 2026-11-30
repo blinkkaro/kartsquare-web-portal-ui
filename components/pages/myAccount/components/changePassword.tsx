@@ -1,30 +1,21 @@
 "use client";
 import React, { useState } from "react";
-import { useTranslate } from "@/hooks/useTranslate";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useForm } from "react-hook-form";
-import * as yup from "yup";
-import { changePasswordSchema } from "./changePasswordSchema";
-import {
-  Box,
-  Typography,
-  IconButton,
-  Stack,
-  Card,
-  CardContent,
-  useTheme,
-} from "@mui/material";
-import CloseIcon from "@mui/icons-material/Close";
+import { Box, Typography, Stack, useTheme } from "@mui/material";
+import { useTranslate } from "@/hooks/useTranslate";
 import Input from "@/components/common/Input";
 import Button from "@/components/common/Button";
 import { changePassService } from "@/services/auth/changePassword.service";
+import { useLogout } from "@/hooks/useLogout";
+import { errorMessage } from "@/lib/http/errorMessage";
 import { COLORS } from "@/constants/colors";
 import ErrorMessage from "@/components/common/ErrorMessage";
 import SuccessModel from "@/components/common/SuccessModel";
+import { changePasswordSchema } from "./changePasswordSchema";
+import type * as yup from "yup";
 
-type ChangePasswordFormData = yup.InferType<
-  ReturnType<typeof changePasswordSchema>
->;
+type ChangePasswordFormData = yup.InferType<ReturnType<typeof changePasswordSchema>>;
 
 const ChangePassword = ({ onClose }: { onClose: () => void }) => {
   const { t } = useTranslate();
@@ -32,12 +23,12 @@ const ChangePassword = ({ onClose }: { onClose: () => void }) => {
   const [error, setError] = useState("");
   const [successModelOpen, setSuccessModelOpen] = useState(false);
   const theme = useTheme();
+  const { handleLogout } = useLogout();
 
   const {
     control,
     handleSubmit,
     formState: { errors },
-    reset,
   } = useForm<ChangePasswordFormData>({
     resolver: yupResolver(changePasswordSchema(t)),
     mode: "onChange",
@@ -52,13 +43,11 @@ const ChangePassword = ({ onClose }: { onClose: () => void }) => {
     setIsLoading(true);
     setError("");
     try {
-      await changePassService.changePassword(
-        data.currentPassword,
-        data.password,
-      );
+      await changePassService.changePassword(data.currentPassword, data.password);
       setSuccessModelOpen(true);
-    } catch (error: any) {
-      setError(error.response.data.message || error.message);
+    } catch (error: unknown) {
+      // The service throws an Error carrying the backend's message ("Current password is incorrect").
+      setError(errorMessage(error, t("passwordChangeFailed")));
     } finally {
       setIsLoading(false);
     }
@@ -190,11 +179,13 @@ const ChangePassword = ({ onClose }: { onClose: () => void }) => {
         open={successModelOpen}
         onClose={() => setSuccessModelOpen(false)}
         title={t("passwordChangedSuccessfully")}
-        description={t("passwordChangedSuccessfullyDescription")}
+        description={t("passwordChangedSignInAgain")}
         actionLabel={t("continue")}
         onAction={() => {
+          // The backend signed out every device; sign out here too and ask for the new password.
           setSuccessModelOpen(false);
           onClose();
+          void handleLogout({ redirectTo: "/login" });
         }}
       />
     </Box>
