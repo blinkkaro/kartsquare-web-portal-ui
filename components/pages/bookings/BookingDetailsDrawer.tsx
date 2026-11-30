@@ -16,23 +16,20 @@ import {
 import { Close, ChatBubbleOutline, NearMe, CheckCircle } from "@mui/icons-material";
 import dayjs from "dayjs";
 import { Phone, CalendarToday, LocationOn } from "@mui/icons-material";
-import { useQueryClient } from "@tanstack/react-query";
-import { toast } from "react-hot-toast";
+import { BOOKING_STATUS_COLOR, BOOKING_STATUS_LABEL_KEY } from "@/constants/bookingStatus";
 import { useTranslate } from "@/hooks/useTranslate";
 import ServiceCatalogFiles, { catalogUrls } from "@/components/common/ServiceCatalogFiles";
-import WarningModel from "@/components/common/WarningModel";
-import { errorMessage } from "@/lib/http/errorMessage";
-import { bookingService } from "@/services/booking/bookingService";
+import CancelBookingDialog from "@/components/common/CancelBookingDialog";
 import {
   type UserBooking,
   type BookingDetails,
   BookingStatus,
-} from "../../../services/booking/bookingInterface";
-import { COLORS } from "../../../constants/colors";
-import { english } from "../../../features/i18n/en";
-import RightDrawer from "../../common/RightDrawer";
-import { bookingDetailsService } from "../../../services/booking/bookingDetails";
-import LogoLoader from "../../common/Loader/LogoLoader";
+} from "@/services/booking/bookingInterface";
+import { COLORS } from "@/constants/colors";
+import { english } from "@/features/i18n/en";
+import RightDrawer from "@/components/common/RightDrawer";
+import { bookingDetailsService } from "@/services/booking/bookingDetails";
+import LogoLoader from "@/components/common/Loader/LogoLoader";
 
 // Opened on demand: loaded after the page instead of in its first bundle.
 const ReviewModal = dynamic(() => import("./ReviewModal"), { ssr: false });
@@ -55,27 +52,10 @@ const BookingDetailsDrawer: React.FC<BookingDetailsDrawerProps> = ({
   const [previewImage, setPreviewImage] = React.useState<string | null>(null);
   const [reviewModalOpen, setReviewModalOpen] = React.useState(false);
   const [confirmCancelOpen, setConfirmCancelOpen] = React.useState(false);
-  const [cancelling, setCancelling] = React.useState(false);
-  const queryClient = useQueryClient();
   const { t } = useTranslate();
 
-  // The customer can withdraw a request until the job starts (the backend enforces the same rule).
-  const handleCancel = async () => {
-    if (!booking) return;
-    setCancelling(true);
-    try {
-      await bookingService.updateBookingStatus(booking.booking_id, "CANCELLED");
-      toast.success(t("booking_cancelled_success"));
-      setConfirmCancelOpen(false);
-      await fetchBookingDetails(booking.booking_id);
-    } catch (error) {
-      toast.error(errorMessage(error, t("booking_cancel_failed")));
-    } finally {
-      setCancelling(false);
-      queryClient.invalidateQueries({ queryKey: ["customer-bookings"] });
-    }
-  };
-
+  // The customer can withdraw a request until the job starts (the backend enforces the same rule); the
+  // confirm step, the call and the messages are the shared CancelBookingDialog.
   React.useEffect(() => {
     if (open && initialBooking?.booking_id) {
       fetchBookingDetails(initialBooking.booking_id);
@@ -181,10 +161,16 @@ const BookingDetailsDrawer: React.FC<BookingDetailsDrawerProps> = ({
                 {/* Status Chip Overlay */}
                 <Box sx={{ position: "absolute", top: 20, left: { xs: 16, sm: 24 } }}>
                   <Chip
-                    label={currentBooking.status}
+                    label={
+                      BOOKING_STATUS_LABEL_KEY[currentBooking.status as BookingStatus]
+                        ? t(BOOKING_STATUS_LABEL_KEY[currentBooking.status as BookingStatus])
+                        : currentBooking.status
+                    }
                     sx={{
                       bgcolor: "rgba(255,255,255,0.9)",
-                      color: COLORS.PRIMARY_PURPLE,
+                      color:
+                        BOOKING_STATUS_COLOR[currentBooking.status as BookingStatus] ??
+                        COLORS.PRIMARY_PURPLE,
                       backdropFilter: "blur(10px)",
                       fontWeight: 700,
                       fontSize: "0.7rem",
@@ -749,48 +735,15 @@ const BookingDetailsDrawer: React.FC<BookingDetailsDrawerProps> = ({
         )}
       </Box>
 
-      <WarningModel
-        open={confirmCancelOpen}
-        onClose={() => !cancelling && setConfirmCancelOpen(false)}
-        title={t("cancel_request_title")}
-        description={t("cancel_request_description")}
-        ActionsButtons={
-          <Box sx={{ width: "100%", display: "flex", gap: 2, mt: 2 }}>
-            <Button
-              fullWidth
-              variant="outlined"
-              onClick={() => setConfirmCancelOpen(false)}
-              disabled={cancelling}
-              sx={{
-                borderRadius: "12px",
-                py: 1.5,
-                textTransform: "none",
-                fontWeight: 600,
-                borderColor: isDark ? COLORS.BORDER.DEFAULT_DARK : COLORS.BORDER.DEFAULT_LIGHT,
-                color: isDark ? COLORS.TEXT.PRIMARY_DARK : COLORS.TEXT.SECONDARY_LIGHT,
-              }}
-            >
-              {t("keep_request")}
-            </Button>
-            <Button
-              fullWidth
-              variant="contained"
-              onClick={handleCancel}
-              disabled={cancelling}
-              sx={{
-                borderRadius: "12px",
-                py: 1.5,
-                textTransform: "none",
-                fontWeight: 600,
-                bgcolor: COLORS.PRIMARY_PURPLE,
-                "&:hover": { bgcolor: COLORS.PURPLE_HOVER },
-              }}
-            >
-              {cancelling ? <LogoLoader size={24} /> : t("yes_cancel_request")}
-            </Button>
-          </Box>
-        }
-      />
+      {booking && (
+        <CancelBookingDialog
+          open={confirmCancelOpen}
+          onClose={() => setConfirmCancelOpen(false)}
+          bookingId={booking.booking_id}
+          audience="customer"
+          onCancelled={() => void fetchBookingDetails(booking.booking_id)}
+        />
+      )}
 
       {/* Image Preview Modal */}
       <Dialog

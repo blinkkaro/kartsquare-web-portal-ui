@@ -16,7 +16,9 @@ import { Close, NearMe } from "@mui/icons-material";
 import dayjs from "dayjs";
 import { Phone, CalendarToday, LocationOn } from "@mui/icons-material";
 import ServiceCatalogFiles, { catalogUrls } from "@/components/common/ServiceCatalogFiles";
-import { type BookingDetails } from "../../../../services/booking/bookingInterface";
+import { BOOKING_STATUS_COLOR, BOOKING_STATUS_LABEL_KEY } from "@/constants/bookingStatus";
+import { useTranslate } from "@/hooks/useTranslate";
+import { type BookingDetails, type BookingStatus } from "@/services/booking/bookingInterface";
 import { COLORS } from "../../../../constants/colors";
 import { english } from "../../../../features/i18n/en";
 import RightDrawer from "../../../common/RightDrawer";
@@ -36,6 +38,7 @@ const ProviderBookingDetailsDrawer: React.FC<ProviderBookingDetailsDrawerProps> 
 }) => {
   const theme = useTheme();
   const isDark = theme.palette.mode === "dark";
+  const { t } = useTranslate();
   const [booking, setBooking] = React.useState<BookingDetails | null>(null);
   const [loading, setLoading] = React.useState(false);
   const [previewImage, setPreviewImage] = React.useState<string | null>(null);
@@ -62,45 +65,10 @@ const ProviderBookingDetailsDrawer: React.FC<ProviderBookingDetailsDrawerProps> 
 
   if (!initialBooking) return null;
 
+  // The app's one colour per status (constants/bookingStatus), tinted for the chip background.
   const getStatusColor = (status: string) => {
-    switch (status) {
-      case "PENDING":
-        return {
-          bg: isDark ? "rgba(245, 158, 11, 0.15)" : "#FEF3C7",
-          text: "#D97706",
-          border: "rgba(245, 158, 11, 0.2)",
-        };
-      case "CONFIRMED":
-        return {
-          bg: isDark ? "rgba(16, 185, 129, 0.15)" : "#D1FAE5",
-          text: "#059669",
-          border: "rgba(16, 185, 129, 0.2)",
-        };
-      case "CANCELLED":
-        return {
-          bg: isDark ? "rgba(239, 68, 68, 0.15)" : "#FEE2E2",
-          text: "#DC2626",
-          border: "rgba(239, 68, 68, 0.2)",
-        };
-      case "COMPLETED":
-        return {
-          bg: isDark ? "rgba(59, 130, 246, 0.15)" : "#DBEAFE",
-          text: "#2563EB",
-          border: "rgba(59, 130, 246, 0.2)",
-        };
-      case "ACTIVE":
-        return {
-          bg: isDark ? "rgba(139, 92, 246, 0.15)" : "#EDE9FE",
-          text: "#7C3AED",
-          border: "rgba(139, 92, 246, 0.2)",
-        };
-      default:
-        return {
-          bg: isDark ? "rgba(107, 114, 128, 0.15)" : "#F3F4F6",
-          text: "#4B5563",
-          border: "rgba(107, 114, 128, 0.2)",
-        };
-    }
+    const color = BOOKING_STATUS_COLOR[status as BookingStatus] ?? COLORS.TEXT.SECONDARY_LIGHT;
+    return { bg: `${color}1A`, text: color, border: `${color}33` };
   };
 
   const currentBooking = booking;
@@ -194,7 +162,11 @@ const ProviderBookingDetailsDrawer: React.FC<ProviderBookingDetailsDrawerProps> 
                   #{currentBooking.booking_id.toUpperCase()}
                 </Typography>
                 <Chip
-                  label={currentBooking.status}
+                  label={
+                    BOOKING_STATUS_LABEL_KEY[currentBooking.status as BookingStatus]
+                      ? t(BOOKING_STATUS_LABEL_KEY[currentBooking.status as BookingStatus])
+                      : currentBooking.status
+                  }
                   sx={{
                     bgcolor: statusStyle.bg,
                     color: statusStyle.text,

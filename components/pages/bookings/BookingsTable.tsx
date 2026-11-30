@@ -11,25 +11,23 @@ import {
   Paper,
   useTheme,
 } from "@mui/material";
-import { Star, CheckCircle, Cancel as CancelIcon } from "@mui/icons-material";
+import { CheckCircle, Cancel as CancelIcon } from "@mui/icons-material";
 import dayjs from "dayjs";
 import { SERVICE_FALLBACK_IMAGE } from "@/constants/media";
-import { type UserBooking } from "../../../services/booking/bookingInterface";
-import { COLORS } from "../../../constants/colors";
-import { english } from "../../../features/i18n/en";
+import { BookingStatus, type UserBooking } from "@/services/booking/bookingInterface";
+import { BOOKING_STATUS_COLOR } from "@/constants/bookingStatus";
+import { COLORS } from "@/constants/colors";
+import { english } from "@/features/i18n/en";
 import BookingActionButtons from "./BookingActionButtons";
 
 interface BookingsTableProps {
   bookings: UserBooking[];
-  activeTab: number;
   onViewDetails: (booking: UserBooking) => void;
 }
 
-const BookingsTable: React.FC<BookingsTableProps> = ({ bookings, activeTab, onViewDetails }) => {
+const BookingsTable: React.FC<BookingsTableProps> = ({ bookings, onViewDetails }) => {
   const theme = useTheme();
   const isDark = theme.palette.mode === "dark";
-
-  const tabs = [english.upcoming, english.in_progress, english.completed, english.cancelled];
 
   // Reusable Table Cell Styles
   const cellStyle = {
@@ -41,7 +39,7 @@ const BookingsTable: React.FC<BookingsTableProps> = ({ bookings, activeTab, onVi
 
   const headerCellStyle = {
     borderBottom: "none",
-    color: isDark ? COLORS.TEXT.SECONDARY_DARK : "#9CA3AF",
+    color: isDark ? COLORS.TEXT.SECONDARY_DARK : COLORS.TEXT.SECONDARY_LIGHT,
     fontSize: "0.75rem",
     fontWeight: 600,
     textTransform: "uppercase" as const,
@@ -59,9 +57,6 @@ const BookingsTable: React.FC<BookingsTableProps> = ({ bookings, activeTab, onVi
             <TableCell sx={headerCellStyle}>{english.booking_date}</TableCell>
             <TableCell sx={headerCellStyle}>{english.service_charge}</TableCell>
             <TableCell sx={headerCellStyle}>{english.service_location}</TableCell>
-            {tabs[activeTab] === english.completed && (
-              <TableCell sx={headerCellStyle}>{english.rating}</TableCell>
-            )}
             <TableCell sx={{ ...headerCellStyle, textAlign: "right" }}>{english.action}</TableCell>
           </TableRow>
         </TableHead>
@@ -70,8 +65,8 @@ const BookingsTable: React.FC<BookingsTableProps> = ({ bookings, activeTab, onVi
             <TableRow
               key={booking.booking_id}
               sx={{
-                bgcolor: isDark ? COLORS.BACKGROUND.PAPER_DARK : "white",
-                boxShadow: "0 1px 2px 0 rgba(0, 0, 0, 0.05)",
+                bgcolor: isDark ? COLORS.BACKGROUND.PAPER_DARK : COLORS.BACKGROUND.PRIMARY_LIGHT,
+                boxShadow: COLORS.NEW_UI.CARD_SHADOW_LIGHT,
                 "& > td:first-of-type": { borderRadius: "12px 0 0 12px" },
                 "& > td:last-of-type": { borderRadius: "0 12px 12px 0" },
               }}
@@ -80,7 +75,7 @@ const BookingsTable: React.FC<BookingsTableProps> = ({ bookings, activeTab, onVi
                 <Typography
                   variant="body2"
                   fontWeight={600}
-                  sx={{ color: isDark ? COLORS.TEXT.SECONDARY_DARK : "#6B7280" }}
+                  sx={{ color: isDark ? COLORS.TEXT.SECONDARY_DARK : COLORS.TEXT.SECONDARY_LIGHT }}
                 >
                   {index + 1}.
                 </Typography>
@@ -116,18 +111,21 @@ const BookingsTable: React.FC<BookingsTableProps> = ({ bookings, activeTab, onVi
               </TableCell>
               <TableCell sx={cellStyle}>
                 <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                  {activeTab === tabs.indexOf(english.completed) ||
-                  activeTab === tabs.indexOf(english.cancelled) ? (
-                    <CheckCircle sx={{ fontSize: 16, color: "#3B82F6" }} />
-                  ) : null}
-                  {activeTab === tabs.indexOf(english.cancelled) ? (
-                    <CancelIcon sx={{ fontSize: 16, color: "#EF4444" }} />
-                  ) : null}
+                  {booking.status === BookingStatus.COMPLETED && (
+                    <CheckCircle
+                      sx={{ fontSize: 16, color: BOOKING_STATUS_COLOR[BookingStatus.COMPLETED] }}
+                    />
+                  )}
+                  {booking.status === BookingStatus.CANCELLED && (
+                    <CancelIcon
+                      sx={{ fontSize: 16, color: BOOKING_STATUS_COLOR[BookingStatus.CANCELLED] }}
+                    />
+                  )}
 
                   <Typography
                     variant="body2"
                     fontWeight={700}
-                    sx={{ color: isDark ? "text.primary" : "#374151" }}
+                    sx={{ color: isDark ? "text.primary" : COLORS.TEXT.PRIMARY_LIGHT }}
                   >
                     {/* No price set (null) or 0: the provider quotes. A null used to crash the whole page. */}
                     {!booking.service_price
@@ -185,24 +183,9 @@ const BookingsTable: React.FC<BookingsTableProps> = ({ bookings, activeTab, onVi
                 )}
               </TableCell>
 
-              {tabs[activeTab] === english.completed && (
-                <TableCell sx={cellStyle}>
-                  <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
-                    <Star sx={{ fontSize: 18, color: "#F59E0B" }} />
-                    <Typography variant="body2" fontWeight={600}>
-                      4.6
-                    </Typography>
-                  </Box>
-                </TableCell>
-              )}
-
               <TableCell sx={{ ...cellStyle, textAlign: "right" }}>
                 <Box sx={{ display: "flex", justifyContent: "flex-end" }}>
-                  <BookingActionButtons
-                    booking={booking}
-                    tabName={tabs[activeTab]}
-                    onViewDetails={onViewDetails}
-                  />
+                  <BookingActionButtons booking={booking} onViewDetails={onViewDetails} />
                 </Box>
               </TableCell>
             </TableRow>

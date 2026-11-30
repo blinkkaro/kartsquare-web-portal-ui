@@ -18,15 +18,14 @@ import {
   Button,
 } from "@mui/material";
 import { type TransitionProps } from "@mui/material/transitions";
-import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "react-hot-toast";
+import CancelBookingDialog from "@/components/common/CancelBookingDialog";
+import LogoLoader from "@/components/common/Loader/LogoLoader";
+import { COLORS } from "@/constants/colors";
+import { useUpdateBookingStatus } from "@/hooks/useBookings";
 import { useTranslate } from "@/hooks/useTranslate";
-import WarningModel from "@/components/common/WarningModel";
 import { errorMessage } from "@/lib/http/errorMessage";
-import LogoLoader from "../../../common/Loader/LogoLoader";
-import { type UserBooking } from "../../../../services/booking/bookingInterface";
-import { bookingService } from "../../../../services/booking/bookingService";
-import { COLORS } from "../../../../constants/colors";
+import type { UserBooking } from "@/services/booking/bookingInterface";
 
 interface ProviderBookingActionButtonsProps {
   booking: UserBooking;
@@ -51,29 +50,32 @@ const ProviderBookingActionButtons: React.FC<ProviderBookingActionButtonsProps> 
   const { t } = useTranslate();
   const theme = useTheme();
   const isDark = theme.palette.mode === "dark";
-  const queryClient = useQueryClient();
-  const [loading, setLoading] = useState(false);
+  const { mutateAsync: updateStatus, isPending: loading } = useUpdateBookingStatus();
   const [openOtpDialog, setOpenOtpDialog] = useState(false);
   const [otp, setOtp] = useState("");
   const [openWarningModal, setOpenWarningModal] = useState(false);
 
+  // Accept / start / complete. Every booking list refreshes afterwards, success or not: the booking may have
+  // moved on (cancelled by the customer). Declining goes through the shared CancelBookingDialog.
   const handleUpdateStatus = async (status: string, otpValue?: string) => {
-    setLoading(true);
     try {
-      await bookingService.updateBookingStatus(booking.booking_id, status, otpValue);
-      // Invalidate the query to refresh the list
-      queryClient.invalidateQueries({ queryKey: ["provider-bookings"] });
+      await updateStatus({ bookingId: booking.booking_id, status, otp: otpValue });
       setOpenOtpDialog(false);
       setOtp("");
     } catch (error) {
       // Show why (wrong OTP, attempts left, booking changed meanwhile) instead of failing silently.
-      toast.error(errorMessage(error, "Could not update the booking. Please try again."));
-      // The booking may have moved on (cancelled by the customer): show its real state.
-      queryClient.invalidateQueries({ queryKey: ["provider-bookings"] });
-    } finally {
-      setLoading(false);
+      toast.error(errorMessage(error, t("booking_update_failed")));
     }
   };
+
+  const declineDialog = (
+    <CancelBookingDialog
+      open={openWarningModal}
+      onClose={() => setOpenWarningModal(false)}
+      bookingId={booking.booking_id}
+      audience="provider"
+    />
+  );
 
   if (loading && !openOtpDialog) {
     return <LogoLoader size={24} />;
@@ -90,7 +92,7 @@ const ProviderBookingActionButtons: React.FC<ProviderBookingActionButtonsProps> 
             onClick={() => handleUpdateStatus("CONFIRMED")}
             sx={{
               bgcolor: COLORS.PRIMARY_PURPLE,
-              color: "white",
+              color: COLORS.WHITE,
               textTransform: "none",
               borderRadius: "20px",
               px: 2,
@@ -102,19 +104,19 @@ const ProviderBookingActionButtons: React.FC<ProviderBookingActionButtonsProps> 
             {t("accept")}
           </Button>
           <Button
-            variant="contained"
+            variant="outlined"
             size="small"
             startIcon={<Cancel />}
             onClick={() => setOpenWarningModal(true)}
             sx={{
-              bgcolor: "#1F2937",
-              color: "white",
+              borderColor: COLORS.BORDER.DEFAULT_LIGHT,
+              color: COLORS.TEXT.PRIMARY_LIGHT,
               textTransform: "none",
               borderRadius: "20px",
               px: 2,
               fontSize: "0.75rem",
               fontWeight: 600,
-              "&:hover": { bgcolor: "#111827" },
+              "&:hover": { borderColor: COLORS.PRIMARY_PURPLE, bgcolor: COLORS.PURPLE_ALPHA_04 },
             }}
           >
             {t("decline")}
@@ -123,51 +125,7 @@ const ProviderBookingActionButtons: React.FC<ProviderBookingActionButtonsProps> 
             <Visibility fontSize="small" />
           </IconButton>
         </Box>
-        <WarningModel
-          open={openWarningModal}
-          onClose={() => setOpenWarningModal(false)}
-          title={t("cancel_booking_title")}
-          description={t("cancel_booking_description")}
-          ActionsButtons={
-            <Box sx={{ width: "100%", display: "flex", gap: 2, mt: 2 }}>
-              <Button
-                fullWidth
-                variant="outlined"
-                onClick={() => setOpenWarningModal(false)}
-                disabled={loading}
-                sx={{
-                  borderRadius: "12px",
-                  py: 1.5,
-                  textTransform: "none",
-                  fontWeight: 600,
-                  borderColor: isDark ? "rgba(255,255,255,0.1)" : "#E5E7EB",
-                  color: isDark ? "white" : "#4B5563",
-                }}
-              >
-                {t("no_keep_booking")}
-              </Button>
-              <Button
-                fullWidth
-                variant="contained"
-                onClick={() => {
-                  setOpenWarningModal(false);
-                  handleUpdateStatus("CANCELLED");
-                }}
-                disabled={loading}
-                sx={{
-                  borderRadius: "12px",
-                  py: 1.5,
-                  textTransform: "none",
-                  fontWeight: 600,
-                  bgcolor: "#DC2626",
-                  "&:hover": { bgcolor: "#B91C1C" },
-                }}
-              >
-                {loading ? <LogoLoader size={24} /> : t("yes_cancel")}
-              </Button>
-            </Box>
-          }
-        />
+        {declineDialog}
       </>
     );
   }
@@ -183,7 +141,7 @@ const ProviderBookingActionButtons: React.FC<ProviderBookingActionButtonsProps> 
             onClick={() => setOpenOtpDialog(true)}
             sx={{
               bgcolor: COLORS.PRIMARY_PURPLE,
-              color: "white",
+              color: COLORS.WHITE,
               textTransform: "none",
               borderRadius: "20px",
               px: 2,
@@ -195,19 +153,19 @@ const ProviderBookingActionButtons: React.FC<ProviderBookingActionButtonsProps> 
             {t("start")}
           </Button>
           <Button
-            variant="contained"
+            variant="outlined"
             size="small"
             startIcon={<Cancel />}
             onClick={() => setOpenWarningModal(true)}
             sx={{
-              bgcolor: "#1F2937",
-              color: "white",
+              borderColor: COLORS.BORDER.DEFAULT_LIGHT,
+              color: COLORS.TEXT.PRIMARY_LIGHT,
               textTransform: "none",
               borderRadius: "20px",
               px: 2,
               fontSize: "0.75rem",
               fontWeight: 600,
-              "&:hover": { bgcolor: "#111827" },
+              "&:hover": { borderColor: COLORS.PRIMARY_PURPLE, bgcolor: COLORS.PURPLE_ALPHA_04 },
             }}
           >
             {t("decline")}
@@ -228,7 +186,7 @@ const ProviderBookingActionButtons: React.FC<ProviderBookingActionButtonsProps> 
               padding: { xs: "2rem 1.5rem", sm: "2rem 4rem" },
               maxWidth: "28rem",
               width: "100%",
-              boxShadow: "0px 10px 40px rgba(0,0,0,0.1)",
+              boxShadow: COLORS.NEW_UI.CARD_SHADOW_HOVER_LIGHT,
               margin: "16px",
             },
           }}
@@ -248,7 +206,7 @@ const ProviderBookingActionButtons: React.FC<ProviderBookingActionButtonsProps> 
                 width: 80,
                 height: 80,
                 borderRadius: "50%",
-                bgcolor: `${COLORS.PRIMARY_PURPLE}10`,
+                bgcolor: COLORS.PURPLE_ALPHA_10,
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -292,9 +250,11 @@ const ProviderBookingActionButtons: React.FC<ProviderBookingActionButtonsProps> 
               sx={{
                 "& .MuiOutlinedInput-root": {
                   borderRadius: "16px",
-                  bgcolor: isDark ? "rgba(255,255,255,0.03)" : "#F9FAFB",
+                  bgcolor: isDark
+                    ? COLORS.NEW_UI.SURFACE_SOFT_DARK
+                    : COLORS.BACKGROUND.SECONDARY_LIGHT,
                   "& fieldset": {
-                    borderColor: isDark ? "rgba(255,255,255,0.1)" : "#E5E7EB",
+                    borderColor: isDark ? COLORS.BORDER.DEFAULT_DARK : COLORS.BORDER.DEFAULT_LIGHT,
                   },
                   "&.Mui-focused fieldset": {
                     borderColor: COLORS.PRIMARY_PURPLE,
@@ -322,8 +282,8 @@ const ProviderBookingActionButtons: React.FC<ProviderBookingActionButtonsProps> 
                   py: 1.5,
                   textTransform: "none",
                   fontWeight: 600,
-                  borderColor: isDark ? "rgba(255,255,255,0.1)" : "#E5E7EB",
-                  color: isDark ? "white" : "#4B5563",
+                  borderColor: isDark ? COLORS.BORDER.DEFAULT_DARK : COLORS.BORDER.DEFAULT_LIGHT,
+                  color: isDark ? COLORS.TEXT.PRIMARY_DARK : COLORS.TEXT.SECONDARY_LIGHT,
                 }}
               >
                 {t("cancel")}
@@ -347,51 +307,7 @@ const ProviderBookingActionButtons: React.FC<ProviderBookingActionButtonsProps> 
             </Box>
           </Box>
         </Dialog>
-        <WarningModel
-          open={openWarningModal}
-          onClose={() => setOpenWarningModal(false)}
-          title={t("cancel_booking_title")}
-          description={t("cancel_booking_description")}
-          ActionsButtons={
-            <Box sx={{ width: "100%", display: "flex", gap: 2, mt: 2 }}>
-              <Button
-                fullWidth
-                variant="outlined"
-                onClick={() => setOpenWarningModal(false)}
-                disabled={loading}
-                sx={{
-                  borderRadius: "12px",
-                  py: 1.5,
-                  textTransform: "none",
-                  fontWeight: 600,
-                  borderColor: isDark ? "rgba(255,255,255,0.1)" : "#E5E7EB",
-                  color: isDark ? "white" : "#4B5563",
-                }}
-              >
-                {t("no_keep_booking")}
-              </Button>
-              <Button
-                fullWidth
-                variant="contained"
-                onClick={() => {
-                  setOpenWarningModal(false);
-                  handleUpdateStatus("CANCELLED");
-                }}
-                disabled={loading}
-                sx={{
-                  borderRadius: "12px",
-                  py: 1.5,
-                  textTransform: "none",
-                  fontWeight: 600,
-                  bgcolor: "#DC2626",
-                  "&:hover": { bgcolor: "#B91C1C" },
-                }}
-              >
-                {loading ? <LogoLoader size={24} /> : t("yes_cancel")}
-              </Button>
-            </Box>
-          }
-        />
+        {declineDialog}
       </>
     );
   }
@@ -406,7 +322,7 @@ const ProviderBookingActionButtons: React.FC<ProviderBookingActionButtonsProps> 
           onClick={() => handleUpdateStatus("COMPLETED")}
           sx={{
             bgcolor: COLORS.PRIMARY_PURPLE,
-            color: "white",
+            color: COLORS.WHITE,
             textTransform: "none",
             borderRadius: "20px",
             px: 2,
