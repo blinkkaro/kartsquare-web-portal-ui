@@ -14,12 +14,14 @@ import {
   useTheme,
 } from "@mui/material";
 import { motion, useReducedMotion } from "framer-motion";
+import { useQueryClient } from "@tanstack/react-query";
 import PhotoLibraryRoundedIcon from "@mui/icons-material/PhotoLibraryRounded";
 import DynamicFeedRoundedIcon from "@mui/icons-material/DynamicFeedRounded";
 import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
 import MainLayout from "@/app/mainLayout";
 import RightDrawer from "@/components/common/RightDrawer";
 import EmptyState from "@/components/common/EmptyState";
+import PullToRefresh from "@/components/common/PullToRefresh";
 import { COLORS } from "@/constants/colors";
 import { useGetInfinitePosts } from "@/hooks/usePosts";
 import { type Posts, Visibility } from "@/services/post/postInterfaces";
@@ -76,6 +78,7 @@ export default function FeedView() {
   const reduce = useReducedMotion() === true;
   const [composerOpen, setComposerOpen] = useState(false);
 
+  const queryClient = useQueryClient();
   const posts = useGetInfinitePosts({ limit: 10, visibility: Visibility.PUBLIC });
 
   const postList = useMemo(() => posts.data?.pages.flatMap((p) => p.posts) ?? [], [posts.data]);
@@ -283,106 +286,117 @@ export default function FeedView() {
           >
             {/* Main column */}
             <Box sx={{ minWidth: 0, width: "100%", maxWidth: { sm: FEED_COLUMN_MAX }, mx: "auto" }}>
-              {isAuthenticated && (
-                <>
-                  <Box sx={{ mb: { xs: 0, sm: 2 } }}>
-                    <FeedStories
-                      currentUser={currentUser}
-                      onCreatePost={canCreate ? () => setComposerOpen(true) : undefined}
-                    />
-                  </Box>
-
-                  {/* Composer (tablet/desktop); phones use the + button. Providers only. */}
-                  {canCreate && (
-                    <Box
-                      sx={{
-                        ...cardSx,
-                        display: { xs: "none", sm: "flex" },
-                        alignItems: "center",
-                        gap: 1.5,
-                        p: 1.75,
-                        mb: 2,
-                      }}
-                    >
-                      <Avatar
-                        src={currentUser?.profile_pic || undefined}
-                        alt={myName}
-                        sx={{
-                          width: 40,
-                          height: 40,
-                          fontWeight: 700,
-                          bgcolor: dark ? COLORS.NEW_UI.CHIP_BG_DARK : COLORS.PURPLE_ALPHA_10,
-                          color: accent,
-                        }}
-                      >
-                        {myName.charAt(0).toUpperCase()}
-                      </Avatar>
-                      <ButtonBase
-                        onClick={() => setComposerOpen(true)}
-                        sx={{
-                          flex: 1,
-                          justifyContent: "flex-start",
-                          height: 42,
-                          px: 2,
-                          borderRadius: "999px",
-                          bgcolor: dark
-                            ? COLORS.NEW_UI.SURFACE_SOFT_DARK
-                            : COLORS.NEW_UI.SURFACE_SOFT_LIGHT,
-                          border: "1px solid",
-                          borderColor: border,
-                          color: "text.secondary",
-                          fontSize: "0.9rem",
-                          transition: "transform 120ms ease, border-color 120ms ease",
-                          "&:hover": { borderColor: COLORS.PRIMARY_PURPLE },
-                          "&:active": { transform: "scale(0.99)" },
-                          "@media (prefers-reduced-motion: reduce)": {
-                            transition: "none",
-                            "&:active": { transform: "none" },
-                          },
-                        }}
-                      >
-                        Share a photo, video or update…
-                      </ButtonBase>
-                      <Button
-                        onClick={() => setComposerOpen(true)}
-                        variant="outlined"
-                        startIcon={<PhotoLibraryRoundedIcon sx={{ fontSize: 18 }} />}
-                        sx={{
-                          borderColor: dark
-                            ? COLORS.NEW_UI.OUTLINE_DARK
-                            : COLORS.NEW_UI.OUTLINE_LIGHT,
-                          color: "text.primary",
-                          fontWeight: 700,
-                          fontSize: "0.84rem",
-                          borderRadius: "10px",
-                          textTransform: "none",
-                          whiteSpace: "nowrap",
-                          "&:hover": {
-                            borderColor: COLORS.PRIMARY_PURPLE,
-                            color: COLORS.PRIMARY_PURPLE,
-                          },
-                        }}
-                      >
-                        Photo / Video
-                      </Button>
-                    </Box>
-                  )}
-                </>
-              )}
-
-              <Box
-                id="feed-panel"
-                component={motion.div}
-                initial={reduce ? false : { opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: FEED_DURATION.enter, ease: FEED_EASE }}
+              <PullToRefresh
+                onRefresh={() =>
+                  // Stories sit at the top of the pulled area, so they reload with the posts.
+                  Promise.all([
+                    posts.refetch(),
+                    queryClient.refetchQueries({ queryKey: ["stories"] }),
+                  ])
+                }
+                disabled={composerOpen}
               >
-                {renderPosts()}
-              </Box>
+                {isAuthenticated && (
+                  <>
+                    <Box sx={{ mb: { xs: 0, sm: 2 } }}>
+                      <FeedStories
+                        currentUser={currentUser}
+                        onCreatePost={canCreate ? () => setComposerOpen(true) : undefined}
+                      />
+                    </Box>
 
-              {/* "1px", not 1: in sx a 1 means 100%, which made this trigger as tall as the feed. */}
-              <Box ref={loadMoreRef} sx={{ height: "1px" }} />
-              {endOfList()}
+                    {/* Composer (tablet/desktop); phones use the + button. Providers only. */}
+                    {canCreate && (
+                      <Box
+                        sx={{
+                          ...cardSx,
+                          display: { xs: "none", sm: "flex" },
+                          alignItems: "center",
+                          gap: 1.5,
+                          p: 1.75,
+                          mb: 2,
+                        }}
+                      >
+                        <Avatar
+                          src={currentUser?.profile_pic || undefined}
+                          alt={myName}
+                          sx={{
+                            width: 40,
+                            height: 40,
+                            fontWeight: 700,
+                            bgcolor: dark ? COLORS.NEW_UI.CHIP_BG_DARK : COLORS.PURPLE_ALPHA_10,
+                            color: accent,
+                          }}
+                        >
+                          {myName.charAt(0).toUpperCase()}
+                        </Avatar>
+                        <ButtonBase
+                          onClick={() => setComposerOpen(true)}
+                          sx={{
+                            flex: 1,
+                            justifyContent: "flex-start",
+                            height: 42,
+                            px: 2,
+                            borderRadius: "999px",
+                            bgcolor: dark
+                              ? COLORS.NEW_UI.SURFACE_SOFT_DARK
+                              : COLORS.NEW_UI.SURFACE_SOFT_LIGHT,
+                            border: "1px solid",
+                            borderColor: border,
+                            color: "text.secondary",
+                            fontSize: "0.9rem",
+                            transition: "transform 120ms ease, border-color 120ms ease",
+                            "&:hover": { borderColor: COLORS.PRIMARY_PURPLE },
+                            "&:active": { transform: "scale(0.99)" },
+                            "@media (prefers-reduced-motion: reduce)": {
+                              transition: "none",
+                              "&:active": { transform: "none" },
+                            },
+                          }}
+                        >
+                          Share a photo, video or update…
+                        </ButtonBase>
+                        <Button
+                          onClick={() => setComposerOpen(true)}
+                          variant="outlined"
+                          startIcon={<PhotoLibraryRoundedIcon sx={{ fontSize: 18 }} />}
+                          sx={{
+                            borderColor: dark
+                              ? COLORS.NEW_UI.OUTLINE_DARK
+                              : COLORS.NEW_UI.OUTLINE_LIGHT,
+                            color: "text.primary",
+                            fontWeight: 700,
+                            fontSize: "0.84rem",
+                            borderRadius: "10px",
+                            textTransform: "none",
+                            whiteSpace: "nowrap",
+                            "&:hover": {
+                              borderColor: COLORS.PRIMARY_PURPLE,
+                              color: COLORS.PRIMARY_PURPLE,
+                            },
+                          }}
+                        >
+                          Photo / Video
+                        </Button>
+                      </Box>
+                    )}
+                  </>
+                )}
+
+                <Box
+                  id="feed-panel"
+                  component={motion.div}
+                  initial={reduce ? false : { opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: FEED_DURATION.enter, ease: FEED_EASE }}
+                >
+                  {renderPosts()}
+                </Box>
+
+                {/* "1px", not 1: in sx a 1 means 100%, which made this trigger as tall as the feed. */}
+                <Box ref={loadMoreRef} sx={{ height: "1px" }} />
+                {endOfList()}
+              </PullToRefresh>
             </Box>
 
             {/* Right rail (desktop) */}

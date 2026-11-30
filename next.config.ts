@@ -13,6 +13,8 @@ const nextConfig: NextConfig = {
   compress: true, // gzip responses
   poweredByHeader: false, // remove X-Powered-By header
   experimental: {
+    // Cross-fade between screens on in-app navigation (see <ViewTransition> in app/layout.tsx).
+    viewTransition: true,
     optimizePackageImports: [
       // tree-shake heavy packages
       "@mui/material",

@@ -3,6 +3,7 @@ import React, { useMemo, useState } from "react";
 import { Box } from "@mui/material";
 import { useQueryClient } from "@tanstack/react-query";
 import MainLayout from "@/app/mainLayout";
+import PullToRefresh from "@/components/common/PullToRefresh";
 import { useCategories } from "@/hooks/useCategories";
 import { useDebounce } from "@/hooks/useDebounce";
 import { useProviderServicesList, useServicesList } from "@/hooks/useServicesList";
@@ -122,21 +123,23 @@ const ProviderServicesList = () => {
           />
         )}
 
-        <ProviderServicesGrid
-          services={services}
-          totalPages={totalPages}
-          currentPage={page}
-          onPageChange={(_event, value) => {
-            setPage(value);
-            window.scrollTo({ top: 0, behavior: "smooth" });
-          }}
-          loading={loading}
-          isProvider={isProvider}
-          searchTerm={search}
-          filtered={isProvider && statusFilter !== "all"}
-          onClearSearch={() => setSearchInput("")}
-          onAdd={() => setAddServiceDrawerOpen(true)}
-        />
+        <PullToRefresh onRefresh={servicesQuery.refetch} disabled={addServiceDrawerOpen}>
+          <ProviderServicesGrid
+            services={services}
+            totalPages={totalPages}
+            currentPage={page}
+            onPageChange={(_event, value) => {
+              setPage(value);
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+            loading={loading}
+            isProvider={isProvider}
+            searchTerm={search}
+            filtered={isProvider && statusFilter !== "all"}
+            onClearSearch={() => setSearchInput("")}
+            onAdd={() => setAddServiceDrawerOpen(true)}
+          />
+        </PullToRefresh>
       </Box>
 
       <AddServiceDrawer
