@@ -87,7 +87,8 @@ function providerLabel(item: TopProCard): string {
 }
 
 /** Whether the provider's own name is known (otherwise the business name is the title and there is no "by" line). */
-const hasProviderName = (item: TopProCard) => Boolean(`${item.provider_first_name || ""}${item.provider_last_name || ""}`.trim());
+const hasProviderName = (item: TopProCard) =>
+  Boolean(`${item.provider_first_name || ""}${item.provider_last_name || ""}`.trim());
 
 interface ProCardProps {
   item: TopProCard;
@@ -126,13 +127,24 @@ function ProCard({ item, onOpen, onOpenProvider }: ProCardProps) {
           boxShadow: `0 0 0 2px ${COLORS.SECONDARY_ORANGE}, 0 20px 44px rgba(20, 5, 47, 0.5)`,
         },
         "&:hover .pro-photo": { transform: "scale(1.05)" },
-        "@media (prefers-reduced-motion: reduce)": { transition: "none", "&:hover": { transform: "none" }, "&:hover .pro-photo": { transform: "none" } },
+        "@media (prefers-reduced-motion: reduce)": {
+          transition: "none",
+          "&:hover": { transform: "none" },
+          "&:hover .pro-photo": { transform: "none" },
+        },
       }}
     >
       {/* Photo, with the facts that help you choose laid over it */}
       <Box
         onClick={() => onOpen(item)}
-        sx={{ position: "relative", width: "100%", height: { xs: 180, sm: 190, md: 200, lg: 215, xl: 230 }, overflow: "hidden", bgcolor: COLORS.PURPLE_ALPHA_10, cursor: "pointer" }}
+        sx={{
+          position: "relative",
+          width: "100%",
+          height: { xs: 180, sm: 190, md: 200, lg: 215, xl: 230 },
+          overflow: "hidden",
+          bgcolor: COLORS.PURPLE_ALPHA_10,
+          cursor: "pointer",
+        }}
       >
         <Box
           className="pro-photo"
@@ -140,23 +152,86 @@ function ProCard({ item, onOpen, onOpenProvider }: ProCardProps) {
           src={item.image_url}
           alt={item.name}
           loading="lazy"
-          sx={{ width: "100%", height: "100%", objectFit: "cover", transition: "transform 400ms ease" }}
+          sx={{
+            width: "100%",
+            height: "100%",
+            objectFit: "cover",
+            transition: "transform 400ms ease",
+          }}
         />
         {/* a soft shade at the bottom so the rating chip reads on any photo */}
-        <Box aria-hidden sx={{ position: "absolute", inset: "auto 0 0 0", height: "45%", background: "linear-gradient(to top, rgba(20,5,47,0.55), transparent)", pointerEvents: "none" }} />
+        <Box
+          aria-hidden
+          sx={{
+            position: "absolute",
+            inset: "auto 0 0 0",
+            height: "45%",
+            background: "linear-gradient(to top, rgba(20,5,47,0.55), transparent)",
+            pointerEvents: "none",
+          }}
+        />
 
         {category && (
-          <Box sx={{ position: "absolute", top: 12, left: 12, maxWidth: "70%", px: 1.25, py: 0.4, borderRadius: 2, bgcolor: "rgba(255,255,255,0.95)", color: COLORS.PRIMARY_PURPLE, fontSize: "0.75rem", fontWeight: 700, boxShadow: "0 2px 8px rgba(0,0,0,0.15)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+          <Box
+            sx={{
+              position: "absolute",
+              top: 12,
+              left: 12,
+              maxWidth: "70%",
+              px: 1.25,
+              py: 0.4,
+              borderRadius: 2,
+              bgcolor: "rgba(255,255,255,0.95)",
+              color: COLORS.PRIMARY_PURPLE,
+              fontSize: "0.75rem",
+              fontWeight: 700,
+              boxShadow: "0 2px 8px rgba(0,0,0,0.15)",
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+              whiteSpace: "nowrap",
+            }}
+          >
             {category}
           </Box>
         )}
         {price > 0 && (
-          <Box sx={{ position: "absolute", top: 12, right: 12, px: 1.25, py: 0.4, borderRadius: 2, bgcolor: COLORS.PRIMARY_PURPLE, color: COLORS.WHITE, fontSize: "0.78rem", fontWeight: 700, boxShadow: "0 2px 8px rgba(0,0,0,0.25)" }}>
+          <Box
+            sx={{
+              position: "absolute",
+              top: 12,
+              right: 12,
+              px: 1.25,
+              py: 0.4,
+              borderRadius: 2,
+              bgcolor: COLORS.PRIMARY_PURPLE,
+              color: COLORS.WHITE,
+              fontSize: "0.78rem",
+              fontWeight: 700,
+              boxShadow: "0 2px 8px rgba(0,0,0,0.25)",
+            }}
+          >
             ₹{price.toLocaleString("en-IN")}
           </Box>
         )}
         {hasRating && (
-          <Box sx={{ position: "absolute", left: 12, bottom: 12, display: "inline-flex", alignItems: "center", gap: 0.5, px: 1, py: 0.35, borderRadius: 2, bgcolor: COLORS.WHITE, color: "text.primary", fontSize: "0.8rem", fontWeight: 700, boxShadow: "0 2px 8px rgba(0,0,0,0.2)" }}>
+          <Box
+            sx={{
+              position: "absolute",
+              left: 12,
+              bottom: 12,
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 0.5,
+              px: 1,
+              py: 0.35,
+              borderRadius: 2,
+              bgcolor: COLORS.WHITE,
+              color: "text.primary",
+              fontSize: "0.8rem",
+              fontWeight: 700,
+              boxShadow: "0 2px 8px rgba(0,0,0,0.2)",
+            }}
+          >
             <StarRoundedIcon sx={{ fontSize: 16, color: COLORS.NEW_UI.STAR_AMBER }} />
             {item.rating}
             <Box component="span" sx={{ fontWeight: 500, color: "text.secondary" }}>
@@ -172,9 +247,30 @@ function ProCard({ item, onOpen, onOpenProvider }: ProCardProps) {
           <ButtonBase
             onClick={() => onOpenProvider(item.provider_id)}
             aria-label={`View ${provider}'s profile`}
-            sx={{ alignSelf: "flex-start", gap: 0.75, minHeight: 28, borderRadius: 999, pr: 1, "&:focus-visible": { outline: `2px solid ${COLORS.PRIMARY_PURPLE}`, outlineOffset: 2 } }}
+            sx={{
+              alignSelf: "flex-start",
+              gap: 0.75,
+              minHeight: 28,
+              borderRadius: 999,
+              pr: 1,
+              "&:focus-visible": {
+                outline: `2px solid ${COLORS.PRIMARY_PURPLE}`,
+                outlineOffset: 2,
+              },
+            }}
           >
-            <Avatar src={item.provider_image || undefined} alt="" sx={{ width: 24, height: 24, fontSize: "0.72rem", fontWeight: 700, bgcolor: COLORS.PURPLE_ALPHA_10, color: COLORS.PRIMARY_PURPLE }}>
+            <Avatar
+              src={item.provider_image || undefined}
+              alt=""
+              sx={{
+                width: 24,
+                height: 24,
+                fontSize: "0.72rem",
+                fontWeight: 700,
+                bgcolor: COLORS.PURPLE_ALPHA_10,
+                color: COLORS.PRIMARY_PURPLE,
+              }}
+            >
               {provider.charAt(0).toUpperCase()}
             </Avatar>
             <Typography sx={{ fontSize: "0.78rem", color: "text.secondary" }} noWrap>
@@ -221,7 +317,16 @@ function ProCard({ item, onOpen, onOpenProvider }: ProCardProps) {
         </Typography>
 
         {/* Where (only when the listing has a place) */}
-        <Box sx={{ display: "flex", alignItems: "center", gap: 0.5, color: "text.secondary", minHeight: 20, mt: "auto" }}>
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            gap: 0.5,
+            color: "text.secondary",
+            minHeight: 20,
+            mt: "auto",
+          }}
+        >
           {item.city_town && (
             <>
               <PlaceRoundedIcon sx={{ fontSize: 16 }} />
@@ -236,7 +341,22 @@ function ProCard({ item, onOpen, onOpenProvider }: ProCardProps) {
           <Button
             variant="contained"
             onClick={() => onOpen(item)}
-            sx={{ textTransform: "none", fontWeight: 700, fontSize: "0.84rem", py: 0.9, minHeight: 44, borderRadius: 2.5, bgcolor: COLORS.PRIMARY_PURPLE, color: COLORS.WHITE, boxShadow: "none", "&:hover": { bgcolor: COLORS.PURPLE_HOVER, boxShadow: "0 4px 12px rgba(105,39,218,0.3)" }, "&:active": { transform: "scale(0.96)" } }}
+            sx={{
+              textTransform: "none",
+              fontWeight: 700,
+              fontSize: "0.84rem",
+              py: 0.9,
+              minHeight: 44,
+              borderRadius: 2.5,
+              bgcolor: COLORS.PRIMARY_PURPLE,
+              color: COLORS.WHITE,
+              boxShadow: "none",
+              "&:hover": {
+                bgcolor: COLORS.PURPLE_HOVER,
+                boxShadow: "0 4px 12px rgba(105,39,218,0.3)",
+              },
+              "&:active": { transform: "scale(0.96)" },
+            }}
           >
             {item.service_route ? "View details" : "View profile"}
           </Button>
@@ -244,7 +364,18 @@ function ProCard({ item, onOpen, onOpenProvider }: ProCardProps) {
             variant="outlined"
             onClick={() => onOpen(item)}
             startIcon={<ChatBubbleOutlineRoundedIcon sx={{ fontSize: "16px !important" }} />}
-            sx={{ textTransform: "none", fontWeight: 700, fontSize: "0.84rem", py: 0.9, minHeight: 44, borderRadius: 2.5, borderColor: COLORS.BORDER.HOVER_LIGHT, color: "text.primary", "&:hover": { borderColor: COLORS.PRIMARY_PURPLE, bgcolor: COLORS.PURPLE_ALPHA_04 }, "&:active": { transform: "scale(0.96)" } }}
+            sx={{
+              textTransform: "none",
+              fontWeight: 700,
+              fontSize: "0.84rem",
+              py: 0.9,
+              minHeight: 44,
+              borderRadius: 2.5,
+              borderColor: COLORS.BORDER.HOVER_LIGHT,
+              color: "text.primary",
+              "&:hover": { borderColor: COLORS.PRIMARY_PURPLE, bgcolor: COLORS.PURPLE_ALPHA_04 },
+              "&:active": { transform: "scale(0.96)" },
+            }}
           >
             Enquire
           </Button>
@@ -261,9 +392,12 @@ export default function NewTopPros() {
 
   const router = useRouter();
 
-  const openProvider = useCallback((userId: string) => {
-    dispatch(openDrawer({ userId }));
-  }, [dispatch]);
+  const openProvider = useCallback(
+    (userId: string) => {
+      dispatch(openDrawer({ userId }));
+    },
+    [dispatch],
+  );
 
   /** A service card opens the service page; a provider-only card opens the profile. */
   const openCard = useCallback(
@@ -290,9 +424,12 @@ export default function NewTopPros() {
     if (isLoading) return [];
     if (rawServices.length > 0) {
       return rawServices.slice(0, 4).map((s, idx) => {
-        const img = Array.isArray(s.image_urls) && s.image_urls.length > 0
-          ? s.image_urls[0]
-          : (typeof s.image_urls === "string" && s.image_urls ? s.image_urls : FALLBACK_IMAGES[idx % FALLBACK_IMAGES.length]);
+        const img =
+          Array.isArray(s.image_urls) && s.image_urls.length > 0
+            ? s.image_urls[0]
+            : typeof s.image_urls === "string" && s.image_urls
+              ? s.image_urls
+              : FALLBACK_IMAGES[idx % FALLBACK_IMAGES.length];
         const reviews = Number(s.review_count) || 0;
         return {
           id: s.id || `pro-${idx}`,
@@ -316,7 +453,10 @@ export default function NewTopPros() {
     if (provider && provider.length > 0) {
       return provider.slice(0, 4).map((p, idx) => ({
         id: p.id || `prov-${idx}`,
-        name: p.business_name || `${p.first_name || ""} ${p.last_name || ""}`.trim() || "Service provider",
+        name:
+          p.business_name ||
+          `${p.first_name || ""} ${p.last_name || ""}`.trim() ||
+          "Service provider",
         category_name: [],
         description: "",
         provider_id: p.id,
@@ -364,66 +504,100 @@ export default function NewTopPros() {
           pointerEvents: "none",
         }}
       />
-      <Box sx={{ position: "relative", maxWidth: HOME_MAX_WIDTH, mx: "auto", px: HOME_GUTTER, py: { xs: 4, md: 6 } }}>
-    <Section id="top-pros" sx={{ py: 0, px: 0 }}>
-      <SectionHeader
-        onDark
-        title="Trusted professionals near you"
-        subtitle={location.city ? `Listed on Kartsquare in ${location.city}` : "Listed on Kartsquare"}
-        action={
-          <Box
-            component={Link}
-            href="/cus/services-list"
-            sx={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 0.75,
-              minHeight: 44,
-              whiteSpace: "nowrap",
-              fontSize: "0.9rem",
-              fontWeight: 700,
-              color: COLORS.WHITE,
-              textDecoration: "none",
-              "&:hover": { textDecoration: "underline" },
-              "&:focus-visible": { outline: `3px solid ${COLORS.SECONDARY_ORANGE}`, outlineOffset: 2, borderRadius: 1 },
-            }}
-          >
-            See all <ArrowForwardRoundedIcon sx={{ fontSize: 17 }} />
-          </Box>
-        }
-      />
+      <Box
+        sx={{
+          position: "relative",
+          maxWidth: HOME_MAX_WIDTH,
+          mx: "auto",
+          px: HOME_GUTTER,
+          py: { xs: 4, md: 6 },
+        }}
+      >
+        <Section id="top-pros" sx={{ py: 0, px: 0 }}>
+          <SectionHeader
+            onDark
+            title="Professionals near you"
+            subtitle={
+              location.city ? `Listed on Kartsquare in ${location.city}` : "Listed on Kartsquare"
+            }
+            action={
+              <Box
+                component={Link}
+                href="/cus/services-list"
+                sx={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 0.75,
+                  minHeight: 44,
+                  whiteSpace: "nowrap",
+                  fontSize: "0.9rem",
+                  fontWeight: 700,
+                  color: COLORS.WHITE,
+                  textDecoration: "none",
+                  "&:hover": { textDecoration: "underline" },
+                  "&:focus-visible": {
+                    outline: `3px solid ${COLORS.SECONDARY_ORANGE}`,
+                    outlineOffset: 2,
+                    borderRadius: 1,
+                  },
+                }}
+              >
+                See all <ArrowForwardRoundedIcon sx={{ fontSize: 17 }} />
+              </Box>
+            }
+          />
 
-      {isLoading ? (
-        <Box sx={cardTrack}>
-          {[0, 1, 2, 3].map((i) => (
-            <ShimmerBox key={i} tone="onDark" sx={{ height: { xs: 420, md: 450 }, borderRadius: 4, flex: { xs: "0 0 80%", sm: "initial" } }} />
-          ))}
-        </Box>
-      ) : (
-        <>
-        <Box sx={cardTrack} ref={trackRef} onScroll={onTrackScroll}>
-          {services.map((item) => (
-            <ProCard key={item.id} item={item} onOpen={openCard} onOpenProvider={openProvider} />
-          ))}
-        </Box>
-        {/* Mobile slide indicator */}
-        <Box sx={{ display: { xs: "flex", sm: "none" }, justifyContent: "center", gap: 0.75, mt: 1.5 }}>
-          {services.map((item, i) => (
-            <Box
-              key={item.id}
-              sx={{
-                height: 6,
-                width: i === active ? 18 : 6,
-                borderRadius: 3,
-                bgcolor: i === active ? COLORS.SECONDARY_ORANGE : "rgba(255,255,255,0.4)",
-                transition: "width 250ms ease, background-color 250ms ease",
-              }}
-            />
-          ))}
-        </Box>
-        </>
-      )}
-    </Section>
+          {isLoading ? (
+            <Box sx={cardTrack}>
+              {[0, 1, 2, 3].map((i) => (
+                <ShimmerBox
+                  key={i}
+                  tone="onDark"
+                  sx={{
+                    height: { xs: 420, md: 450 },
+                    borderRadius: 4,
+                    flex: { xs: "0 0 80%", sm: "initial" },
+                  }}
+                />
+              ))}
+            </Box>
+          ) : (
+            <>
+              <Box sx={cardTrack} ref={trackRef} onScroll={onTrackScroll}>
+                {services.map((item) => (
+                  <ProCard
+                    key={item.id}
+                    item={item}
+                    onOpen={openCard}
+                    onOpenProvider={openProvider}
+                  />
+                ))}
+              </Box>
+              {/* Mobile slide indicator */}
+              <Box
+                sx={{
+                  display: { xs: "flex", sm: "none" },
+                  justifyContent: "center",
+                  gap: 0.75,
+                  mt: 1.5,
+                }}
+              >
+                {services.map((item, i) => (
+                  <Box
+                    key={item.id}
+                    sx={{
+                      height: 6,
+                      width: i === active ? 18 : 6,
+                      borderRadius: 3,
+                      bgcolor: i === active ? COLORS.SECONDARY_ORANGE : "rgba(255,255,255,0.4)",
+                      transition: "width 250ms ease, background-color 250ms ease",
+                    }}
+                  />
+                ))}
+              </Box>
+            </>
+          )}
+        </Section>
       </Box>
     </Box>
   );

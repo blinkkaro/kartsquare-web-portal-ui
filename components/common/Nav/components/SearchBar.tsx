@@ -1,18 +1,15 @@
 "use client";
 import React, { useId, useRef, useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import {
-  Box,
-  InputBase,
-  InputAdornment,
-  useTheme,
-} from "@mui/material";
+import { Box, InputBase, InputAdornment, useTheme } from "@mui/material";
 import { Search as SearchIcon } from "@mui/icons-material";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import { COLORS } from "../../../../constants/colors";
-import GradientIcon from "../../GradientIcon";
 import { searchService } from "../../../../services/search/searchService";
-import { type SearchUser, type SearchService as SearchServiceType } from "../../../../services/search/searchInterface";
+import {
+  type SearchUser,
+  type SearchService as SearchServiceType,
+} from "../../../../services/search/searchInterface";
 import SearchDropdown from "./SearchDropdown";
 
 interface SearchBarProps {
@@ -92,10 +89,7 @@ const SearchBar: React.FC<SearchBarProps> = ({
   // Close dropdown when clicking outside
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (
-        searchBoxRef.current &&
-        !searchBoxRef.current.contains(event.target as Node)
-      ) {
+      if (searchBoxRef.current && !searchBoxRef.current.contains(event.target as Node)) {
         setIsFocused(false);
       }
     };
@@ -116,7 +110,10 @@ const SearchBar: React.FC<SearchBarProps> = ({
 
   const showDropdown =
     isFocused &&
-    (search.trim().length > 0 || loading || searchResults.users.length > 0 || searchResults.services.length > 0);
+    (search.trim().length > 0 ||
+      loading ||
+      searchResults.users.length > 0 ||
+      searchResults.services.length > 0);
 
   if (variant === "hero") {
     return (
@@ -133,7 +130,15 @@ const SearchBar: React.FC<SearchBarProps> = ({
         <Box
           component="label"
           htmlFor={inputId}
-          sx={{ position: "absolute", width: "1px", height: "1px", margin: "-1px", overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap" }}
+          sx={{
+            position: "absolute",
+            width: "1px",
+            height: "1px",
+            margin: "-1px",
+            overflow: "hidden",
+            clip: "rect(0 0 0 0)",
+            whiteSpace: "nowrap",
+          }}
         >
           {label}
         </Box>
@@ -170,7 +175,14 @@ const SearchBar: React.FC<SearchBarProps> = ({
             onKeyDown={(e) => {
               if (e.key === "Escape") setIsFocused(false);
             }}
-            inputProps={{ enterKeyHint: "search", autoComplete: "off", style: { fontSize: 16 }, "aria-expanded": showDropdown }}
+            inputProps={{
+              enterKeyHint: "search",
+              autoComplete: "off",
+              style: { fontSize: 16 },
+              "aria-expanded": showDropdown,
+              role: "combobox",
+              "aria-autocomplete": "list",
+            }}
             sx={{ flex: 1, minWidth: 0, minHeight: 48, fontWeight: 500 }}
           />
           {search && (
@@ -218,7 +230,10 @@ const SearchBar: React.FC<SearchBarProps> = ({
               flexShrink: 0,
               transition: "background-color 160ms ease",
               "&:hover": { bgcolor: COLORS.PURPLE_HOVER },
-              "&:focus-visible": { outline: `3px solid ${COLORS.PURPLE_ALPHA_30}`, outlineOffset: 2 },
+              "&:focus-visible": {
+                outline: `3px solid ${COLORS.PURPLE_ALPHA_30}`,
+                outlineOffset: 2,
+              },
             }}
           >
             {submitLabel}

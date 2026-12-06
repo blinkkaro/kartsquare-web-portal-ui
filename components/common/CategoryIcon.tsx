@@ -1,9 +1,9 @@
 "use client";
 import React from "react";
-import { Box, SxProps, Theme } from "@mui/material";
-import { Icon } from "@iconify/react";
+import { Box } from "@mui/material";
 import { COLORS } from "@/constants/colors";
-import { categoryIconData } from "@/lib/categoryIcons";
+import { categoryIconUrl } from "@/lib/categoryIcons";
+import type { SxProps, Theme } from "@mui/material";
 
 export { DEFAULT_CATEGORY_ICON } from "@/lib/categoryIcons";
 
@@ -35,29 +35,48 @@ interface CategoryIconProps {
 }
 
 /**
- * A category's duotone icon, drawn by the Iconify library from the bundled icon data,
- * optionally on a tile tinted with the category colour. The icon is decorative: the category name
- * is always shown or announced beside it.
+ * A category's duotone icon, optionally on a tile tinted with the category colour. The icon is
+ * decorative: the category name is always shown or announced beside it.
+ *
+ * Drawn as a CSS mask over the self-hosted SVG (public/category-icons/ph/), filled with the category
+ * colour: the SVG's transparency keeps the duotone's light layer, a page downloads only the icons it
+ * shows, and no icon data or icon library ships in JavaScript.
  */
 export default function CategoryIcon({ icon, color, size, tile, radius, sx }: CategoryIconProps) {
   const extra = Array.isArray(sx) ? sx : [sx];
+  const mask = `url(${categoryIconUrl(icon)}) center / contain no-repeat`;
   const glyph = (
     <Box
       component="span"
       aria-hidden
       sx={[
-        { width: size, height: size, display: "inline-flex", flexShrink: 0, color: color && HEX.test(color) ? color : COLORS.PRIMARY_PURPLE },
+        {
+          width: size,
+          height: size,
+          display: "inline-block",
+          flexShrink: 0,
+          bgcolor: color && HEX.test(color) ? color : COLORS.PRIMARY_PURPLE,
+          WebkitMask: mask,
+          mask,
+        },
         ...(tile ? [] : extra),
       ]}
-    >
-      <Icon icon={categoryIconData(icon)} width="100%" height="100%" ssr />
-    </Box>
+    />
   );
   if (!tile) return glyph;
   return (
     <Box
       sx={[
-        { width: tile, height: tile, borderRadius: radius, bgcolor: categoryTint(color), display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 },
+        {
+          width: tile,
+          height: tile,
+          borderRadius: radius,
+          bgcolor: categoryTint(color),
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          flexShrink: 0,
+        },
         ...extra,
       ]}
     >

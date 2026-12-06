@@ -20,7 +20,7 @@ hooks/          TanStack Query hooks (useCategories, useServicesList, ...) + sma
 store/          Redux store + typed hooks
 features/ui/    Redux slices: auth user, login modal, profile drawer, theme mode, app config
 contexts/       SocketContext
-lib/            Framework-free helpers: seo/, categoryIcons.ts, cloudinaryLoader.ts
+lib/            Framework-free helpers: seo/, categoryIcons.ts (icon names + SVG URL), cloudinaryLoader.ts (+ remoteImageProps), homePrefetch.ts
 utils/          auth.ts, theme.ts (MUI), serviceRoute.ts, directions.ts, mainAreaResolver.ts
 helper/         SecureStorage (AES), RegistrationGuard, navigation helpers
 constants/      colors.ts, routes, city themes, location data
@@ -48,6 +48,7 @@ Rules:
 - Private pages must use `seoPrivate()` (noindex). Public pages must use the builders in `lib/seo/buildMetadata.ts`.
 - **Keep the always-on shell light.** Everything in `app/providers.tsx` and `app/MainLayoutClient.tsx` ships on every page. Overlays (profile drawer, Kart AI, login modal, notifications, mobile search) are `next/dynamic` imports mounted on first open with `useLazyMount` (`hooks/useLazyMount.ts`) and prefetched when the browser is idle. Add new drawers/modals the same way, never as a static import into the shell. Sentry and socket.io-client are also loaded with `import()`; framer-motion on the home hero uses `LazyMotion` + `m`.
 - **Loading feedback (phones included).** Every client navigation shows the top bar in `components/common/Loader/NavigationProgress.tsx`, started from `onRouterTransitionStart` in `instrumentation-client.ts` (see `lib/navigationProgress.ts`). A route that renders on the server per request also gets a `loading.tsx` that returns `<PageSkeleton variant="detail" | "list" | "profile" />`, which keeps the header and bottom nav on screen. Loaders must stay visible under `prefers-reduced-motion` (Android battery saver turns it on): fade instead of `animation: none`.
+- **Home page speed (PageSpeed, Dec 2026).** The first screen's data (popular categories) is prefetched on the server (`lib/homePrefetch.ts`, `HydrationBoundary` in `app/page.tsx`) so its cards and the LCP photo are in the HTML. Sections below the first screen are `next/dynamic` imports: still server-rendered, but each is its own chunk and Suspense boundary, so hydration runs in small pieces. Nothing large may appear seconds after load (the Kart AI example starts finished for that reason). Third-party analytics (ContentSquare, PostHog) start on the first interaction or 8 s after load.
 - **Split what a page does not need for its first screen.** Drawers and modals that are closed on load: `dynamic(() => import(...), { ssr: false })`. Below-the-fold maps: `dynamic(() => import(...))` (still server-rendered, own chunk). Never import a whole-world dataset for one country: India's states and cities come from `lib/indiaLocations.ts` (`npm run locations:india` rebuilds it), not `country-state-city`.
 
 ## State management

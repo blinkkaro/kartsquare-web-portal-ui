@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useRouter } from "next/navigation";
 import {
   Box,
   Container,
@@ -11,20 +12,12 @@ import {
   useTheme,
   IconButton,
 } from "@mui/material";
-import {
-  Facebook,
-  Twitter,
-  Instagram,
-  LinkedIn,
-  YouTube,
-  Language,
-} from "@mui/icons-material";
+import { Facebook, Instagram, LinkedIn, YouTube, Language } from "@mui/icons-material";
 import { COLORS } from "@/constants/colors";
 import { useTranslate } from "@/hooks/useTranslate";
-import { useRouter } from "next/navigation";
-import NavLogo from "../Nav/components/NavLogo";
 import { useAppSelector } from "@/store/hooks";
 import { UserRole } from "@/utils/auth";
+import NavLogo from "../Nav/components/NavLogo";
 
 const Footer: React.FC = () => {
   const theme = useTheme();
@@ -62,7 +55,11 @@ const Footer: React.FC = () => {
   };
 
   const socialLinks = [
-    { icon: <Facebook />, href: "https://www.facebook.com/people/Kart-Square/61586897253749/", label: "Facebook" },
+    {
+      icon: <Facebook />,
+      href: "https://www.facebook.com/people/Kart-Square/61586897253749/",
+      label: "Facebook",
+    },
     { icon: <Instagram />, href: "https://www.instagram.com/kartsquare/", label: "Instagram" },
     { icon: <LinkedIn />, href: "https://www.linkedin.com/company/kartsquare", label: "LinkedIn" },
     { icon: <YouTube />, href: "https://www.youtube.com/@kartsquare", label: "YouTube" },
@@ -79,9 +76,7 @@ const Footer: React.FC = () => {
       sx={{
         // mt: 2,
         background: footerGradient,
-        borderTop: `1px solid ${
-          isDark ? COLORS.BORDER.DEFAULT_DARK : COLORS.BORDER.DEFAULT_LIGHT
-        }`,
+        borderTop: `1px solid ${isDark ? COLORS.BORDER.DEFAULT_DARK : COLORS.BORDER.DEFAULT_LIGHT}`,
         pt: { xs: 4, md: 6 },
         pb: { xs: "calc(24px + var(--mobile-nav-h, 64px) + var(--safe-bottom))", md: 4 },
         position: "relative",
@@ -119,9 +114,7 @@ const Footer: React.FC = () => {
               <Typography
                 variant="body2"
                 sx={{
-                  color: isDark
-                    ? COLORS.TEXT.SECONDARY_DARK
-                    : COLORS.TEXT.SECONDARY_LIGHT,
+                  color: isDark ? COLORS.TEXT.SECONDARY_DARK : COLORS.TEXT.SECONDARY_LIGHT,
                   mb: 2,
                   lineHeight: 1.6,
                 }}
@@ -134,26 +127,21 @@ const Footer: React.FC = () => {
                   <IconButton
                     key={index}
                     size="small"
+                    aria-label={social.label}
                     href={social.href}
                     target="_blank"
                     rel="noopener noreferrer"
                     sx={{
                       width: { xs: 44, md: 34 },
                       height: { xs: 44, md: 34 },
-                      color: isDark
-                        ? COLORS.TEXT.SECONDARY_DARK
-                        : COLORS.TEXT.SECONDARY_LIGHT,
+                      color: isDark ? COLORS.TEXT.SECONDARY_DARK : COLORS.TEXT.SECONDARY_LIGHT,
                       border: `1px solid ${
-                        isDark
-                          ? COLORS.BORDER.DEFAULT_DARK
-                          : COLORS.BORDER.DEFAULT_LIGHT
+                        isDark ? COLORS.BORDER.DEFAULT_DARK : COLORS.BORDER.DEFAULT_LIGHT
                       }`,
                       "&:hover": {
                         color: COLORS.PRIMARY_PURPLE,
                         borderColor: COLORS.PRIMARY_PURPLE,
-                        bgcolor: isDark
-                          ? COLORS.BACKGROUND.SECONDARY_DARK
-                          : COLORS.PURPLE_ALPHA_10,
+                        bgcolor: isDark ? COLORS.BACKGROUND.SECONDARY_DARK : COLORS.PURPLE_ALPHA_10,
                       },
                     }}
                   >
@@ -168,11 +156,10 @@ const Footer: React.FC = () => {
           <Grid size={{ xs: 6, sm: 3, md: 2 }}>
             <Typography
               variant="subtitle2"
+              component="h2"
               sx={{
                 fontWeight: 600,
-                color: isDark
-                  ? COLORS.TEXT.PRIMARY_DARK
-                  : COLORS.TEXT.PRIMARY_LIGHT,
+                color: isDark ? COLORS.TEXT.PRIMARY_DARK : COLORS.TEXT.PRIMARY_LIGHT,
                 mb: 2,
                 fontSize: "0.875rem",
                 textTransform: "uppercase",
@@ -190,9 +177,7 @@ const Footer: React.FC = () => {
                     router.push(link.href);
                   }}
                   sx={{
-                    color: isDark
-                      ? COLORS.TEXT.SECONDARY_DARK
-                      : COLORS.TEXT.SECONDARY_LIGHT,
+                    color: isDark ? COLORS.TEXT.SECONDARY_DARK : COLORS.TEXT.SECONDARY_LIGHT,
                     textDecoration: "none",
                     fontSize: "0.875rem",
                     display: "block",
@@ -214,11 +199,10 @@ const Footer: React.FC = () => {
           <Grid size={{ xs: 6, sm: 3, md: 2 }}>
             <Typography
               variant="subtitle2"
+              component="h2"
               sx={{
                 fontWeight: 600,
-                color: isDark
-                  ? COLORS.TEXT.PRIMARY_DARK
-                  : COLORS.TEXT.PRIMARY_LIGHT,
+                color: isDark ? COLORS.TEXT.PRIMARY_DARK : COLORS.TEXT.PRIMARY_LIGHT,
                 mb: 2,
                 fontSize: "0.875rem",
                 textTransform: "uppercase",
@@ -236,9 +220,7 @@ const Footer: React.FC = () => {
                     router.push(link.href);
                   }}
                   sx={{
-                    color: isDark
-                      ? COLORS.TEXT.SECONDARY_DARK
-                      : COLORS.TEXT.SECONDARY_LIGHT,
+                    color: isDark ? COLORS.TEXT.SECONDARY_DARK : COLORS.TEXT.SECONDARY_LIGHT,
                     textDecoration: "none",
                     fontSize: "0.875rem",
                     display: "block",
@@ -260,11 +242,10 @@ const Footer: React.FC = () => {
           <Grid size={{ xs: 6, sm: 3, md: 2 }}>
             <Typography
               variant="subtitle2"
+              component="h2"
               sx={{
                 fontWeight: 600,
-                color: isDark
-                  ? COLORS.TEXT.PRIMARY_DARK
-                  : COLORS.TEXT.PRIMARY_LIGHT,
+                color: isDark ? COLORS.TEXT.PRIMARY_DARK : COLORS.TEXT.PRIMARY_LIGHT,
                 mb: 2,
                 fontSize: "0.875rem",
                 textTransform: "uppercase",
@@ -282,9 +263,7 @@ const Footer: React.FC = () => {
                     router.push(link.href);
                   }}
                   sx={{
-                    color: isDark
-                      ? COLORS.TEXT.SECONDARY_DARK
-                      : COLORS.TEXT.SECONDARY_LIGHT,
+                    color: isDark ? COLORS.TEXT.SECONDARY_DARK : COLORS.TEXT.SECONDARY_LIGHT,
                     textDecoration: "none",
                     fontSize: "0.875rem",
                     display: "block",
@@ -306,11 +285,10 @@ const Footer: React.FC = () => {
           <Grid size={{ xs: 6, sm: 3, md: 2 }}>
             <Typography
               variant="subtitle2"
+              component="h2"
               sx={{
                 fontWeight: 600,
-                color: isDark
-                  ? COLORS.TEXT.PRIMARY_DARK
-                  : COLORS.TEXT.PRIMARY_LIGHT,
+                color: isDark ? COLORS.TEXT.PRIMARY_DARK : COLORS.TEXT.PRIMARY_LIGHT,
                 mb: 2,
                 fontSize: "0.875rem",
                 textTransform: "uppercase",
@@ -328,9 +306,7 @@ const Footer: React.FC = () => {
                     router.push(link.href);
                   }}
                   sx={{
-                    color: isDark
-                      ? COLORS.TEXT.SECONDARY_DARK
-                      : COLORS.TEXT.SECONDARY_LIGHT,
+                    color: isDark ? COLORS.TEXT.SECONDARY_DARK : COLORS.TEXT.SECONDARY_LIGHT,
                     textDecoration: "none",
                     fontSize: "0.875rem",
                     display: "block",
@@ -352,9 +328,7 @@ const Footer: React.FC = () => {
         <Divider
           sx={{
             my: { xs: 3, md: 4 },
-            borderColor: isDark
-              ? COLORS.BORDER.DEFAULT_DARK
-              : COLORS.BORDER.DEFAULT_LIGHT,
+            borderColor: isDark ? COLORS.BORDER.DEFAULT_DARK : COLORS.BORDER.DEFAULT_LIGHT,
           }}
         />
 
@@ -371,9 +345,7 @@ const Footer: React.FC = () => {
           <Typography
             variant="body2"
             sx={{
-              color: isDark
-                ? COLORS.TEXT.SECONDARY_DARK
-                : COLORS.TEXT.SECONDARY_LIGHT,
+              color: isDark ? COLORS.TEXT.SECONDARY_DARK : COLORS.TEXT.SECONDARY_LIGHT,
               fontSize: "0.875rem",
             }}
           >
@@ -394,9 +366,7 @@ const Footer: React.FC = () => {
                 alignItems: "center",
                 gap: 1,
                 minHeight: 44,
-                color: isDark
-                  ? COLORS.TEXT.SECONDARY_DARK
-                  : COLORS.TEXT.SECONDARY_LIGHT,
+                color: isDark ? COLORS.TEXT.SECONDARY_DARK : COLORS.TEXT.SECONDARY_LIGHT,
                 cursor: "pointer",
                 "&:hover": {
                   color: COLORS.PRIMARY_PURPLE,

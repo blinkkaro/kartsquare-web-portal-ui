@@ -1,7 +1,16 @@
 "use client";
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Accordion, AccordionDetails, AccordionSummary, Box, Button, Typography, useMediaQuery, useTheme } from "@mui/material";
+import {
+  Accordion,
+  AccordionDetails,
+  AccordionSummary,
+  Box,
+  Button,
+  Typography,
+  useMediaQuery,
+  useTheme,
+} from "@mui/material";
 import AddRoundedIcon from "@mui/icons-material/AddRounded";
 import AutoAwesomeRoundedIcon from "@mui/icons-material/AutoAwesomeRounded";
 import { COLORS } from "@/constants/colors";
@@ -79,8 +88,18 @@ export default function FaqSection() {
 
   return (
     <Section id="faq" sx={{ pt: { xs: 3, md: 5 }, pb: { xs: 2, md: 4 } }}>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "minmax(0, 340px) minmax(0, 1fr)" }, gap: { xs: 2, md: 6 }, alignItems: "start" }}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <Box
+        sx={{
+          display: "grid",
+          gridTemplateColumns: { xs: "1fr", md: "minmax(0, 340px) minmax(0, 1fr)" },
+          gap: { xs: 2, md: 6 },
+          alignItems: "start",
+        }}
+      >
         {/* heading + help card */}
         <Box sx={{ position: { md: "sticky" }, top: { md: 96 }, pl: PANEL_PX }}>
           <SectionTitle subtitle="Quick answers about finding, comparing and contacting providers.">
@@ -96,14 +115,25 @@ export default function FaqSection() {
               bgcolor: dark ? "rgba(130,72,247,0.10)" : COLORS.PURPLE_ALPHA_04,
             }}
           >
-            <Typography sx={{ fontWeight: 700, fontSize: "0.95rem" }}>Still have a question?</Typography>
-            <Typography sx={{ fontSize: "0.8rem", color: "text.secondary", mt: 0.25, mb: 1.25 }}>Ask Kart AI — it replies in your language.</Typography>
+            <Typography sx={{ fontWeight: 700, fontSize: "0.95rem" }}>
+              Still have a question?
+            </Typography>
+            <Typography sx={{ fontSize: "0.8rem", color: "text.secondary", mt: 0.25, mb: 1.25 }}>
+              Ask Kart AI — it replies in your language.
+            </Typography>
             <Button
               variant="contained"
               disableElevation
               startIcon={<AutoAwesomeRoundedIcon />}
               onClick={() => dispatch(setAiOpen(true))}
-              sx={{ minHeight: 44, borderRadius: 3, textTransform: "none", fontWeight: 700, bgcolor: COLORS.PRIMARY_PURPLE, "&:hover": { bgcolor: COLORS.PURPLE_HOVER } }}
+              sx={{
+                minHeight: 44,
+                borderRadius: 3,
+                textTransform: "none",
+                fontWeight: 700,
+                bgcolor: COLORS.PRIMARY_PURPLE,
+                "&:hover": { bgcolor: COLORS.PURPLE_HOVER },
+              }}
             >
               Ask Kart AI
             </Button>
@@ -125,7 +155,13 @@ export default function FaqSection() {
                 slotProps={{ transition: { timeout: reduce ? 0 : 280 } }}
                 sx={{
                   borderRadius: "16px !important",
-                  bgcolor: on ? (dark ? "rgba(130,72,247,0.10)" : COLORS.PURPLE_ALPHA_10) : (dark ? "background.paper" : COLORS.BACKGROUND.PAPER_LIGHT),
+                  bgcolor: on
+                    ? dark
+                      ? "rgba(130,72,247,0.10)"
+                      : COLORS.PURPLE_ALPHA_10
+                    : dark
+                      ? "background.paper"
+                      : COLORS.BACKGROUND.PAPER_LIGHT,
                   overflow: "hidden",
                   transition: reduce ? "none" : "background-color 200ms ease",
                   "&::before": { display: "none" },
@@ -145,7 +181,9 @@ export default function FaqSection() {
                         justifyContent: "center",
                         color: on ? "#fff" : COLORS.PRIMARY_PURPLE,
                         bgcolor: on ? COLORS.PRIMARY_PURPLE : COLORS.PURPLE_ALPHA_10,
-                        transition: reduce ? "none" : "background-color 200ms ease, color 200ms ease",
+                        transition: reduce
+                          ? "none"
+                          : "background-color 200ms ease, color 200ms ease",
                       }}
                     >
                       <AddRoundedIcon sx={{ fontSize: 20 }} />
@@ -156,21 +194,63 @@ export default function FaqSection() {
                     px: { xs: 1.5, sm: 2 },
                     "& .MuiAccordionSummary-content": { my: 1.25 },
                     // + turns into an × when open
-                    "& .MuiAccordionSummary-expandIconWrapper.Mui-expanded": { transform: "rotate(45deg)" },
-                    "& .MuiAccordionSummary-expandIconWrapper": { transition: reduce ? "none" : "transform 250ms ease" },
+                    "& .MuiAccordionSummary-expandIconWrapper.Mui-expanded": {
+                      transform: "rotate(45deg)",
+                    },
+                    "& .MuiAccordionSummary-expandIconWrapper": {
+                      transition: reduce ? "none" : "transform 250ms ease",
+                    },
                   }}
                 >
-                  <Typography sx={{ fontWeight: 700, fontSize: { xs: "0.88rem", md: "1rem" }, pr: 1, wordBreak: "break-word" }}>{f.q}</Typography>
+                  <Typography
+                    sx={{
+                      fontWeight: 700,
+                      fontSize: { xs: "0.88rem", md: "1rem" },
+                      pr: 1,
+                      wordBreak: "break-word",
+                    }}
+                  >
+                    {f.q}
+                  </Typography>
                 </AccordionSummary>
-                <AccordionDetails id={`faq-p-${i}`} role="region" aria-labelledby={`faq-h-${i}`} sx={{ px: { xs: 1.5, sm: 2 }, pt: 0, pb: 2 }}>
-                  <Typography sx={{ fontSize: { xs: "0.82rem", md: "0.92rem" }, color: dark ? "text.secondary" : "#30263E", lineHeight: 1.65 }}>{f.a}</Typography>
+                <AccordionDetails sx={{ px: { xs: 1.5, sm: 2 }, pt: 0, pb: 2 }}>
+                  <Typography
+                    sx={{
+                      fontSize: { xs: "0.82rem", md: "0.92rem" },
+                      color: dark ? "text.secondary" : "#30263E",
+                      lineHeight: 1.65,
+                    }}
+                  >
+                    {f.a}
+                  </Typography>
                   {f.action === "list-business" && (
-                    <Button onClick={() => router.push("/business-listing")} sx={{ mt: 1, minHeight: 44, px: 0, textTransform: "none", fontWeight: 700, color: dark ? "#d6b8ff" : COLORS.PRIMARY_PURPLE }}>
+                    <Button
+                      onClick={() => router.push("/business-listing")}
+                      sx={{
+                        mt: 1,
+                        minHeight: 44,
+                        px: 0,
+                        textTransform: "none",
+                        fontWeight: 700,
+                        color: dark ? "#d6b8ff" : COLORS.PRIMARY_PURPLE,
+                      }}
+                    >
                       List your business →
                     </Button>
                   )}
                   {f.action === "ask-ai" && (
-                    <Button onClick={() => dispatch(setAiOpen(true))} startIcon={<AutoAwesomeRoundedIcon />} sx={{ mt: 1, minHeight: 44, px: 0, textTransform: "none", fontWeight: 700, color: dark ? "#d6b8ff" : COLORS.PRIMARY_PURPLE }}>
+                    <Button
+                      onClick={() => dispatch(setAiOpen(true))}
+                      startIcon={<AutoAwesomeRoundedIcon />}
+                      sx={{
+                        mt: 1,
+                        minHeight: 44,
+                        px: 0,
+                        textTransform: "none",
+                        fontWeight: 700,
+                        color: dark ? "#d6b8ff" : COLORS.PRIMARY_PURPLE,
+                      }}
+                    >
                       Try it with Kart AI
                     </Button>
                   )}
@@ -180,12 +260,43 @@ export default function FaqSection() {
           })}
 
           {/* mobile help card (desktop has it beside the heading) */}
-          <Box sx={{ display: { xs: "flex", md: "none" }, alignItems: "center", justifyContent: "space-between", gap: 1.5, mt: 1, p: 1.75, borderRadius: 4, border: "1px solid", borderColor: "divider", bgcolor: dark ? "rgba(130,72,247,0.10)" : COLORS.PURPLE_ALPHA_04 }}>
+          <Box
+            sx={{
+              display: { xs: "flex", md: "none" },
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 1.5,
+              mt: 1,
+              p: 1.75,
+              borderRadius: 4,
+              border: "1px solid",
+              borderColor: "divider",
+              bgcolor: dark ? "rgba(130,72,247,0.10)" : COLORS.PURPLE_ALPHA_04,
+            }}
+          >
             <Box>
-              <Typography sx={{ fontWeight: 700, fontSize: "0.92rem" }}>Still have a question?</Typography>
-              <Typography sx={{ fontSize: "0.76rem", color: "text.secondary" }}>Ask Kart AI in your language.</Typography>
+              <Typography sx={{ fontWeight: 700, fontSize: "0.92rem" }}>
+                Still have a question?
+              </Typography>
+              <Typography sx={{ fontSize: "0.76rem", color: "text.secondary" }}>
+                Ask Kart AI in your language.
+              </Typography>
             </Box>
-            <Button variant="contained" disableElevation onClick={() => dispatch(setAiOpen(true))} sx={{ minHeight: 44, px: 2, flexShrink: 0, borderRadius: 3, textTransform: "none", fontWeight: 700, bgcolor: COLORS.PRIMARY_PURPLE, "&:hover": { bgcolor: COLORS.PURPLE_HOVER } }}>
+            <Button
+              variant="contained"
+              disableElevation
+              onClick={() => dispatch(setAiOpen(true))}
+              sx={{
+                minHeight: 44,
+                px: 2,
+                flexShrink: 0,
+                borderRadius: 3,
+                textTransform: "none",
+                fontWeight: 700,
+                bgcolor: COLORS.PRIMARY_PURPLE,
+                "&:hover": { bgcolor: COLORS.PURPLE_HOVER },
+              }}
+            >
               Ask Kart AI
             </Button>
           </Box>

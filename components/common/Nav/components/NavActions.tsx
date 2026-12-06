@@ -1,13 +1,7 @@
 import React from "react";
-import {
-  Box,
-  IconButton,
-  Badge,
-  Avatar,
-  Button,
-  Typography,
-  styled,
-} from "@mui/material";
+import Image from "next/image";
+import { useRouter } from "next/navigation";
+import { Box, IconButton, Badge, Avatar, Button, Typography, styled } from "@mui/material";
 import {
   Search as SearchIcon,
   Login as LoginIcon,
@@ -16,12 +10,15 @@ import {
   DashboardRounded,
   StorefrontRounded,
 } from "@mui/icons-material";
-import Image from "next/image";
-import { COLORS } from "../../../../constants/colors";
 import { secureStorage } from "@/helper/SecureStorage";
 import { publicProfilePath } from "@/lib/providerDashboard";
+import { useSocket } from "@/contexts/SocketContext";
+import { CHAT_ENABLED } from "@/lib/featureFlags";
+import { useTranslate } from "@/hooks/useTranslate";
+import { AppUserType } from "@/services/auth/auth.interface";
+import { COLORS } from "@/constants/colors";
 
-const ActionsContainer = styled(Box)(({ theme }) => ({
+const ActionsContainer = styled(Box)(() => ({
   display: "flex",
   alignItems: "center",
   gap: "0.25rem",
@@ -37,10 +34,7 @@ const ActionsContainer = styled(Box)(({ theme }) => ({
 }));
 
 const StyledIconButton = styled(IconButton)(({ theme }) => ({
-  color:
-    theme.palette.mode === "dark"
-      ? COLORS.TEXT.PRIMARY_DARK
-      : COLORS.TEXT.PRIMARY_LIGHT,
+  color: theme.palette.mode === "dark" ? COLORS.TEXT.PRIMARY_DARK : COLORS.TEXT.PRIMARY_LIGHT,
   padding: "0.5rem",
   // 44px touch target on phones/tablets (the 20px icon is unchanged)
   [theme.breakpoints.down("md")]: { minWidth: 44, minHeight: 44 },
@@ -75,12 +69,6 @@ interface NavActionsProps {
    */
   homeCompact?: boolean;
 }
-
-import { useSocket } from "@/contexts/SocketContext";
-import { CHAT_ENABLED } from "@/lib/featureFlags";
-import { useTranslate } from "@/hooks/useTranslate";
-import { AppUserType } from "@/services/auth/auth.interface";
-import { useRouter } from "next/navigation";
 
 const NavActions: React.FC<NavActionsProps> = ({
   isAuthenticated,
@@ -117,28 +105,30 @@ const NavActions: React.FC<NavActionsProps> = ({
         )} */}
 
         {/* Provider shortcuts: dashboard + the page customers see */}
-        {!isMobile && !isTablet && profile?.role?.toUpperCase() === AppUserType.SERVICE_PROVIDER && (
-          <>
-            <StyledIconButton
-              size="small"
-              aria-label="provider dashboard"
-              title="Dashboard"
-              onClick={() => router.push("/dashboard")}
-            >
-              <DashboardRounded />
-            </StyledIconButton>
-            {publicProfilePath(profile?.username) && (
+        {!isMobile &&
+          !isTablet &&
+          profile?.role?.toUpperCase() === AppUserType.SERVICE_PROVIDER && (
+            <>
               <StyledIconButton
                 size="small"
-                aria-label="view my public page"
-                title="View my public page"
-                onClick={() => router.push(publicProfilePath(profile?.username) as string)}
+                aria-label="provider dashboard"
+                title="Dashboard"
+                onClick={() => router.push("/dashboard")}
               >
-                <StorefrontRounded />
+                <DashboardRounded />
               </StyledIconButton>
-            )}
-          </>
-        )}
+              {publicProfilePath(profile?.username) && (
+                <StyledIconButton
+                  size="small"
+                  aria-label="view my public page"
+                  title="View my public page"
+                  onClick={() => router.push(publicProfilePath(profile?.username) as string)}
+                >
+                  <StorefrontRounded />
+                </StyledIconButton>
+              )}
+            </>
+          )}
 
         {/* Free Listing */}
         {(profile?.role?.toUpperCase() === AppUserType.SUPPLIER ||
@@ -155,43 +145,30 @@ const NavActions: React.FC<NavActionsProps> = ({
         {/* Chat is switched off for now (lib/featureFlags). */}
         {CHAT_ENABLED && (
           <>
-        <StyledIconButton
-          size="small"
-          aria-label="chat"
-          onClick={() => router.push("/chat")}
-        >
-          <Badge badgeContent={0} color="error">
-            <Image
-              src={
-                mode === "dark" ? "/icons/darkThemeChat.svg" : "/icons/chat.svg"
-              }
-              alt="Chat"
-              width={20}
-              height={20}
-            />
-          </Badge>
-        </StyledIconButton>
+            <StyledIconButton size="small" aria-label="chat" onClick={() => router.push("/chat")}>
+              <Badge badgeContent={0} color="error">
+                <Image
+                  src={mode === "dark" ? "/icons/darkThemeChat.svg" : "/icons/chat.svg"}
+                  alt="Chat"
+                  width={20}
+                  height={20}
+                />
+              </Badge>
+            </StyledIconButton>
           </>
         )}
 
         {/* Notifications */}
-        <StyledIconButton
-          size="small"
-          aria-label="notifications"
-          onClick={onNotificationToggle}
-        >
+        <StyledIconButton size="small" aria-label="notifications" onClick={onNotificationToggle}>
           <Badge badgeContent={unreadCount} color="error">
             <Image
-              src={
-                mode === "dark" ? "/icons/darkThemwBell.svg" : "/icons/bell.svg"
-              }
+              src={mode === "dark" ? "/icons/darkThemwBell.svg" : "/icons/bell.svg"}
               alt="Bell"
               width={20}
               height={20}
             />
           </Badge>
         </StyledIconButton>
-
 
         {/* User Avatar */}
         <Avatar
@@ -222,9 +199,11 @@ const NavActions: React.FC<NavActionsProps> = ({
   return (
     <ActionsContainer>
       <style>{`
+        /* transform only: a box-shadow animation repaints every frame (PageSpeed: non-composited
+           animation). The glow is the ::after ring below, which animates opacity and transform. */
         @keyframes businessBadgePulse {
-          0%, 100% { box-shadow: 0 0 0 0 rgba(211, 47, 47, 0.35); transform: scale(1); }
-          50% { box-shadow: 0 0 12px 2px rgba(211, 47, 47, 0.25); transform: scale(1.03); }
+          0%, 100% { transform: scale(1); }
+          50% { transform: scale(1.03); }
         }
         @keyframes businessBadgeSplash {
           0%, 100% { opacity: 0.6; transform: scale(1); }
@@ -276,8 +255,7 @@ const NavActions: React.FC<NavActionsProps> = ({
           borderRadius: "8px",
           transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
           "&:hover": {
-            backgroundColor:
-              mode === "dark" ? "rgba(255,255,255,0.04)" : "rgba(0,0,0,0.03)",
+            backgroundColor: mode === "dark" ? "rgba(255,255,255,0.04)" : "rgba(0,0,0,0.03)",
             transform: "translateY(-2px)",
           },
           "&:hover .listing-text": {
@@ -299,7 +277,6 @@ const NavActions: React.FC<NavActionsProps> = ({
             mb: "2px",
             textTransform: "uppercase",
             position: "relative",
-            boxShadow: "0 0 0 0 rgba(211, 47, 47, 0.4)",
             animation: "businessBadgePulse 2s ease-in-out infinite",
             "&::after": {
               content: '""',
@@ -317,10 +294,7 @@ const NavActions: React.FC<NavActionsProps> = ({
         <Typography
           className="listing-text"
           sx={{
-            color:
-              mode === "dark"
-                ? COLORS.TEXT.PRIMARY_DARK
-                : COLORS.TEXT.PRIMARY_LIGHT,
+            color: mode === "dark" ? COLORS.TEXT.PRIMARY_DARK : COLORS.TEXT.PRIMARY_LIGHT,
             textTransform: "none",
             fontSize: "0.85rem",
             fontWeight: 500,
@@ -334,15 +308,10 @@ const NavActions: React.FC<NavActionsProps> = ({
 
       {/* Mobile/Tablet Search Icon */}
       {(isMobile || isTablet) && !compact && (
-        <StyledIconButton
-          size="small"
-          aria-label="search"
-          onClick={onSearchToggle}
-        >
+        <StyledIconButton size="small" aria-label="search" onClick={onSearchToggle}>
           <SearchIcon fontSize="small" />
         </StyledIconButton>
       )}
-
 
       {/* Login Button */}
       <Button
@@ -364,12 +333,8 @@ const NavActions: React.FC<NavActionsProps> = ({
           padding: { xs: "6px 10px", md: "4px 10px" },
           transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
           "&:hover": {
-            borderColor: isDark
-              ? COLORS.ACCENT_BLUE_DARK
-              : COLORS.PRIMARY_PURPLE,
-            backgroundColor: isDark
-              ? COLORS.ACCENT_BLUE_DARK
-              : COLORS.PRIMARY_PURPLE,
+            borderColor: isDark ? COLORS.ACCENT_BLUE_DARK : COLORS.PRIMARY_PURPLE,
+            backgroundColor: isDark ? COLORS.ACCENT_BLUE_DARK : COLORS.PRIMARY_PURPLE,
             color: isDark ? "#000" : "#fff",
             transform: "translateY(-2px)",
             boxShadow: `0 4px 12px ${
@@ -383,7 +348,6 @@ const NavActions: React.FC<NavActionsProps> = ({
           {loginText}
         </Box>
       </Button>
-
     </ActionsContainer>
   );
 };

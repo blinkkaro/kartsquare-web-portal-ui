@@ -1,20 +1,26 @@
 "use client";
 import React from "react";
+import dynamic from "next/dynamic";
 import { Box } from "@mui/material";
 import { COLORS } from "@/constants/colors";
 import NewHeroSection from "./sections/NewHeroSection";
 import ServiceMarquee from "./sections/ServiceMarquee";
 import { HomeLoadingBar } from "./sections/HomeLoading";
 import NewCategoryGrid from "./sections/NewCategoryGrid";
-import NewTopPros from "./sections/NewTopPros";
 import { HOME_GUTTER, HOME_MAX_WIDTH } from "./sections/shared";
-import NewDiscoverSection from "./sections/NewDiscoverSection";
-import NewPopularInArea from "./sections/NewPopularInArea";
-import PartnerBanner from "./sections/PartnerBanner";
-import FaqSection from "./sections/FaqSection";
-import AboutKartsquare from "./sections/AboutKartsquare";
-import LocalGuide from "./sections/LocalGuide";
-import PopularNeeds from "./sections/PopularNeeds";
+
+// Everything below the first screen is its own chunk and its own Suspense boundary. It is still
+// rendered on the server (the text, FAQ and links stay in the HTML for people and crawlers), but its
+// code is not part of the first bundle, and React hydrates each section separately, in small
+// interruptible pieces, instead of the whole page in one long task (Total Blocking Time on phones).
+const NewTopPros = dynamic(() => import("./sections/NewTopPros"));
+const NewDiscoverSection = dynamic(() => import("./sections/NewDiscoverSection"));
+const NewPopularInArea = dynamic(() => import("./sections/NewPopularInArea"));
+const PartnerBanner = dynamic(() => import("./sections/PartnerBanner"));
+const AboutKartsquare = dynamic(() => import("./sections/AboutKartsquare"));
+const LocalGuide = dynamic(() => import("./sections/LocalGuide"));
+const PopularNeeds = dynamic(() => import("./sections/PopularNeeds"));
+const FaqSection = dynamic(() => import("./sections/FaqSection"));
 
 const GUTTER = HOME_GUTTER;
 

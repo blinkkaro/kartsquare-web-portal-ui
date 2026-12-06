@@ -9,12 +9,15 @@
  */
 import fs from "fs";
 import path from "path";
-import { categoryIconData, DEFAULT_CATEGORY_ICON, isBundledCategoryIcon } from "@/lib/categoryIcons";
+import { categoryIconData } from "@/lib/categoryIconData";
+import { categoryIconUrl, DEFAULT_CATEGORY_ICON, isBundledCategoryIcon } from "@/lib/categoryIcons";
+import ICON_NAMES from "@/data/categoryIconNames.json";
 import BUNDLE from "@/data/categoryIcons.json";
 import DB_ICON_NAMES from "../fixtures/category-icon-names.json";
 
 const root = path.join(__dirname, "..", "..");
-const bodyOf = (name: string) => (BUNDLE.icons as Record<string, { body: string }>)[name.slice(3)].body;
+const bodyOf = (name: string) =>
+  (BUNDLE.icons as Record<string, { body: string }>)[name.slice(3)].body;
 
 describe("bundled category icons", () => {
   it("has a drawing for every icon name the database uses", () => {
@@ -42,11 +45,37 @@ describe("bundled category icons", () => {
     ["a prototype key", "ph:__proto__"],
   ])("falls back to the default icon for %s", (_what, value) => {
     expect(categoryIconData(value).body).toBe(bodyOf(DEFAULT_CATEGORY_ICON));
+    expect(categoryIconUrl(value)).toBe("/category-icons/ph/squares-four-duotone.svg");
+  });
+
+  it("serves each icon from its own self-hosted SVG", () => {
+    expect(categoryIconUrl("ph:tractor-duotone")).toBe("/category-icons/ph/tractor-duotone.svg");
+  });
+
+  it("has a self-hosted SVG with the same drawing for every bundled icon, and the same name list", () => {
+    const names = Object.keys(BUNDLE.icons).sort();
+    expect(ICON_NAMES).toEqual(names);
+    for (const name of names) {
+      const svg = fs.readFileSync(
+        path.join(root, "public", "category-icons", "ph", `${name}.svg`),
+        "utf8",
+      );
+      const drawing = bodyOf(`ph:${name}`).replace(/currentColor/g, "#000");
+      expect({ name, ok: svg.includes(drawing) && svg.startsWith("<svg") }).toEqual({
+        name,
+        ok: true,
+      });
+    }
   });
 
   it("every bundled drawing is complete (no aliases left to resolve)", () => {
-    for (const [name, icon] of Object.entries(BUNDLE.icons as Record<string, { body?: string; parent?: string }>)) {
-      expect({ name, ok: typeof icon.body === "string" && icon.body.includes("<path") && !icon.parent }).toEqual({ name, ok: true });
+    for (const [name, icon] of Object.entries(
+      BUNDLE.icons as Record<string, { body?: string; parent?: string }>,
+    )) {
+      expect({
+        name,
+        ok: typeof icon.body === "string" && icon.body.includes("<path") && !icon.parent,
+      }).toEqual({ name, ok: true });
     }
   });
 
@@ -55,9 +84,15 @@ describe("bundled category icons", () => {
     expect(size).toBeLessThan(400 * 1024);
   });
 
-  it("CategoryIcon draws from the bundled data, never by name (a name would make the library fetch it)", () => {
-    const src = fs.readFileSync(path.join(root, "components", "common", "CategoryIcon.tsx"), "utf8");
-    expect(src).toMatch(/<Icon icon=\{categoryIconData\(icon\)\}/);
-    expect(src).not.toMatch(/<Icon icon=\{["'`]|<Icon icon="/);
+  it("CategoryIcon draws the self-hosted SVG and ships no icon data or icon library", () => {
+    const src = fs.readFileSync(
+      path.join(root, "components", "common", "CategoryIcon.tsx"),
+      "utf8",
+    );
+    expect(src).toMatch(/categoryIconUrl\(icon\)/);
+    expect(src).not.toMatch(/@iconify\/react|from "@\/data\/categoryIcons\.json"|categoryIconData/);
+    const lib = fs.readFileSync(path.join(root, "lib", "categoryIcons.ts"), "utf8");
+    // Only the small name list is imported, never the drawings.
+    expect(lib).not.toMatch(/from "@\/data\/categoryIcons\.json"/);
   });
 });
