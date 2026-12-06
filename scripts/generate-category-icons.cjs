@@ -1,7 +1,12 @@
 #!/usr/bin/env node
 /**
- * Builds data/categoryIcons.json: the drawings of the Phosphor icons the categories use,
- * bundled into the frontend so CategoryIcon never fetches from Iconify's servers.
+ * Builds the Phosphor icons the categories use, so CategoryIcon never fetches from Iconify's servers:
+ *
+ * - data/categoryIcons.json: every drawing (the source of truth; tests and this script read it).
+ * - public/category-icons/ph/<name>.svg: one self-hosted file per icon. CategoryIcon draws these as a
+ *   CSS mask, so a page downloads only the icons it shows and no icon data ships in JavaScript.
+ * - data/categoryIconNames.json: just the names (a few KB), so the app can fall back to the default
+ *   icon for a name it does not have.
  *
  * The icon names come from the existing data/categoryIcons.json plus any names passed on
  * the command line, so adding a category icon is:
@@ -19,7 +24,9 @@ const ph = require("@iconify-json/ph/icons.json");
 const OUT = path.join(__dirname, "..", "data", "categoryIcons.json");
 const DEFAULT_ICON = "ph:squares-four-duotone";
 
-const existing = fs.existsSync(OUT) ? Object.keys(JSON.parse(fs.readFileSync(OUT, "utf8")).icons).map((n) => `ph:${n}`) : [];
+const existing = fs.existsSync(OUT)
+  ? Object.keys(JSON.parse(fs.readFileSync(OUT, "utf8")).icons).map((n) => `ph:${n}`)
+  : [];
 const wanted = [...new Set([DEFAULT_ICON, ...existing, ...process.argv.slice(2)])].sort();
 
 const icons = {};
@@ -44,5 +51,21 @@ if (missing.length) {
 }
 
 fs.writeFileSync(OUT, `${JSON.stringify({ prefix: "ph", width: 256, height: 256, icons })}\n`);
+
+// One SVG per icon. The mask only reads the alpha channel, so the colour here is irrelevant: the
+// duotone's 20% layer stays 20% and the tile's colour shows through it.
+const SVG_DIR = path.join(__dirname, "..", "public", "category-icons", "ph");
+fs.rmSync(SVG_DIR, { recursive: true, force: true });
+fs.mkdirSync(SVG_DIR, { recursive: true });
+for (const [name, { body }] of Object.entries(icons)) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">${body.replace(/currentColor/g, "#000")}</svg>`;
+  fs.writeFileSync(path.join(SVG_DIR, `${name}.svg`), svg);
+}
+fs.writeFileSync(
+  path.join(__dirname, "..", "data", "categoryIconNames.json"),
+  `${JSON.stringify(Object.keys(icons).sort())}\n`,
+);
 const kb = (fs.statSync(OUT).size / 1024).toFixed(1);
-console.log(`Wrote ${Object.keys(icons).length} icons to data/categoryIcons.json (${kb} KB)`);
+console.log(
+  `Wrote ${Object.keys(icons).length} icons to data/categoryIcons.json (${kb} KB), public/category-icons/ph/ and data/categoryIconNames.json`,
+);

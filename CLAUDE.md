@@ -6,16 +6,16 @@ Kartsquare web portal: a Jaipur-first local-services marketplace (customers find
 
 Read the file(s) for your task **before** editing. They are the standards, and they describe the code as it is today.
 
-| Task touches | Read |
-| --- | --- |
-| Product, roles, copy, business rules | [docs/01-project-overview.md](docs/01-project-overview.md) |
-| Routing, rendering, state, data flow | [docs/02-architecture.md](docs/02-architecture.md) |
-| Any UI: colours, fonts, spacing, motion | [docs/03-design-system.md](docs/03-design-system.md) |
-| Backend calls, auth, errors | [docs/04-api-contracts.md](docs/04-api-contracts.md) |
-| URLs, metadata, sitemap, redirects | [docs/05-seo-url-architecture.md](docs/05-seo-url-architecture.md) (full spec: [docs/seo-url-architecture.md](docs/seo-url-architecture.md)) |
-| **Service URLs, SEO, sitemap, indexing: current state and open items (read first)** | [docs/10-url-seo-index-state.md](docs/10-url-seo-index-state.md) |
-| Writing any code | [docs/06-coding-standards.md](docs/06-coding-standards.md) |
-| Tests | [docs/07-testing-strategy.md](docs/07-testing-strategy.md) |
+| Task touches                                                                        | Read                                                                                                                                         |
+| ----------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Product, roles, copy, business rules                                                | [docs/01-project-overview.md](docs/01-project-overview.md)                                                                                   |
+| Routing, rendering, state, data flow                                                | [docs/02-architecture.md](docs/02-architecture.md)                                                                                           |
+| Any UI: colours, fonts, spacing, motion                                             | [docs/03-design-system.md](docs/03-design-system.md)                                                                                         |
+| Backend calls, auth, errors                                                         | [docs/04-api-contracts.md](docs/04-api-contracts.md)                                                                                         |
+| URLs, metadata, sitemap, redirects                                                  | [docs/05-seo-url-architecture.md](docs/05-seo-url-architecture.md) (full spec: [docs/seo-url-architecture.md](docs/seo-url-architecture.md)) |
+| **Service URLs, SEO, sitemap, indexing: current state and open items (read first)** | [docs/10-url-seo-index-state.md](docs/10-url-seo-index-state.md)                                                                             |
+| Writing any code                                                                    | [docs/06-coding-standards.md](docs/06-coding-standards.md)                                                                                   |
+| Tests                                                                               | [docs/07-testing-strategy.md](docs/07-testing-strategy.md)                                                                                   |
 
 If code and a doc disagree, say so and fix whichever is wrong in the same PR.
 
@@ -62,7 +62,7 @@ docs/         standards: read on demand
 - **TypeScript:** no `any`, `interface` over `type` for object shapes, `import type`, no `!` without a reason, no `@ts-ignore`.
 - **Styling:** MUI `sx` + `COLORS`/theme tokens. No hex in components, no Tailwind, no inline `style`. 8 px spacing scale. Light theme only.
 - **Images:** `next/image`; Cloudinary via `lib/cloudinaryLoader`; new remote hosts go in `next.config.ts`.
-- **Category icons** only via `components/common/CategoryIcon` (bundled Phosphor data, never fetched).
+- **Category icons** only via `components/common/CategoryIcon` (self-hosted Phosphor SVGs in `public/category-icons/ph/`, drawn as a CSS mask; never from Iconify, no icon data in JS).
 - **Forms:** React Hook Form + Yup. **Auth/tokens:** only through `utils/auth.ts`.
 - **Commits:** imperative, specific, ≤ 72 chars. Branches `feature|fix|chore|docs/<kebab>` off `development`.
 - **Lint ratchet:** ESLint warns repo-wide but lint-staged requires 0 warnings in every file you commit. Leave each touched file cleaner than you found it.
