@@ -1,14 +1,16 @@
 "use client";
-import React, { useState, useMemo, useRef, useCallback, useEffect } from "react";
+import React, { useState, useMemo, useRef } from "react";
+import Image from "next/image";
 import Link from "next/link";
-import { Box, Typography, Chip, useTheme } from "@mui/material";
+import { Box, Typography, useTheme } from "@mui/material";
 import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
 import PlayArrowRoundedIcon from "@mui/icons-material/PlayArrowRounded";
 import ExploreRoundedIcon from "@mui/icons-material/ExploreRounded";
 import { COLORS } from "@/constants/colors";
 import { useGetInfinitePosts, useGetReels } from "@/hooks/usePosts";
+import { Visibility, type Posts } from "@/services/post/postInterfaces";
+import { remoteImageProps } from "@/lib/cloudinaryLoader";
 import { ShimmerBox } from "./HomeLoading";
-import { Visibility, Posts } from "@/services/post/postInterfaces";
 import { Section, sectionTitleSx, sectionSubtitleSx } from "./shared";
 import { HOME_PHOTOS } from "./homePhotos";
 
@@ -23,7 +25,7 @@ interface DiscoverItem {
   link: string;
 }
 
-const getMediaUrl = (media: any): string => {
+const getMediaUrl = (media: unknown): string => {
   if (Array.isArray(media) && media.length > 0) {
     return media[0];
   }
@@ -33,7 +35,10 @@ const getMediaUrl = (media: any): string => {
   return HOME_PHOTOS.weddingPortrait.src;
 };
 
-const categorizePost = (caption?: string | null, postType?: string | null): "home" | "beauty" | "photo" | "reels" | "business" => {
+const categorizePost = (
+  caption?: string | null,
+  postType?: string | null,
+): "home" | "beauty" | "photo" | "reels" | "business" => {
   if (postType === "video") return "reels";
   const c = (caption || "").toLowerCase();
   if (/photo|shoot|wedding|portrait|lens|cam/i.test(c)) return "photo";
@@ -57,28 +62,35 @@ export default function NewDiscoverSection() {
   const [activeTab, setActiveTab] = useState<string>("all");
   const trackRef = useRef<HTMLDivElement>(null);
   const [slide, setSlide] = useState(0);
-  useEffect(() => {
-    trackRef.current?.scrollTo({ left: 0 });
+  // Cards whose photo failed to load show a stock photo instead.
+  const [failedImages, setFailedImages] = useState<ReadonlySet<string>>(() => new Set());
+  // A new tab starts at its first card.
+  const selectTab = (id: string) => {
+    setActiveTab(id);
     setSlide(0);
-  }, [activeTab]);
-  const onTrackScroll = useCallback(() => {
+    trackRef.current?.scrollTo({ left: 0 });
+  };
+  const onTrackScroll = () => {
     const el = trackRef.current;
     if (!el || !el.firstElementChild) return;
     setSlide(Math.round(el.scrollLeft / ((el.firstElementChild as HTMLElement).offsetWidth + 12)));
-  }, []);
+  };
 
-  const { data: postsData, isLoading: postsLoading } = useGetInfinitePosts({ limit: 4, visibility: Visibility.PUBLIC });
+  const { data: postsData, isLoading: postsLoading } = useGetInfinitePosts({
+    limit: 4,
+    visibility: Visibility.PUBLIC,
+  });
   const { data: reelsData, isLoading: reelsLoading } = useGetReels();
   const loading = postsLoading || reelsLoading;
 
   const rawPosts: Posts[] = useMemo(
     () => (postsData?.pages.flatMap((p) => p.posts) ?? []).filter((p) => !!p.media_urls),
-    [postsData]
+    [postsData],
   );
 
   const rawReels: Posts[] = useMemo(
     () => (reelsData?.pages.flatMap((p) => p.posts) ?? []).filter((p) => !!p.media_urls),
-    [reelsData]
+    [reelsData],
   );
 
   const items: DiscoverItem[] = useMemo(() => {
@@ -86,7 +98,8 @@ export default function NewDiscoverSection() {
 
     // Map reels first (max 4)
     rawReels.slice(0, 4).forEach((r, idx) => {
-      const uName = r.user?.business_name || [r.user?.first_name, r.user?.last_name].filter(Boolean).join(" ");
+      const uName =
+        r.user?.business_name || [r.user?.first_name, r.user?.last_name].filter(Boolean).join(" ");
       combined.push({
         id: r.id || `reel-${idx}`,
         badge: "Reel",
@@ -101,10 +114,17 @@ export default function NewDiscoverSection() {
 
     // Map image posts (max 4)
     rawPosts.slice(0, 4).forEach((p, idx) => {
-      const uName = p.user?.business_name || [p.user?.first_name, p.user?.last_name].filter(Boolean).join(" ");
+      const uName =
+        p.user?.business_name || [p.user?.first_name, p.user?.last_name].filter(Boolean).join(" ");
       const cat = categorizePost(p.caption, p.post_type);
       const badgeType: DiscoverItem["badge"] =
-        cat === "photo" ? "Portfolio" : cat === "beauty" ? "Look" : cat === "home" ? "Project" : "Local business";
+        cat === "photo"
+          ? "Portfolio"
+          : cat === "beauty"
+            ? "Look"
+            : cat === "home"
+              ? "Project"
+              : "Local business";
 
       combined.push({
         id: p.id || `post-${idx}`,
@@ -155,13 +175,22 @@ export default function NewDiscoverSection() {
           EXPLORE
         </Box>
 
-        <Box sx={{ display: "flex", flexDirection: { xs: "column", sm: "row" }, alignItems: { xs: "flex-start", sm: "flex-end" }, justifyContent: "space-between", gap: 2 }}>
+        <Box
+          sx={{
+            display: "flex",
+            flexDirection: { xs: "column", sm: "row" },
+            alignItems: { xs: "flex-start", sm: "flex-end" },
+            justifyContent: "space-between",
+            gap: 2,
+          }}
+        >
           <Box sx={{ maxWidth: 640 }}>
             <Typography component="h2" sx={{ ...sectionTitleSx, color: "text.primary" }}>
               Discover what&apos;s happening around you
             </Typography>
             <Typography sx={sectionSubtitleSx}>
-              Explore local businesses, inspiring projects, and real work from professionals near you.
+              Explore local businesses, inspiring projects, and real work from professionals near
+              you.
             </Typography>
           </Box>
 
@@ -218,7 +247,7 @@ export default function NewDiscoverSection() {
               key={tab.id}
               component="button"
               type="button"
-              onClick={() => setActiveTab(tab.id)}
+              onClick={() => selectTab(tab.id)}
               sx={{
                 px: 2.25,
                 py: 0.85,
@@ -230,18 +259,10 @@ export default function NewDiscoverSection() {
                 borderColor: isActive
                   ? COLORS.PRIMARY_PURPLE
                   : dark
-                  ? "rgba(255,255,255,0.12)"
-                  : "#e5e0ec",
-                bgcolor: isActive
-                  ? dark
-                    ? "#fff"
-                    : "#1c1924"
-                  : "transparent",
-                color: isActive
-                  ? dark
-                    ? "#1c1924"
-                    : "#fff"
-                  : "text.secondary",
+                    ? "rgba(255,255,255,0.12)"
+                    : "#e5e0ec",
+                bgcolor: isActive ? (dark ? "#fff" : "#1c1924") : "transparent",
+                color: isActive ? (dark ? "#1c1924" : "#fff") : "text.secondary",
                 fontSize: "0.85rem",
                 fontWeight: isActive ? 700 : 500,
                 cursor: "pointer",
@@ -297,7 +318,11 @@ export default function NewDiscoverSection() {
           [0, 1, 2, 3].map((i) => (
             <ShimmerBox
               key={`skeleton-${i}`}
-              sx={{ flex: { xs: "0 0 66%", sm: "initial" }, height: { xs: 330, sm: i === 0 ? 260 : 240, md: 340 }, borderRadius: { xs: 3, md: 4 } }}
+              sx={{
+                flex: { xs: "0 0 66%", sm: "initial" },
+                height: { xs: 330, sm: i === 0 ? 260 : 240, md: 340 },
+                borderRadius: { xs: 3, md: 4 },
+              }}
             />
           ))}
         {(loading ? [] : filteredItems).map((item, index) => {
@@ -321,7 +346,9 @@ export default function NewDiscoverSection() {
                 WebkitTapHighlightColor: "transparent",
                 "&:hover": {
                   transform: "translateY(-4px)",
-                  boxShadow: dark ? "0 12px 30px rgba(0,0,0,0.45)" : "0 12px 30px rgba(105,39,218,0.18)",
+                  boxShadow: dark
+                    ? "0 12px 30px rgba(0,0,0,0.45)"
+                    : "0 12px 30px rgba(105,39,218,0.18)",
                   "& .media-img": { transform: "scale(1.06)" },
                   "& .play-btn": { transform: "translate(-50%, -50%) scale(1.1)" },
                 },
@@ -330,32 +357,34 @@ export default function NewDiscoverSection() {
                 },
               }}
             >
-              {/* Image */}
+              {/* Image: resized and re-encoded (AVIF/WebP) for the card. Uploads are often full-size PNGs
+                  (~600 KB) shown at ~340px; served raw they were most of the page's weight. */}
               <Box
-                component="img"
                 className="media-img"
-                src={item.image}
-                alt={item.title}
-                loading="lazy"
-                decoding="async"
-                onError={(e: React.SyntheticEvent<HTMLImageElement>) => {
-                  e.currentTarget.src = HOME_PHOTOS.weddingPortrait.src;
-                }}
                 sx={{
-                  width: "100%",
-                  height: "100%",
-                  objectFit: "cover",
-                  display: "block",
+                  position: "absolute",
+                  inset: 0,
                   transition: "transform 500ms cubic-bezier(.2,.7,.2,1)",
                 }}
-              />
+              >
+                <Image
+                  src={failedImages.has(item.id) ? HOME_PHOTOS.weddingPortrait.src : item.image}
+                  alt={item.title}
+                  fill
+                  sizes="(max-width: 600px) 66vw, (max-width: 900px) 50vw, 340px"
+                  {...remoteImageProps(failedImages.has(item.id) ? "" : item.image)}
+                  onError={() => setFailedImages((prev) => new Set(prev).add(item.id))}
+                  style={{ objectFit: "cover" }}
+                />
+              </Box>
 
               {/* Gradient Overlay for Bottom Text */}
               <Box
                 sx={{
                   position: "absolute",
                   inset: 0,
-                  background: "linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.2) 50%, rgba(0,0,0,0.4) 100%)",
+                  background:
+                    "linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.2) 50%, rgba(0,0,0,0.4) 100%)",
                 }}
               />
 
@@ -406,7 +435,9 @@ export default function NewDiscoverSection() {
                     },
                   }}
                 >
-                  <PlayArrowRoundedIcon sx={{ color: COLORS.PRIMARY_PURPLE, fontSize: { xs: 22, md: 28 }, ml: 0.2 }} />
+                  <PlayArrowRoundedIcon
+                    sx={{ color: COLORS.PRIMARY_PURPLE, fontSize: { xs: 22, md: 28 }, ml: 0.2 }}
+                  />
                 </Box>
               )}
 
@@ -461,7 +492,8 @@ export default function NewDiscoverSection() {
                 height: 6,
                 width: i === slide ? 18 : 6,
                 borderRadius: 3,
-                bgcolor: i === slide ? COLORS.PRIMARY_PURPLE : dark ? "rgba(255,255,255,0.25)" : "#d6d0e0",
+                bgcolor:
+                  i === slide ? COLORS.PRIMARY_PURPLE : dark ? "rgba(255,255,255,0.25)" : "#d6d0e0",
                 transition: "width 250ms ease, background-color 250ms ease",
               }}
             />

@@ -49,9 +49,31 @@ if (process.env.NEXT_PUBLIC_SENTRY_DSN) {
   });
 }
 
+/**
+ * Runs `cb` once, on the visitor's first interaction or `fallbackMs` after load, whichever comes first.
+ * Analytics that ship large scripts (PostHog loads its recorder, surveys and web-vitals) start here, so
+ * they never compete with loading or the first tap on a phone.
+ */
+const whenEngaged = (cb: () => void, fallbackMs = 8000) => {
+  let done = false;
+  const events = ["pointerdown", "keydown", "scroll", "touchstart"] as const;
+  const go = () => {
+    if (done) return;
+    done = true;
+    events.forEach((e) => window.removeEventListener(e, go, true));
+    whenIdle(cb);
+  };
+  events.forEach((e) =>
+    window.addEventListener(e, go, { capture: true, passive: true, once: true }),
+  );
+  const startTimer = () => setTimeout(go, fallbackMs);
+  if (document.readyState === "complete") startTimer();
+  else window.addEventListener("load", startTimer, { once: true });
+};
+
 if (process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN) {
   const token = process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN;
-  whenIdle(() => {
+  whenEngaged(() => {
     import("posthog-js").then(({ default: posthog }) => {
       posthog.init(token, {
         api_host: process.env.NEXT_PUBLIC_POSTHOG_HOST || "https://us.i.posthog.com",

@@ -55,34 +55,60 @@ describe("KartAiPreview", () => {
     expect(screen.getByText("Example conversation")).toBeInTheDocument();
   });
 
-  it("shows the first message at once and holds the rest back", () => {
+  it("shows the whole conversation at once, so nothing large paints late (LCP)", () => {
     setup();
     expect(onScreen(PREVIEW_LINES.greeting)).toBe(true);
-    expect(onScreen(PREVIEW_LINES.customer)).toBe(false);
-    expect(onScreen(PREVIEW_LINES.reply)).toBe(false);
+    expect(onScreen(PREVIEW_LINES.customer)).toBe(true);
+    expect(onScreen(PREVIEW_LINES.reply)).toBe(true);
   });
 
-  it("reveals the customer line, then Kart AI's reply, one step at a time", () => {
+  it("renders no line hidden for an entry animation before the example is played", () => {
+    const { container } = setup();
+    // A line rendered at opacity 0 waits for hydration to appear, which made it the page's late LCP.
+    const hidden = [...container.querySelectorAll<HTMLElement>("div[style]")].filter(
+      (el) => el.style.opacity === "0",
+    );
+    expect(hidden).toEqual([]);
+  });
+
+  it("does not start playing by itself", () => {
     setup();
+    advance(10_000);
+    expect(onScreen(PREVIEW_LINES.reply)).toBe(true);
+    expect(screen.getByRole("button", { name: "Example dobara chalayein" })).toBeInTheDocument();
+  });
+
+  it("plays from the start on request, revealing the customer line, then Kart AI's reply", async () => {
+    const { user } = setup();
+    await user.click(screen.getByRole("button", { name: "Example dobara chalayein" }));
+    expect(onScreen(PREVIEW_LINES.greeting)).toBe(true);
+    expect(onScreen(PREVIEW_LINES.customer)).toBe(false);
+
     advance(STEP_DELAYS[0]);
     expect(onScreen(PREVIEW_LINES.customer)).toBe(true);
     expect(onScreen(PREVIEW_LINES.reply)).toBe(false);
-
     advance(STEP_DELAYS[1]); // Kart AI "typing"
     expect(onScreen(PREVIEW_LINES.reply)).toBe(false);
     advance(STEP_DELAYS[2]);
     expect(onScreen(PREVIEW_LINES.reply)).toBe(true);
   });
 
-  it("does not run while it is offscreen", () => {
+  it("does not run while it is offscreen", async () => {
+    const { user, rerender, store } = setup();
+    await user.click(screen.getByRole("button", { name: "Example dobara chalayein" }));
     mockInView.mockReturnValue(false);
-    setup();
+    rerender(
+      <Provider store={store}>
+        <KartAiPreview />
+      </Provider>,
+    );
     advance(10_000);
     expect(onScreen(PREVIEW_LINES.customer)).toBe(false);
   });
 
-  it("pauses and resumes on request", async () => {
+  it("pauses and resumes on request while playing", async () => {
     const { user } = setup();
+    await user.click(screen.getByRole("button", { name: "Example dobara chalayein" }));
     await user.click(screen.getByRole("button", { name: "Example rokein" }));
     advance(10_000);
     expect(onScreen(PREVIEW_LINES.customer)).toBe(false);
@@ -92,8 +118,9 @@ describe("KartAiPreview", () => {
     expect(onScreen(PREVIEW_LINES.customer)).toBe(true);
   });
 
-  it("can be replayed from the start after it finishes", async () => {
+  it("can be replayed again after it finishes", async () => {
     const { user } = setup();
+    await user.click(screen.getByRole("button", { name: "Example dobara chalayein" }));
     advanceSteps(STEP_DELAYS);
     expect(onScreen(PREVIEW_LINES.reply)).toBe(true);
 

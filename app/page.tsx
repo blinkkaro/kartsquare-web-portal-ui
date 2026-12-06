@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import { HydrationBoundary } from "@tanstack/react-query";
 import HomeView from "@/components/pages/home";
 import { manifestCopy } from "@/lib/seo/metaManifest";
 import { seoPublic, SITE_URL } from "@/lib/seo/buildMetadata";
 import { sitePageSeoOrFallback } from "@/lib/seo/sitePageSeo";
+import { prefetchHomeData } from "@/lib/homePrefetch";
 import MainLayout from "./mainLayout";
 
 const HOME_COPY = manifestCopy("home") ?? {
@@ -72,14 +74,19 @@ const homeJsonLd = {
   },
 };
 
-export default function Home() {
+export default async function Home() {
+  // Popular categories in the HTML: their cards (and the desktop LCP photo) paint without waiting for
+  // the browser to hydrate and fetch them.
+  const homeData = await prefetchHomeData();
   return (
     <MainLayout>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(homeJsonLd) }}
       />
-      <HomeView />
+      <HydrationBoundary state={homeData}>
+        <HomeView />
+      </HydrationBoundary>
     </MainLayout>
   );
 }

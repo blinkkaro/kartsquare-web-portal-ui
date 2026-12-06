@@ -27,6 +27,9 @@ const MobileSearchDrawer = dynamic(() => import("./components/MobileSearchDrawer
 const NotificationList = dynamic(() => import("./components/NotificationList"), { ssr: false });
 
 // Styled Components
+/** The bar's rendered height before it is measured: 69px on phones and tablets, 65px from md up. */
+const APP_BAR_FIRST_PAINT_HEIGHT = { xs: 69, md: 65 };
+
 const StyledAppBar = styled(AppBar)(({ theme }) => ({
   backgroundColor:
     theme.palette.mode === "dark" ? COLORS.BACKGROUND.PAPER_DARK : COLORS.BACKGROUND.PAPER_LIGHT,
@@ -177,11 +180,15 @@ const Nav = () => {
             )}
           </Box>
 
-          {/* Right Section: Navigation Links and Actions */}
+          {/* Right Section: Navigation Links and Actions. It never shrinks or wraps: when the location
+              chip's label is briefly long ("Finding your location…"), the left side gives way instead.
+              A wrap here made the bar taller for a frame and pushed the whole page down (layout shift). */}
           <Box
             sx={{
               display: "flex",
               alignItems: "center",
+              flexShrink: 0,
+              whiteSpace: "nowrap",
               gap: { md: "0.5rem", lg: "1.5rem" },
             }}
           >
@@ -218,8 +225,10 @@ const Nav = () => {
       </StyledAppBar>
 
       {/* Reserves the exact space the fixed AppBar occupies so page content never
-          slides underneath it, regardless of breakpoint or content wrapping. */}
-      <Box sx={{ height: appBarHeight }} />
+          slides underneath it, regardless of breakpoint or content wrapping. Until it is measured
+          (server HTML, first paint) it uses the bar's usual height, so the page does not jump down
+          when the measurement lands (that jump was the home page's layout shift). */}
+      <Box sx={{ height: appBarHeight > 0 ? appBarHeight : APP_BAR_FIRST_PAINT_HEIGHT }} />
 
       {/* Mobile Search Drawer */}
       {(isMobile || isTablet) && mountMobileSearch && (

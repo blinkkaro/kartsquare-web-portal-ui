@@ -23,7 +23,7 @@ export const PREVIEW_LINES = {
     "Samajh gayi. Geyser repair ki service dhoondhne mein help karti hoon. Aap kis area mein hain?",
 } as const;
 
-/** Delay (ms) before each step after the first. The first message is on screen from the start. */
+/** Delay (ms) before each step after the first, when the example is played. */
 export const STEP_DELAYS = [1100, 800, 1500] as const;
 /** Steps: 1 greeting, 2 customer, 3 Kart AI typing, 4 reply. */
 export const LAST_STEP = STEP_DELAYS.length + 1;
@@ -141,9 +141,14 @@ function KartAiPreviewContent() {
   };
   const inView = useInView(ref, { amount: 0.3 });
 
-  // Step 1 (the greeting) is on screen at once and in the server HTML.
-  const [step, setStep] = useState(1);
+  // The whole conversation is on screen from the first paint and in the server HTML; the play button
+  // replays it step by step. (Revealing the long reply seconds after load made that bubble the page's
+  // Largest Contentful Paint: 17.8 s on phones in PageSpeed Insights.)
+  const [step, setStep] = useState<number>(LAST_STEP);
   const [paused, setPaused] = useState(false);
+  // Lines animate in only once someone plays the example. Before that they are plainly visible in the
+  // server HTML: an entry animation would start them at opacity 0 until hydration (LCP again).
+  const [played, setPlayed] = useState(false);
   const finished = step >= LAST_STEP;
   const shown = reduce ? LAST_STEP : step;
   const running = inView && !paused && !finished && !reduce;
@@ -165,6 +170,7 @@ function KartAiPreviewContent() {
   }, [running, step]);
 
   const replay = useCallback(() => {
+    setPlayed(true);
     setStep(1);
     setPaused(false);
   }, []);
@@ -339,7 +345,7 @@ function KartAiPreviewContent() {
               alignContent: "start",
             }}
           >
-            <Conversation step={shown} animate={!reduce} />
+            <Conversation step={shown} animate={!reduce && played} />
           </Box>
         </Box>
 
