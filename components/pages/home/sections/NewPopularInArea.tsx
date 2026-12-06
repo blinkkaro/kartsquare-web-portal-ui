@@ -14,8 +14,8 @@ import ChatBubbleOutlineRoundedIcon from "@mui/icons-material/ChatBubbleOutlineR
 import { COLORS } from "@/constants/colors";
 import { useHomeServices } from "@/hooks/useHomeServices";
 import { homeServiceNames } from "@/lib/homeServices";
-import { KartLoadingNote, ShimmerBox } from "./HomeLoading";
 import { useAILocation } from "@/components/common/Ai/useAILocation";
+import { KartLoadingNote, ShimmerBox } from "./HomeLoading";
 import { Section, sectionTitleSx, sectionSubtitleSx } from "./shared";
 import { HOME_PHOTOS, photoForCategory } from "./homePhotos";
 
@@ -95,7 +95,10 @@ export default function NewPopularInArea() {
   useEffect(() => {
     const el = listRef.current;
     if (!el || typeof IntersectionObserver === "undefined") return;
-    const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { threshold: 0, rootMargin: "-10% 0px -10% 0px" });
+    const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), {
+      threshold: 0,
+      rootMargin: "-10% 0px -10% 0px",
+    });
     io.observe(el);
     return () => io.disconnect();
   }, []);
@@ -122,7 +125,10 @@ export default function NewPopularInArea() {
   useEffect(() => {
     const el = whyRef.current;
     if (!el || typeof IntersectionObserver === "undefined") return;
-    const io = new IntersectionObserver(([e]) => setWhyInView(e.isIntersecting), { threshold: 0, rootMargin: "-10% 0px -10% 0px" });
+    const io = new IntersectionObserver(([e]) => setWhyInView(e.isIntersecting), {
+      threshold: 0,
+      rootMargin: "-10% 0px -10% 0px",
+    });
     io.observe(el);
     return () => io.disconnect();
   }, []);
@@ -149,7 +155,12 @@ export default function NewPopularInArea() {
 
   // User picks pause auto-advance briefly, then it carries on from that row.
   const resumeRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(() => () => { if (resumeRef.current) clearTimeout(resumeRef.current); }, []);
+  useEffect(
+    () => () => {
+      if (resumeRef.current) clearTimeout(resumeRef.current);
+    },
+    [],
+  );
   const pick = (i: number) => {
     setAuto(false);
     setActive(i);
@@ -161,7 +172,13 @@ export default function NewPopularInArea() {
   if (isLoading) {
     return (
       <Section id="popular-area" sx={{ py: { xs: 3.5, md: 6 }, px: 0 }} aria-busy>
-        <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", lg: "minmax(0, 1fr) minmax(0, 1.4fr)" }, gap: { xs: 2.5, md: 4 } }}>
+        <Box
+          sx={{
+            display: "grid",
+            gridTemplateColumns: { xs: "1fr", lg: "minmax(0, 1fr) minmax(0, 1.4fr)" },
+            gap: { xs: 2.5, md: 4 },
+          }}
+        >
           <Box sx={{ position: "relative", minHeight: { xs: 420, lg: 560 } }}>
             <ShimmerBox sx={{ position: "absolute", inset: 0, borderRadius: 5 }} />
             <Box sx={{ position: "absolute", inset: 0, display: "grid", placeItems: "center" }}>
@@ -178,7 +195,14 @@ export default function NewPopularInArea() {
 
   return (
     <Section id="popular-area" sx={{ py: { xs: 3.5, md: 6 }, px: 0 }}>
-      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", lg: "minmax(0, 1fr) minmax(0, 1.4fr)" }, gap: { xs: 2.5, md: 4 }, alignItems: { xs: "stretch", lg: "start" } }}>
+      <Box
+        sx={{
+          display: "grid",
+          gridTemplateColumns: { xs: "1fr", lg: "minmax(0, 1fr) minmax(0, 1.4fr)" },
+          gap: { xs: 2.5, md: 4 },
+          alignItems: { xs: "stretch", lg: "start" },
+        }}
+      >
         {/* Left: Popular in City Card */}
         <Box
           sx={{
@@ -221,16 +245,70 @@ export default function NewPopularInArea() {
                 fill
                 loading="lazy"
                 sizes="(max-width: 1200px) 100vw, 520px"
-                style={{ objectFit: "cover", opacity: 0.28, mixBlendMode: "luminosity", zIndex: -3 }}
+                style={{
+                  objectFit: "cover",
+                  opacity: 0.28,
+                  mixBlendMode: "luminosity",
+                  zIndex: -3,
+                }}
               />
             )}
             {/* drifting aurora blobs */}
-            <Box aria-hidden sx={{ position: "absolute", zIndex: -2, top: -60, left: -40, width: 220, height: 220, borderRadius: "50%", background: "radial-gradient(circle, #a77bff 0%, transparent 70%)", filter: "blur(18px)", animation: "ks-blob-a 9s ease-in-out infinite alternate" }} />
-            <Box aria-hidden sx={{ position: "absolute", zIndex: -2, bottom: -80, right: -50, width: 260, height: 260, borderRadius: "50%", background: "radial-gradient(circle, #6d3bff 0%, transparent 70%)", filter: "blur(22px)", animation: "ks-blob-b 11s ease-in-out infinite alternate" }} />
+            <Box
+              aria-hidden
+              sx={{
+                position: "absolute",
+                zIndex: -2,
+                top: -60,
+                left: -40,
+                width: 220,
+                height: 220,
+                borderRadius: "50%",
+                background: "radial-gradient(circle, #a77bff 0%, transparent 70%)",
+                filter: "blur(18px)",
+                animation: "ks-blob-a 9s ease-in-out infinite alternate",
+              }}
+            />
+            <Box
+              aria-hidden
+              sx={{
+                position: "absolute",
+                zIndex: -2,
+                bottom: -80,
+                right: -50,
+                width: 260,
+                height: 260,
+                borderRadius: "50%",
+                background: "radial-gradient(circle, #6d3bff 0%, transparent 70%)",
+                filter: "blur(22px)",
+                animation: "ks-blob-b 11s ease-in-out infinite alternate",
+              }}
+            />
             {/* cursor / touch spotlight */}
-            <Box aria-hidden sx={{ position: "absolute", inset: 0, zIndex: -1, background: "radial-gradient(180px circle at var(--mx) var(--my), rgba(255,255,255,0.22), transparent 70%)", pointerEvents: "none" }} />
+            <Box
+              aria-hidden
+              sx={{
+                position: "absolute",
+                inset: 0,
+                zIndex: -1,
+                background:
+                  "radial-gradient(180px circle at var(--mx) var(--my), rgba(255,255,255,0.22), transparent 70%)",
+                pointerEvents: "none",
+              }}
+            />
             {/* fine dot grid */}
-            <Box aria-hidden sx={{ position: "absolute", inset: 0, zIndex: -1, backgroundImage: "radial-gradient(rgba(255,255,255,0.16) 1px, transparent 1px)", backgroundSize: "16px 16px", maskImage: "linear-gradient(to bottom, #000 0%, transparent 75%)", WebkitMaskImage: "linear-gradient(to bottom, #000 0%, transparent 75%)" }} />
+            <Box
+              aria-hidden
+              sx={{
+                position: "absolute",
+                inset: 0,
+                zIndex: -1,
+                backgroundImage: "radial-gradient(rgba(255,255,255,0.16) 1px, transparent 1px)",
+                backgroundSize: "16px 16px",
+                maskImage: "linear-gradient(to bottom, #000 0%, transparent 75%)",
+                WebkitMaskImage: "linear-gradient(to bottom, #000 0%, transparent 75%)",
+              }}
+            />
 
             <Box sx={{ px: 3, pt: 2.5 }}>
               <Box
@@ -251,7 +329,24 @@ export default function NewPopularInArea() {
                   textTransform: "uppercase",
                 }}
               >
-                <Box component="span" sx={{ position: "relative", width: 7, height: 7, borderRadius: "50%", bgcolor: "#c9b2ff", "&::after": { content: '""', position: "absolute", inset: 0, borderRadius: "50%", bgcolor: "#c9b2ff", animation: "ks-ping 1.8s ease-out infinite" } }} />
+                <Box
+                  component="span"
+                  sx={{
+                    position: "relative",
+                    width: 7,
+                    height: 7,
+                    borderRadius: "50%",
+                    bgcolor: "#c9b2ff",
+                    "&::after": {
+                      content: '""',
+                      position: "absolute",
+                      inset: 0,
+                      borderRadius: "50%",
+                      bgcolor: "#c9b2ff",
+                      animation: "ks-ping 1.8s ease-out infinite",
+                    },
+                  }}
+                />
                 Popular in
               </Box>
 
@@ -298,15 +393,35 @@ export default function NewPopularInArea() {
                 overflow: "hidden",
                 py: 0.9,
                 maskImage: "linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent)",
-                WebkitMaskImage: "linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent)",
+                WebkitMaskImage:
+                  "linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent)",
               }}
             >
-              <Box sx={{ display: "flex", width: "max-content", animation: "ks-marquee 28s linear infinite" }}>
+              <Box
+                sx={{
+                  display: "flex",
+                  width: "max-content",
+                  animation: "ks-marquee 28s linear infinite",
+                }}
+              >
                 {[0, 1].map((dup) => (
                   <Box key={dup} sx={{ display: "flex", alignItems: "center", flexShrink: 0 }}>
                     {serviceList.map((name) => (
-                      <Box key={name} component="span" sx={{ display: "inline-flex", alignItems: "center", color: "rgba(255,255,255,0.85)", fontSize: "0.78rem", fontWeight: 600, whiteSpace: "nowrap" }}>
-                        <Box component="span" sx={{ mx: 1.75, color: "#b99aff" }}>✦</Box>
+                      <Box
+                        key={name}
+                        component="span"
+                        sx={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          color: "rgba(255,255,255,0.85)",
+                          fontSize: "0.78rem",
+                          fontWeight: 600,
+                          whiteSpace: "nowrap",
+                        }}
+                      >
+                        <Box component="span" sx={{ mx: 1.75, color: "#b99aff" }}>
+                          ✦
+                        </Box>
                         {name}
                       </Box>
                     ))}
@@ -323,7 +438,13 @@ export default function NewPopularInArea() {
             onMouseLeave={() => setHeld(false)}
             onFocus={() => setHeld(true)}
             onBlur={() => setHeld(false)}
-            sx={{ p: { xs: 1.5, sm: 2.5 }, flex: 1, display: "flex", flexDirection: "column", gap: 0.5 }}
+            sx={{
+              p: { xs: 1.5, sm: 2.5 },
+              flex: 1,
+              display: "flex",
+              flexDirection: "column",
+              gap: 0.5,
+            }}
           >
             <Box
               component="button"
@@ -349,7 +470,9 @@ export default function NewPopularInArea() {
             </Box>
             {serviceList.map((serviceName, idx) => {
               const open = idx === active;
-              const photo = photoForCategory(serviceName) ?? (city === "Jaipur" ? HOME_PHOTOS.hawaMahal : HOME_PHOTOS.homeCleaning);
+              const photo =
+                photoForCategory(serviceName) ??
+                (city === "Jaipur" ? HOME_PHOTOS.hawaMahal : HOME_PHOTOS.homeCleaning);
               const href = `/cus/services-list?search=${encodeURIComponent(serviceName)}`;
               return (
                 <Box
@@ -382,7 +505,11 @@ export default function NewPopularInArea() {
                       fontSize: "0.92rem",
                       fontWeight: open ? 700 : 600,
                       transition: "color 200ms ease",
-                      "&:focus-visible": { outline: `2px solid ${COLORS.PRIMARY_PURPLE}`, outlineOffset: -2, borderRadius: 3 },
+                      "&:focus-visible": {
+                        outline: `2px solid ${COLORS.PRIMARY_PURPLE}`,
+                        outlineOffset: -2,
+                        borderRadius: 3,
+                      },
                     }}
                   >
                     <Box
@@ -392,15 +519,22 @@ export default function NewPopularInArea() {
                         fontSize: "0.78rem",
                         fontWeight: 700,
                         letterSpacing: "0.04em",
-                        color: open ? COLORS.PRIMARY_PURPLE : "text.disabled",
+                        color: open ? COLORS.PRIMARY_PURPLE : "text.secondary",
                         transition: "color 200ms ease",
                       }}
                     >
                       {String(idx + 1).padStart(2, "0")}
                     </Box>
-                    <Box component="span" sx={{ flex: 1, minWidth: 0 }}>{serviceName}</Box>
+                    <Box component="span" sx={{ flex: 1, minWidth: 0 }}>
+                      {serviceName}
+                    </Box>
                     <KeyboardArrowDownRoundedIcon
-                      sx={{ fontSize: 20, opacity: 0.7, transform: open ? "rotate(180deg)" : "none", transition: "transform 250ms ease" }}
+                      sx={{
+                        fontSize: 20,
+                        opacity: 0.7,
+                        transform: open ? "rotate(180deg)" : "none",
+                        transition: "transform 250ms ease",
+                      }}
                     />
                   </Box>
 
@@ -439,9 +573,29 @@ export default function NewPopularInArea() {
                             loading="lazy"
                             style={{ objectFit: "cover", transition: "transform 600ms ease" }}
                           />
-                          <Box sx={{ position: "absolute", inset: 0, background: "linear-gradient(to top, rgba(20,10,40,0.78) 0%, rgba(20,10,40,0.1) 65%)" }} />
-                          <Box sx={{ position: "absolute", left: 12, right: 12, bottom: 10, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 1 }}>
-                            <Typography sx={{ color: "#fff", fontSize: "0.85rem", fontWeight: 700 }}>
+                          <Box
+                            sx={{
+                              position: "absolute",
+                              inset: 0,
+                              background:
+                                "linear-gradient(to top, rgba(20,10,40,0.78) 0%, rgba(20,10,40,0.1) 65%)",
+                            }}
+                          />
+                          <Box
+                            sx={{
+                              position: "absolute",
+                              left: 12,
+                              right: 12,
+                              bottom: 10,
+                              display: "flex",
+                              alignItems: "center",
+                              justifyContent: "space-between",
+                              gap: 1,
+                            }}
+                          >
+                            <Typography
+                              sx={{ color: "#fff", fontSize: "0.85rem", fontWeight: 700 }}
+                            >
                               Find {serviceName.toLowerCase()} in {placeTitle}
                             </Typography>
                             <Box
@@ -509,17 +663,42 @@ export default function NewPopularInArea() {
         </Box>
 
         {/* Right: Why Kartsquare — simple poster-card slider */}
-        <Box sx={{ minWidth: 0, display: "flex", flexDirection: "column", position: { lg: "sticky" }, top: { lg: 96 } }}>
-          <Box sx={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 2, mb: 2.5 }}>
+        <Box
+          sx={{
+            minWidth: 0,
+            display: "flex",
+            flexDirection: "column",
+            position: { lg: "sticky" },
+            top: { lg: 96 },
+          }}
+        >
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "flex-end",
+              justifyContent: "space-between",
+              gap: 2,
+              mb: 2.5,
+            }}
+          >
             <Box>
-              <Typography sx={{ fontSize: "0.7rem", fontWeight: 700, letterSpacing: "0.14em", textTransform: "uppercase", color: COLORS.PRIMARY_PURPLE }}>
+              <Typography
+                sx={{
+                  fontSize: "0.7rem",
+                  fontWeight: 700,
+                  letterSpacing: "0.14em",
+                  textTransform: "uppercase",
+                  color: COLORS.PRIMARY_PURPLE,
+                }}
+              >
                 Why us
               </Typography>
               <Typography component="h2" sx={{ ...sectionTitleSx, color: "text.primary" }}>
                 Why Kartsquare?
               </Typography>
               <Typography sx={{ ...sectionSubtitleSx, maxWidth: 440 }}>
-                Built to make discovering and booking reliable local services completely transparent.
+                Built to make discovering and booking reliable local services completely
+                transparent.
               </Typography>
             </Box>
             <Box sx={{ display: { xs: "none", sm: "flex" }, gap: 1, flexShrink: 0 }}>
@@ -571,7 +750,11 @@ export default function NewPopularInArea() {
               <Box
                 key={title}
                 sx={{
-                  flex: { xs: "0 0 78%", sm: "0 0 260px", lg: "0 0 calc((100% - 16px - 16px) / 3)" },
+                  flex: {
+                    xs: "0 0 78%",
+                    sm: "0 0 260px",
+                    lg: "0 0 calc((100% - 16px - 16px) / 3)",
+                  },
                   minHeight: { xs: 300, lg: 380 },
                   scrollSnapAlign: "start",
                   position: "relative",
@@ -585,8 +768,12 @@ export default function NewPopularInArea() {
                   flexDirection: "column",
                   justifyContent: "space-between",
                   transform: `rotate(${tilt}deg)`,
-                  transition: "transform 350ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 350ms ease",
-                  "&:hover": { transform: "rotate(0deg) translateY(-8px)", boxShadow: "0 18px 40px rgba(76,27,208,0.28)" },
+                  transition:
+                    "transform 350ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 350ms ease",
+                  "&:hover": {
+                    transform: "rotate(0deg) translateY(-8px)",
+                    boxShadow: "0 18px 40px rgba(76,27,208,0.28)",
+                  },
                   "&:hover .ks-why-word": { WebkitTextStrokeWidth: "0px", color: ghost },
                   "&:hover .ks-why-icon": { transform: "scale(1.12) rotate(-8deg)" },
                 }}
@@ -624,14 +811,33 @@ export default function NewPopularInArea() {
                   >
                     <Icon sx={{ fontSize: 20, color: fg === "#fff" ? "#2a0d73" : "#fff" }} />
                   </Box>
-                  <Typography component="h3" sx={{ fontSize: "1.15rem", fontWeight: 700, letterSpacing: "-0.01em", lineHeight: 1.2 }}>
+                  <Typography
+                    component="h3"
+                    sx={{
+                      fontSize: "1.15rem",
+                      fontWeight: 700,
+                      letterSpacing: "-0.01em",
+                      lineHeight: 1.2,
+                    }}
+                  >
                     {title}
                   </Typography>
                   <Typography sx={{ mt: 0.75, fontSize: "0.86rem", lineHeight: 1.5, color: sub }}>
                     {body}
                   </Typography>
                 </Box>
-                <Box aria-hidden sx={{ position: "absolute", top: 14, right: 18, fontSize: "0.75rem", fontWeight: 700, letterSpacing: "0.1em", color: sub }}>
+                <Box
+                  aria-hidden
+                  sx={{
+                    position: "absolute",
+                    top: 14,
+                    right: 18,
+                    fontSize: "0.75rem",
+                    fontWeight: 700,
+                    letterSpacing: "0.1em",
+                    color: sub,
+                  }}
+                >
                   {String(i + 1).padStart(2, "0")} / {String(WHY_REASONS.length).padStart(2, "0")}
                 </Box>
               </Box>
@@ -647,7 +853,12 @@ export default function NewPopularInArea() {
                   height: 6,
                   width: i === whyActive ? 22 : 6,
                   borderRadius: 3,
-                  bgcolor: i === whyActive ? COLORS.PRIMARY_PURPLE : dark ? "rgba(255,255,255,0.25)" : "#d6d0e0",
+                  bgcolor:
+                    i === whyActive
+                      ? COLORS.PRIMARY_PURPLE
+                      : dark
+                        ? "rgba(255,255,255,0.25)"
+                        : "#d6d0e0",
                   transition: "width 250ms ease, background-color 250ms ease",
                 }}
               />

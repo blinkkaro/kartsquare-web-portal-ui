@@ -114,6 +114,33 @@ const nextConfig: NextConfig = {
         : []),
     ];
   },
+  async headers() {
+    return [
+      {
+        // Category icons (public/category-icons, built by `npm run icons:category`): named by icon, and a
+        // name's drawing does not change, so they are cached for 30 days.
+        source: "/category-icons/:path*",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=2592000, stale-while-revalidate=86400" },
+        ],
+      },
+      {
+        source: "/:path*",
+        headers: [
+          // Clickjacking: only kartsquare.com and its subdomains (e.g. an admin preview) may frame pages.
+          // The Android app's WebView loads pages top-level, so it is unaffected.
+          {
+            key: "Content-Security-Policy",
+            value: "frame-ancestors 'self' https://*.kartsquare.com",
+          },
+          // Isolate the window from other origins' pop-ups, but keep the ones we open (sign-in) working.
+          { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+        ],
+      },
+    ];
+  },
   images: {
     // AVIF first where Next optimizes an image itself (Cloudinary photos use their own loader).
     formats: ["image/avif", "image/webp"],

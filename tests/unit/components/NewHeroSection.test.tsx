@@ -23,9 +23,14 @@ jest.mock("next/link", () => ({
 }));
 jest.mock("@/hooks/useHomeServices", () => ({ useHomeServices: () => mockServices() }));
 jest.mock("@/services/search/searchService", () => ({
-  searchService: { search: jest.fn().mockResolvedValue({ status: "success", data: { users: [], services: [] } }) },
+  searchService: {
+    search: jest.fn().mockResolvedValue({ status: "success", data: { users: [], services: [] } }),
+  },
 }));
-jest.mock("@/components/common/Nav/components/SearchDropdown", () => ({ __esModule: true, default: () => null }));
+jest.mock("@/components/common/Nav/components/SearchDropdown", () => ({
+  __esModule: true,
+  default: () => null,
+}));
 jest.mock("@/components/pages/home/sections/KartAiPreview", () => ({
   __esModule: true,
   default: () => <div data-testid="kart-ai-preview" />,
@@ -41,14 +46,22 @@ describe("NewHeroSection", () => {
     jest.clearAllMocks();
     store = configureStore({ reducer: { ui: uiReducer } });
     mockServices.mockReturnValue({
-      services: [service("Electrician"), service("Electrician", "Geyser & Water Heater Repair"), service("Car Repair & Service")],
+      services: [
+        service("Electrician"),
+        service("Electrician", "Geyser & Water Heater Repair"),
+        service("Car Repair & Service"),
+      ],
     });
   });
 
   it("has one clear headline and a supporting line", () => {
     render(<NewHeroSection />);
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Kaam karwana hai? Kartsquare pe dhundo.");
-    expect(screen.getByText("Service search karo, ya Kart AI ko apni problem batao.")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
+      "Kaam karwana hai? Kartsquare pe dhundo.",
+    );
+    expect(
+      screen.getByText("Service search karo, ya Kart AI ko apni problem batao."),
+    ).toBeInTheDocument();
   });
 
   it("has no eyebrow line above the headline", () => {
@@ -60,7 +73,10 @@ describe("NewHeroSection", () => {
     const user = userEvent.setup();
     render(<NewHeroSection />);
 
-    await user.type(screen.getByRole("textbox", { name: "Kaunsi service chahiye?" }), "geyser repair{Enter}");
+    await user.type(
+      screen.getByRole("combobox", { name: "Kaunsi service chahiye?" }),
+      "geyser repair{Enter}",
+    );
 
     expect(mockPush).toHaveBeenCalledWith("/cus/services-list?search=geyser%20repair");
   });
@@ -74,7 +90,10 @@ describe("NewHeroSection", () => {
 
   it("offers winter services we really have as shortcuts, searching for each", () => {
     render(<NewHeroSection />);
-    expect(screen.getByRole("link", { name: "Electrician" })).toHaveAttribute("href", "/cus/services-list?search=Electrician");
+    expect(screen.getByRole("link", { name: "Electrician" })).toHaveAttribute(
+      "href",
+      "/cus/services-list?search=Electrician",
+    );
     expect(screen.getByRole("link", { name: "Geyser & Water Heater Repair" })).toHaveAttribute(
       "href",
       "/cus/services-list?search=Geyser%20%26%20Water%20Heater%20Repair",
@@ -101,10 +120,13 @@ describe("NewHeroSection", () => {
 
   it("hints at services we really have in the search field", () => {
     render(<NewHeroSection />);
-    expect(screen.getByRole("textbox", { name: "Kaunsi service chahiye?" })).toHaveAttribute("placeholder", "Kaunsi service chahiye?");
+    expect(screen.getByRole("combobox", { name: "Kaunsi service chahiye?" })).toHaveAttribute(
+      "placeholder",
+      "Kaunsi service chahiye?",
+    );
   });
 
-  it("has no \"service ka naam nahi pata\" block", () => {
+  it('has no "service ka naam nahi pata" block', () => {
     render(<NewHeroSection />);
     expect(screen.queryByText(/naam nahi pata/i)).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Kart AI se poochho/ })).not.toBeInTheDocument();
