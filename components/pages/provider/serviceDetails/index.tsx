@@ -307,6 +307,7 @@ const ProviderServiceDetails = () => {
               }}
             >
               <IconButton
+                aria-label="Edit service"
                 onClick={handleEdit}
                 sx={{
                   bgcolor: isDark ? "rgba(255, 255, 255, 0.08)" : "rgba(255, 255, 255, 0.9)",
@@ -322,6 +323,7 @@ const ProviderServiceDetails = () => {
                 <Edit fontSize="small" />
               </IconButton>
               <IconButton
+                aria-label="Delete service"
                 onClick={() => setDeleteDialogOpen(true)}
                 sx={{
                   bgcolor: isDark ? "rgba(255, 255, 255, 0.08)" : "rgba(255, 255, 255, 0.9)",
@@ -337,6 +339,7 @@ const ProviderServiceDetails = () => {
                 <Delete fontSize="small" />
               </IconButton>
               <IconButton
+                aria-label="Share service"
                 onClick={() => setShareDialogOpen(true)}
                 sx={{
                   bgcolor: isDark ? "rgba(255, 255, 255, 0.08)" : "rgba(255, 255, 255, 0.9)",

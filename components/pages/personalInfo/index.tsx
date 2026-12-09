@@ -50,9 +50,13 @@ function PersonalInfoView() {
           {t("personalInfoTitle")}
         </Typography>
         <Box
+          component="button"
+          type="button"
+          aria-label="Edit personal information"
           onClick={() => setIsEditModalOpen(true)}
           sx={{
             cursor: "pointer",
+            border: 0,
             bgcolor: isDark ? COLORS.BACKGROUND.PRIMARY_DARK : COLORS.BACKGROUND.PRIMARY_LIGHT,
             p: "0.5rem",
             borderRadius: "50%",

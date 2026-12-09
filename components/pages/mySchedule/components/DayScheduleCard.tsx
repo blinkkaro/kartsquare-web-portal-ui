@@ -2,11 +2,11 @@
 
 import React from "react";
 import { Box, Typography, Link, Divider, useTheme } from "@mui/material";
-import TimeInputField from "./TimeInputField";
-import BreakTimeRow from "./BreakTimeRow";
 import { useTranslationContext } from "@/features/i18n/TranslationContext";
-import { TranslationKey } from "@/features/i18n/TranslationContext";
+import { type TranslationKey } from "@/features/i18n/TranslationContext";
 import { COLORS } from "@/constants/colors";
+import BreakTimeRow from "./BreakTimeRow";
+import TimeInputField from "./TimeInputField";
 
 interface DayScheduleCardProps {
   dayKey: TranslationKey;
@@ -89,16 +89,8 @@ const DayScheduleCard: React.FC<DayScheduleCardProps> = ({
             alignItems: "flex-start",
           }}
         >
-          <TimeInputField
-            label={t("starting")}
-            value={startTime}
-            onChange={onStartTimeChange}
-          />
-          <TimeInputField
-            label={t("ending")}
-            value={endTime}
-            onChange={onEndTimeChange}
-          />
+          <TimeInputField label={t("starting")} value={startTime} onChange={onStartTimeChange} />
+          <TimeInputField label={t("ending")} value={endTime} onChange={onEndTimeChange} />
 
           {/* Break Time Inputs */}
           {hasBreak && onBreakStartChange && onBreakEndChange && (
@@ -125,7 +117,10 @@ const DayScheduleCard: React.FC<DayScheduleCardProps> = ({
             display: "block",
             border: "none",
             background: "transparent",
-            padding: 0,
+            // 44px-high tap target; the visible text stays small
+            minHeight: 44,
+            py: 1,
+            px: 0,
             "&:hover": {
               textDecoration: "underline",
             },

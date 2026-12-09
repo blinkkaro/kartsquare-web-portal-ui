@@ -189,6 +189,7 @@ const ServiceCard: React.FC<ServiceCardProps> = ({ service }) => {
           <>
             <IconButton
               size="small"
+              aria-label="Previous photo"
               onClick={handlePrevImage}
               sx={{
                 position: "absolute",
@@ -206,6 +207,7 @@ const ServiceCard: React.FC<ServiceCardProps> = ({ service }) => {
             </IconButton>
             <IconButton
               size="small"
+              aria-label="Next photo"
               onClick={handleNextImage}
               sx={{
                 position: "absolute",
