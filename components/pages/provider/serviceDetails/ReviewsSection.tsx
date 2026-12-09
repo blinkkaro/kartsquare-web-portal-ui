@@ -1,15 +1,10 @@
 "use client";
 import React from "react";
-import {
-  Box,
-  Typography,
-  Button,
-  useTheme,
-} from "@mui/material";
-import CenteredLoader from "@/components/common/Loader/CenteredLoader";
+import { Box, Typography, Button, useTheme } from "@mui/material";
 import { Star, RateReview } from "@mui/icons-material";
+import CenteredLoader from "@/components/common/Loader/CenteredLoader";
 import ReviewCard from "@/components/common/ReviewCard";
-import { Review } from "@/services/review/reviewInterface";
+import { type Review } from "@/services/review/reviewInterface";
 import { COLORS } from "@/constants/colors";
 import { useTranslate } from "@/hooks/useTranslate";
 import EmptyState from "@/components/common/EmptyState";
@@ -68,28 +63,26 @@ const ReviewsSection = ({
             variant="h6"
             sx={{
               fontWeight: 700,
-              color: isDark
-                ? COLORS.TEXT.PRIMARY_DARK
-                : COLORS.TEXT.PRIMARY_LIGHT,
+              color: isDark ? COLORS.TEXT.PRIMARY_DARK : COLORS.TEXT.PRIMARY_LIGHT,
             }}
           >
-            {totalReviews} {t("reviews")}
+            {totalReviews === 1 ? "1 review" : `${totalReviews} ${t("reviews")}`}
           </Typography>
-          <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
-            <Star sx={{ color: "#FFC107", fontSize: { xs: 18, sm: 20 } }} />
-            <Typography
-              variant="body1"
-              sx={{
-                fontWeight: 600,
-                color: isDark
-                  ? COLORS.TEXT.PRIMARY_DARK
-                  : COLORS.TEXT.PRIMARY_LIGHT,
-                fontSize: { xs: "0.875rem", sm: "1rem" },
-              }}
-            >
-              {avgRating ? Number(avgRating).toFixed(1) : "0.0"}
-            </Typography>
-          </Box>
+          {totalReviews > 0 && avgRating > 0 && (
+            <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
+              <Star sx={{ color: "#FFC107", fontSize: { xs: 18, sm: 20 } }} />
+              <Typography
+                variant="body1"
+                sx={{
+                  fontWeight: 600,
+                  color: isDark ? COLORS.TEXT.PRIMARY_DARK : COLORS.TEXT.PRIMARY_LIGHT,
+                  fontSize: { xs: "0.875rem", sm: "1rem" },
+                }}
+              >
+                {Number(avgRating).toFixed(1)}
+              </Typography>
+            </Box>
+          )}
         </Box>
         <Box sx={{ display: "flex", gap: 1 }}>
           {onAddReview && (
@@ -103,12 +96,8 @@ const ReviewsSection = ({
                 fontSize: { xs: "0.75rem", sm: "0.875rem" },
                 px: { xs: 1, sm: 2 },
                 borderRadius: "8px",
-                borderColor: isDark
-                  ? COLORS.BORDER.DEFAULT_DARK
-                  : COLORS.BORDER.DEFAULT_LIGHT,
-                color: isDark
-                  ? COLORS.TEXT.PRIMARY_DARK
-                  : COLORS.TEXT.PRIMARY_LIGHT,
+                borderColor: isDark ? COLORS.BORDER.DEFAULT_DARK : COLORS.BORDER.DEFAULT_LIGHT,
+                color: isDark ? COLORS.TEXT.PRIMARY_DARK : COLORS.TEXT.PRIMARY_LIGHT,
                 "&:hover": {
                   borderColor: COLORS.PRIMARY_PURPLE,
                   color: COLORS.PRIMARY_PURPLE,
@@ -172,12 +161,8 @@ const ReviewsSection = ({
                   px: 4,
                   py: 1,
                   textTransform: "none",
-                  borderColor: isDark
-                    ? COLORS.BORDER.DEFAULT_DARK
-                    : COLORS.BORDER.DEFAULT_LIGHT,
-                  color: isDark
-                    ? COLORS.TEXT.PRIMARY_DARK
-                    : COLORS.TEXT.PRIMARY_LIGHT,
+                  borderColor: isDark ? COLORS.BORDER.DEFAULT_DARK : COLORS.BORDER.DEFAULT_LIGHT,
+                  color: isDark ? COLORS.TEXT.PRIMARY_DARK : COLORS.TEXT.PRIMARY_LIGHT,
                   "&:hover": {
                     borderColor: COLORS.PRIMARY_PURPLE,
                     bgcolor: "transparent",

@@ -8,6 +8,8 @@ import { english } from "./en";
 // Define translation keys (example)
 export type TranslationKey =
   | "booking_update_failed"
+  | "start_job_otp_title"
+  | "start_job_otp_description"
   | "passwordChangedSignInAgain"
   | "passwordChangeFailed"
   | "provider_booking_cancelled_success"

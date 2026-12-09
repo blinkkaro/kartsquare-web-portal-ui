@@ -1,3 +1,4 @@
+import { isProductionSite } from "./siteEnv";
 import type { Metadata } from "next";
 
 /** Normalized site origin (no trailing slash). */
@@ -73,9 +74,9 @@ export function seoPublic(opts: {
       images: [image],
     },
     robots: {
-      index: true,
-      follow: true,
-      googleBot: { index: true, follow: true },
+      index: isProductionSite(),
+      follow: isProductionSite(),
+      googleBot: { index: isProductionSite(), follow: isProductionSite() },
     },
   };
 }

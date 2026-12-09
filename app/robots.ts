@@ -1,4 +1,5 @@
 import { MetadataRoute } from "next";
+import { isProductionSite } from "@/lib/seo/siteEnv";
 
 // One canonical origin for the sitemap link, the same as every canonical tag (the www host).
 const BASE_URL = String(process.env.NEXT_PUBLIC_SITE_URL || "https://www.kartsquare.com").replace(/\/$/, "");
@@ -10,6 +11,11 @@ const BASE_URL = String(process.env.NEXT_PUBLIC_SITE_URL || "https://www.kartsqu
  * - Single sitemap reference for fast discovery
  */
 export default function robots(): MetadataRoute.Robots {
+  // Test and preview hosts: keep every crawler out.
+  if (!isProductionSite()) {
+    return { rules: { userAgent: "*", disallow: "/" } };
+  }
+
   /** Paths that should never be indexed — shared across all user agents */
   const privateDisallow = [
     '/api/',
