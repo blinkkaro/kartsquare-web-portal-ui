@@ -4,6 +4,7 @@ import { verifyDocumentService } from "@/services/auth/verifyDocument.service";
 import { getUserId } from "@/utils/auth";
 import { type ServiceDetails } from "@/services/serviceDetails/serviceDetailsInterface";
 import { english } from "@/features/i18n/en";
+import { checkImageFiles } from "@/lib/media/imageFile";
 import type { Subcategory } from "@/services/subcategory/subcategoryInterface";
 import {
   PricingType,
@@ -242,11 +243,17 @@ export const useServiceForm = ({
     }
   }, [open, editService, businessInfo]);
 
-  const handleMainImageSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleMainImageSelect = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const { files } = event.target;
     if (!files || files.length === 0) return;
 
-    const file = files[0];
+    const { ok, problems } = await checkImageFiles([files[0]]);
+    if (problems.length > 0) {
+      setError(problems.join("\n"));
+      return;
+    }
+    setError("");
+    const file = ok[0];
     const reader = new FileReader();
     reader.onloadend = () => {
       setMainImagePreview(reader.result as string);
@@ -260,16 +267,19 @@ export const useServiceForm = ({
     setMainImagePreview(null);
   };
 
-  const handleImageSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageSelect = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const { files } = event.target;
     if (!files) return;
 
-    const fileArray = Array.from(files);
+    // Each picked file is checked on its own, so one bad file does not hide the reason or block the good ones.
+    const { ok: fileArray, problems } = await checkImageFiles(Array.from(files));
 
     if (1 + imagePreviews.length + fileArray.length > MAX_SERVICE_IMAGES) {
       setError(english.max_images_error);
       return;
     }
+    setError(problems.join("\n"));
+    if (fileArray.length === 0) return;
 
     // Read in file order so preview i always belongs to selectedImages i.
     Promise.all(
