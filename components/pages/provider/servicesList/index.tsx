@@ -1,6 +1,7 @@
 "use client";
 import React, { useMemo, useState } from "react";
-import { Box } from "@mui/material";
+import { useSearchParams } from "next/navigation";
+import { Alert, Box } from "@mui/material";
 import { useQueryClient } from "@tanstack/react-query";
 import MainLayout from "@/app/mainLayout";
 import PullToRefresh from "@/components/common/PullToRefresh";
@@ -33,7 +34,9 @@ const ProviderServicesList = () => {
   const search = useDebounce(searchInput.trim(), 300);
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [page, setPage] = useState(1);
-  const [addServiceDrawerOpen, setAddServiceDrawerOpen] = useState(false);
+  // Arriving from the one-page setup (?welcome=1): open the first-service form straight away.
+  const welcome = useSearchParams().get("welcome") === "1" && isProvider;
+  const [addServiceDrawerOpen, setAddServiceDrawerOpen] = useState(welcome);
 
   const { data: categories = [], isLoading: categoriesLoading } = useCategories();
 
@@ -121,6 +124,13 @@ const ProviderServicesList = () => {
               setPage(1);
             }}
           />
+        )}
+
+        {welcome && (
+          <Alert severity="success" sx={{ mb: 2 }}>
+            Your business is set up. Add your first service now. Our team reviews every new provider
+            before they show in search, and you can keep editing meanwhile.
+          </Alert>
         )}
 
         <PullToRefresh onRefresh={servicesQuery.refetch} disabled={addServiceDrawerOpen}>

@@ -32,9 +32,17 @@ const AddressDrawer = dynamic(() => import("@/components/common/address/AddressD
 interface BusinessInfoFormProps {
   onSubmit: (data: BusinessInfoFormData) => void;
   isLoading?: boolean;
+  /** Extra sections shown under the business fields (the one-page setup adds handle, bio and hours). */
+  renderExtras?: (businessName: string) => React.ReactNode;
+  submitLabel?: string;
 }
 
-const BusinessInfoForm: React.FC<BusinessInfoFormProps> = ({ onSubmit, isLoading }) => {
+const BusinessInfoForm: React.FC<BusinessInfoFormProps> = ({
+  onSubmit,
+  isLoading,
+  renderExtras,
+  submitLabel = "Add Business Details",
+}) => {
   const { t } = useTranslate();
   const theme = useTheme();
   const isDark = theme.palette.mode === "dark";
@@ -619,6 +627,8 @@ const BusinessInfoForm: React.FC<BusinessInfoFormProps> = ({ onSubmit, isLoading
           </Grid>
         </Grid>
 
+        {renderExtras?.(watch("business_name") ?? "")}
+
         {/* Action Buttons Below Form */}
         <Box
           sx={{
@@ -657,7 +667,7 @@ const BusinessInfoForm: React.FC<BusinessInfoFormProps> = ({ onSubmit, isLoading
               fontSize: { xs: "0.85rem", sm: "1rem" },
             }}
           >
-            Add Business Details
+            {submitLabel}
           </Button>
         </Box>
       </form>
