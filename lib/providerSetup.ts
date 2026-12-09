@@ -186,7 +186,8 @@ export function buildFirstServiceRequest(
     category_id: [business.category as string],
     sub_category_id: asArray(business.sub_category),
     service_name: c.serviceName.trim() || business.business_name.trim(),
-    service_desc: business.description.trim(),
+    // Accounts saved before the description was stored have none: fall back to the business name (the API needs 1+ characters).
+    service_desc: business.description.trim() || business.business_name.trim(),
     image_urls: remoteImages(business.business_images),
     is_price_required: fixed,
     price: fixed ? parseInt(c.price, 10) : 0,

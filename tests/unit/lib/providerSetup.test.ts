@@ -1,4 +1,10 @@
-import { customHours, handleError, hoursError, hoursForPreset, suggestHandle } from "@/lib/providerSetup";
+import {
+  customHours,
+  handleError,
+  hoursError,
+  hoursForPreset,
+  suggestHandle,
+} from "@/lib/providerSetup";
 
 describe("suggestHandle", () => {
   it("makes a clean handle from a business name", () => {
@@ -33,7 +39,9 @@ describe("hours", () => {
   it("presets cover the right days", () => {
     const monSat = hoursForPreset("mon_sat");
     expect(monSat.filter((h) => h.is_active).map((h) => h.weekday)).toEqual([1, 2, 3, 4, 5, 6]);
-    expect(hoursForPreset("all_day").every((h) => h.is_active && h.start_time === "00:00")).toBe(true);
+    expect(hoursForPreset("all_day").every((h) => h.is_active && h.start_time === "00:00")).toBe(
+      true,
+    );
     expect(monSat).toHaveLength(7);
   });
   it("blocks all-closed and inverted hours", () => {
@@ -43,7 +51,11 @@ describe("hours", () => {
   });
 });
 
-import { buildFirstServiceRequest, firstServiceError, type BusinessForService } from "@/lib/providerSetup";
+import {
+  buildFirstServiceRequest,
+  firstServiceError,
+  type BusinessForService,
+} from "@/lib/providerSetup";
 
 const business: BusinessForService = {
   business_name: " Sharma Electricals ",
@@ -53,13 +65,22 @@ const business: BusinessForService = {
   sub_category: ["sub-1", "sub-2"],
   business_images: ["https://x/a.jpg", "https://x/b.jpg"],
 };
-const quote = { serviceName: " Sharma Electricals ", location: "at_provider" as const, priceMode: "quote" as const, price: "", visitingCharge: "" };
+const quote = {
+  serviceName: " Sharma Electricals ",
+  location: "at_provider" as const,
+  priceMode: "quote" as const,
+  price: "",
+  visitingCharge: "",
+};
 
 describe("first service from the business", () => {
   it("reuses name, description, category, sub-categories, photos and address", () => {
     const r = buildFirstServiceRequest("u1", business, quote);
     expect(r.service_name).toBe("Sharma Electricals");
-    expect(buildFirstServiceRequest("u1", business, { ...quote, serviceName: "Fan repair" }).service_name).toBe("Fan repair");
+    expect(
+      buildFirstServiceRequest("u1", business, { ...quote, serviceName: "Fan repair" })
+        .service_name,
+    ).toBe("Fan repair");
     expect(r.service_desc).toBe(business.description);
     expect(r.category_id).toEqual(["cat-1"]);
     expect(r.sub_category_id).toEqual(["sub-1", "sub-2"]);
@@ -69,8 +90,20 @@ describe("first service from the business", () => {
     expect(r.is_price_required).toBe(false);
   });
   it("fixed price and visiting charge are sent as whole numbers", () => {
-    const r = buildFirstServiceRequest("u1", business, { serviceName: "Fan repair", location: "at_customer", priceMode: "fixed", price: "499", visitingCharge: "100" });
-    expect(r).toMatchObject({ price: 499, is_price_required: true, pricing_type: "single", visiting_charge: 100, service_radius: 5 });
+    const r = buildFirstServiceRequest("u1", business, {
+      serviceName: "Fan repair",
+      location: "at_customer",
+      priceMode: "fixed",
+      price: "499",
+      visitingCharge: "100",
+    });
+    expect(r).toMatchObject({
+      price: 499,
+      is_price_required: true,
+      pricing_type: "single",
+      visiting_charge: 100,
+      service_radius: 5,
+    });
   });
   it("online services have no radius or visiting charge", () => {
     const r = buildFirstServiceRequest("u1", business, { ...quote, location: "virtual_call" });
@@ -78,16 +111,29 @@ describe("first service from the business", () => {
     expect("visiting_charge" in r).toBe(false);
   });
   it("accepts a single sub-category string and ignores non-URL images", () => {
-    const r = buildFirstServiceRequest("u1", { ...business, sub_category: "only", business_images: ["blob:x", "https://x/c.jpg"] }, quote);
+    const r = buildFirstServiceRequest(
+      "u1",
+      { ...business, sub_category: "only", business_images: ["blob:x", "https://x/c.jpg"] },
+      quote,
+    );
     expect(r.sub_category_id).toEqual(["only"]);
     expect(r.image_urls).toEqual(["https://x/c.jpg"]);
   });
   it("blocks missing price, visiting charge, category and photos", () => {
     expect(firstServiceError(business, quote)).toBeNull();
-    expect(firstServiceError(business, { ...quote, priceMode: "fixed", price: "0" })).toMatch(/price/i);
-    expect(firstServiceError(business, { ...quote, location: "at_customer" })).toMatch(/visiting charge/i);
+    expect(firstServiceError(business, { ...quote, priceMode: "fixed", price: "0" })).toMatch(
+      /price/i,
+    );
+    expect(firstServiceError(business, { ...quote, location: "at_customer" })).toMatch(
+      /visiting charge/i,
+    );
     expect(firstServiceError({ ...business, category: undefined }, quote)).toMatch(/category/);
     expect(firstServiceError({ ...business, business_images: [] }, quote)).toMatch(/photo/);
     expect(firstServiceError(business, { ...quote, serviceName: "  " })).toMatch(/name/);
+  });
+
+  it("uses the business name as the description when an older account has none", () => {
+    const req = buildFirstServiceRequest("p1", { ...business, description: "" }, quote);
+    expect(req.service_desc).toBe("Sharma Electricals");
   });
 });
