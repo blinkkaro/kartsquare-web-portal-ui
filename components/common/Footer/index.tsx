@@ -31,6 +31,7 @@ const Footer: React.FC = () => {
     company: [
       { label: t("aboutUs"), href: "/about-us" },
       { label: t("careers"), href: "/careers" },
+      { label: "Pricing", href: "/pricing" },
       { label: t("blogs"), href: "/blogs" },
       { label: t("contactUs"), href: "/contact-us" },
     ],
