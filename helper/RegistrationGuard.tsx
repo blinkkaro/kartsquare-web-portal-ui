@@ -12,6 +12,7 @@ import {
 } from "@/types/resgistrationFlow";
 import { AppUserType } from "@/services/auth/auth.interface";
 import { isAccountOnlyPath, loginHref, safeNextPath } from "@/constants/authRoutes";
+import { SETUP_DONE_KEY } from "@/lib/providerSetup";
 import { secureStorage } from "./SecureStorage";
 
 // Only rendered by this guard on auth/onboarding routes; the app-wide instance lives in app/providers.tsx.
@@ -134,6 +135,9 @@ export default function RegistrationGuard({ children }: { children: React.ReactN
 
       // If already completed but on onboarding paths, redirect to home
       if (isCompleted && isOnboardingPath) {
+        // The one-page setup has just finished and is already moving the provider to My services:
+        // leave that navigation alone instead of sending them home.
+        if (pathname.startsWith("/businessInfo") && sessionStorage.getItem(SETUP_DONE_KEY)) return;
         router.replace("/");
         return;
       }

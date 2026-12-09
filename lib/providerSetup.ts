@@ -1,5 +1,8 @@
 /** Pure helpers for the one-page provider setup: handle (username) rules and working-hours presets. */
 
+/** sessionStorage flag: set when the one-page setup finishes, cleared once My services has opened. */
+export const SETUP_DONE_KEY = "kq_setup_done";
+
 export interface SetupWorkingHour {
   weekday: number; // 0 = Sunday, as the backend and the schedule screen store it
   start_time: string;

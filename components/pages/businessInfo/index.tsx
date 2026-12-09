@@ -14,7 +14,7 @@ import { secureStorage } from "@/helper/SecureStorage";
 import { updateUser } from "@/features/ui/authSlice";
 import { workingHoursService } from "@/services/auth/schedule.service";
 import { profileService } from "@/services/profile/pofileService";
-import { handleError, hoursError, hoursForPreset } from "@/lib/providerSetup";
+import { SETUP_DONE_KEY, handleError, hoursError, hoursForPreset } from "@/lib/providerSetup";
 import { UserRegisterSteps } from "@/types/resgistrationFlow";
 import { errorMessage } from "@/lib/http/errorMessage";
 import { type BusinessInfoFormData } from "./businessInfoSchema";
@@ -72,6 +72,7 @@ function BusinessInfoView() {
         setExtrasError(errorMessage(err, "Could not save your handle. Try another one."));
         return;
       }
+      sessionStorage.setItem(SETUP_DONE_KEY, "1");
       secureStorage.setItem("register_step", UserRegisterSteps.SCHEDULE_ADDED.toString());
       dispatch(updateUser({ register_step: UserRegisterSteps.SCHEDULE_ADDED }));
       router.replace("/spr/servicesList?welcome=1");
