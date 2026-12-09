@@ -1,5 +1,5 @@
 "use client";
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Alert, Box } from "@mui/material";
 import { useQueryClient } from "@tanstack/react-query";
@@ -9,6 +9,7 @@ import { useCategories } from "@/hooks/useCategories";
 import { useDebounce } from "@/hooks/useDebounce";
 import { useProviderServicesList, useServicesList } from "@/hooks/useServicesList";
 import { useTranslate } from "@/hooks/useTranslate";
+import { SETUP_DONE_KEY } from "@/lib/providerSetup";
 import { getUserRole, UserRole } from "@/utils/auth";
 import AddServiceDrawer from "../addService";
 import ProviderCategoriesBar from "./ProviderCategoriesBar";
@@ -37,6 +38,9 @@ const ProviderServicesList = () => {
   // Arriving from the one-page setup (?welcome=1): open the first-service form straight away.
   const welcome = useSearchParams().get("welcome") === "1" && isProvider;
   const [addServiceDrawerOpen, setAddServiceDrawerOpen] = useState(welcome);
+  useEffect(() => {
+    if (welcome) sessionStorage.removeItem(SETUP_DONE_KEY);
+  }, [welcome]);
 
   const { data: categories = [], isLoading: categoriesLoading } = useCategories();
 
