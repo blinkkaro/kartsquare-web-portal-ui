@@ -375,7 +375,7 @@ const ServiceLocation = ({
             value={parseInt(serviceRadius) || 5}
             onChange={(_, newValue) => onServiceRadiusChange(newValue.toString())}
             min={5}
-            max={50}
+            max={25}
             step={1}
             valueLabelDisplay="auto"
             sx={{
@@ -387,7 +387,7 @@ const ServiceLocation = ({
               5 km
             </Typography>
             <Typography variant="caption" color="text.secondary">
-              50 km
+              25 km
             </Typography>
           </Box>
         </Box>

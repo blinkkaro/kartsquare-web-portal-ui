@@ -4,7 +4,12 @@ import { verifyDocumentService } from "@/services/auth/verifyDocument.service";
 import { getUserId } from "@/utils/auth";
 import { type ServiceDetails } from "@/services/serviceDetails/serviceDetailsInterface";
 import { english } from "@/features/i18n/en";
-import { PricingType, type VisitingChargeTier } from "@/services/serviceList/listInteraface";
+import type { Subcategory } from "@/services/subcategory/subcategoryInterface";
+import {
+  PricingType,
+  type ServiceCreateRequest,
+  type VisitingChargeTier,
+} from "@/services/serviceList/listInteraface";
 import { useGetBusinessInfo } from "@/hooks/useBusinessInfo";
 
 /** Matches the API: 2-3 rows, the last one covers "beyond". */
@@ -52,7 +57,7 @@ interface UseServiceFormProps {
   editService?: ServiceDetails | null;
   onSuccess: () => void;
   onClose: () => void;
-  setSubcategories: (subcategories: any[]) => void;
+  setSubcategories: (subcategories: Subcategory[]) => void;
 }
 
 export const useServiceForm = ({
@@ -461,7 +466,7 @@ export const useServiceForm = ({
         (item) => item.name.trim() && item.price && parseFloat(item.price) > 0,
       );
 
-      const requestData: any = {
+      const requestData: ServiceCreateRequest = {
         provider_id: userId,
         category_id: categoryIds,
         sub_category_id: subcategoryIds,
@@ -473,7 +478,8 @@ export const useServiceForm = ({
         currency: "INR",
         service_at_location: locationType,
         service_provider_address_id: selectedAddressId,
-        service_radius: locationType === "virtual_call" ? 0 : parseInt(serviceRadius),
+        // An online service has no area; the API stores its minimum legal radius (5 km).
+        service_radius: locationType === "virtual_call" ? 5 : parseInt(serviceRadius),
         has_service_duration: hasServiceDuration,
         service_duration: hasServiceDuration && totalMinutes > 0 ? totalMinutes : undefined,
         have_slots: hasServiceDuration ? haveSlots : false,
@@ -518,12 +524,15 @@ export const useServiceForm = ({
       resetForm();
       onSuccess();
       onClose();
-    } catch (err: any) {
+    } catch (error) {
+      const err = error as {
+        response?: { data?: { errors?: { message: string }[]; message?: string } };
+      };
       console.error(editService ? "Failed to update service:" : "Failed to create service:", err);
 
       const errorData = err?.response?.data;
       if (errorData?.errors && Array.isArray(errorData.errors)) {
-        const formattedErrors = errorData.errors.map((e: any) => `• ${e.message}`).join("\n");
+        const formattedErrors = errorData.errors.map((e) => `• ${e.message}`).join("\n");
         setError(`Please fix the following validation errors:\n${formattedErrors}`);
       } else {
         setError(

@@ -107,7 +107,7 @@ describe("first service from the business", () => {
   });
   it("online services have no radius or visiting charge", () => {
     const r = buildFirstServiceRequest("u1", business, { ...quote, location: "virtual_call" });
-    expect(r.service_radius).toBe(0);
+    expect(r.service_radius).toBe(5);
     expect("visiting_charge" in r).toBe(false);
   });
   it("accepts a single sub-category string and ignores non-URL images", () => {

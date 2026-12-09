@@ -194,7 +194,8 @@ export function buildFirstServiceRequest(
     currency: "INR",
     service_at_location: c.location,
     service_provider_address_id: business.address_id,
-    service_radius: c.location === "virtual_call" ? 0 : DEFAULT_SERVICE_RADIUS_KM,
+    // Online services have no area; the API needs a legal value (5 to 25 km), so send the default.
+    service_radius: DEFAULT_SERVICE_RADIUS_KM,
     has_service_duration: false,
     have_slots: false,
     pricing_type: fixed ? ("single" as const) : ("noPrice" as const),
