@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Alert, Box } from "@mui/material";
 import { useQueryClient } from "@tanstack/react-query";
@@ -9,7 +9,6 @@ import { useCategories } from "@/hooks/useCategories";
 import { useDebounce } from "@/hooks/useDebounce";
 import { useProviderServicesList, useServicesList } from "@/hooks/useServicesList";
 import { useTranslate } from "@/hooks/useTranslate";
-import { SETUP_DONE_KEY } from "@/lib/providerSetup";
 import { getUserRole, UserRole } from "@/utils/auth";
 import AddServiceDrawer from "../addService";
 import ProviderCategoriesBar from "./ProviderCategoriesBar";
@@ -35,12 +34,9 @@ const ProviderServicesList = () => {
   const search = useDebounce(searchInput.trim(), 300);
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [page, setPage] = useState(1);
-  // Arriving from the one-page setup (?welcome=1): open the first-service form straight away.
+  // Arriving from the setup (?welcome=1): the first service already exists, so just say what happens next.
   const welcome = useSearchParams().get("welcome") === "1" && isProvider;
-  const [addServiceDrawerOpen, setAddServiceDrawerOpen] = useState(welcome);
-  useEffect(() => {
-    if (welcome) sessionStorage.removeItem(SETUP_DONE_KEY);
-  }, [welcome]);
+  const [addServiceDrawerOpen, setAddServiceDrawerOpen] = useState(false);
 
   const { data: categories = [], isLoading: categoriesLoading } = useCategories();
 
@@ -132,8 +128,8 @@ const ProviderServicesList = () => {
 
         {welcome && (
           <Alert severity="success" sx={{ mb: 2 }}>
-            Your business is set up. Add your first service now. Our team reviews every new provider
-            before they show in search, and you can keep editing meanwhile.
+            Your business and first service are saved. Our team reviews every new provider before
+            they show in search, so you will not appear there yet. You can keep editing meanwhile.
           </Alert>
         )}
 

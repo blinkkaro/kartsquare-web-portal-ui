@@ -25,6 +25,7 @@ describe("handleError", () => {
     expect(handleError("x".repeat(31))).toMatch(/at most 30/);
     expect(handleError("has space")).toMatch(/letters, numbers/);
     expect(handleError("bad-dash")).toMatch(/letters, numbers/);
+    expect(handleError("Admin")).toMatch(/reserved/);
   });
 });
 
@@ -39,5 +40,54 @@ describe("hours", () => {
     expect(hoursError(customHours([], "09:00", "18:00"))).toMatch(/at least one day/);
     expect(hoursError(customHours([1], "18:00", "09:00"))).toMatch(/after opening/);
     expect(hoursError(hoursForPreset("mon_sat"))).toBeNull();
+  });
+});
+
+import { buildFirstServiceRequest, firstServiceError, type BusinessForService } from "@/lib/providerSetup";
+
+const business: BusinessForService = {
+  business_name: " Sharma Electricals ",
+  description: "Wiring and fan repair in Jaipur.",
+  address_id: "addr-1",
+  category: "cat-1",
+  sub_category: ["sub-1", "sub-2"],
+  business_images: ["https://x/a.jpg", "https://x/b.jpg"],
+};
+const quote = { serviceName: " Sharma Electricals ", location: "at_provider" as const, priceMode: "quote" as const, price: "", visitingCharge: "" };
+
+describe("first service from the business", () => {
+  it("reuses name, description, category, sub-categories, photos and address", () => {
+    const r = buildFirstServiceRequest("u1", business, quote);
+    expect(r.service_name).toBe("Sharma Electricals");
+    expect(buildFirstServiceRequest("u1", business, { ...quote, serviceName: "Fan repair" }).service_name).toBe("Fan repair");
+    expect(r.service_desc).toBe(business.description);
+    expect(r.category_id).toEqual(["cat-1"]);
+    expect(r.sub_category_id).toEqual(["sub-1", "sub-2"]);
+    expect(r.image_urls).toEqual(["https://x/a.jpg", "https://x/b.jpg"]);
+    expect(r.service_provider_address_id).toBe("addr-1");
+    expect(r.pricing_type).toBe("noPrice");
+    expect(r.is_price_required).toBe(false);
+  });
+  it("fixed price and visiting charge are sent as whole numbers", () => {
+    const r = buildFirstServiceRequest("u1", business, { serviceName: "Fan repair", location: "at_customer", priceMode: "fixed", price: "499", visitingCharge: "100" });
+    expect(r).toMatchObject({ price: 499, is_price_required: true, pricing_type: "single", visiting_charge: 100, service_radius: 5 });
+  });
+  it("online services have no radius or visiting charge", () => {
+    const r = buildFirstServiceRequest("u1", business, { ...quote, location: "virtual_call" });
+    expect(r.service_radius).toBe(0);
+    expect("visiting_charge" in r).toBe(false);
+  });
+  it("accepts a single sub-category string and ignores non-URL images", () => {
+    const r = buildFirstServiceRequest("u1", { ...business, sub_category: "only", business_images: ["blob:x", "https://x/c.jpg"] }, quote);
+    expect(r.sub_category_id).toEqual(["only"]);
+    expect(r.image_urls).toEqual(["https://x/c.jpg"]);
+  });
+  it("blocks missing price, visiting charge, category and photos", () => {
+    expect(firstServiceError(business, quote)).toBeNull();
+    expect(firstServiceError(business, { ...quote, priceMode: "fixed", price: "0" })).toMatch(/price/i);
+    expect(firstServiceError(business, { ...quote, location: "at_customer" })).toMatch(/visiting charge/i);
+    expect(firstServiceError({ ...business, category: undefined }, quote)).toMatch(/category/);
+    expect(firstServiceError({ ...business, business_images: [] }, quote)).toMatch(/photo/);
+    expect(firstServiceError(business, { ...quote, serviceName: "  " })).toMatch(/name/);
   });
 });

@@ -1746,7 +1746,7 @@ export const english = {
   pd_attention_clear: "You're all caught up",
   pd_attention_review: "Review",
   pd_profile_title: "Your profile is {percent}% ready",
-  pd_profile_sub: "A complete profile gets found more often.",
+  pd_profile_sub: "Finish these steps to complete your page.",
   pd_profile_next: "Next: {step}",
   pd_step_done: "Done",
   pd_step_has_service: "Add your first service",

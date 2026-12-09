@@ -54,7 +54,7 @@ const RegistrationForm: React.FC<RegistrationFormProps> = ({
 }) => {
   const { t } = useTranslate();
   const [showPassword, setShowPassword] = useState(false);
-  const [agreedToTerms, setAgreedToTerms] = useState(true);
+  const [agreedToTerms, setAgreedToTerms] = useState(false);
   const [agreeError, setAgreeError] = useState(false);
   const birthDateRef = useRef<HTMLInputElement>(null);
 

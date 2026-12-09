@@ -1,6 +1,6 @@
 "use client";
 import React, { useEffect, useState } from "react";
-import { Box, Chip, TextField, Typography } from "@mui/material";
+import { Box, Chip, FormControlLabel, Switch, TextField, Typography } from "@mui/material";
 import { usernameValidationService } from "@/services/profile/usernameValidationService";
 import {
   customHours,
@@ -14,6 +14,8 @@ import {
 export interface SetupExtrasValue {
   handle: string;
   bio: string;
+  /** Show the phone number on the public page. Off unless the provider turns it on. */
+  showNumber: boolean;
   hours: SetupWorkingHour[];
 }
 
@@ -114,6 +116,24 @@ const SetupExtras: React.FC<SetupExtrasProps> = ({ businessName, value, onChange
           onChange={(e) => onChange({ ...value, bio: e.target.value.slice(0, 500) })}
           helperText={`${value.bio.length}/500. Shown on your public page.`}
           sx={{ mt: 2 }}
+        />
+        <FormControlLabel
+          sx={{ mt: 1, alignItems: "flex-start" }}
+          control={
+            <Switch
+              checked={value.showNumber}
+              onChange={(e) => onChange({ ...value, showNumber: e.target.checked })}
+              slotProps={{ input: { "aria-label": "Show my phone number on my page" } }}
+            />
+          }
+          label={
+            <Box>
+              <Typography sx={{ fontWeight: 600 }}>Show my phone number on my page</Typography>
+              <Typography variant="body2" color="text.secondary">
+                Off by default. Customers can still send you a request without it.
+              </Typography>
+            </Box>
+          }
         />
       </Box>
 

@@ -89,6 +89,9 @@ export default function RegistrationGuard({ children }: { children: React.ReactN
         return;
       }
 
+      // The setup hand-off flag only matters while the provider is still on /businessInfo.
+      if (!pathname.startsWith("/businessInfo")) sessionStorage.removeItem(SETUP_DONE_KEY);
+
       // --- AUTHENTICATED: resolve registration state ---
       const registerStepFromStorage = secureStorage.getItem("register_step");
       const roleFromStorage = secureStorage.getItem("role");

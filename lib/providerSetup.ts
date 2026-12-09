@@ -16,11 +16,69 @@ export const HANDLE_MIN = 3;
 export const HANDLE_MAX = 30;
 const HANDLE_PATTERN = /^[a-zA-Z0-9._]+$/;
 
+/** Mirrors the backend list (constants/reserved-usernames.ts); the server is the authority. */
+const RESERVED_HANDLES = new Set([
+  "admin",
+  "administrator",
+  "root",
+  "system",
+  "support",
+  "help",
+  "helpdesk",
+  "staff",
+  "team",
+  "moderator",
+  "official",
+  "kartsquare",
+  "kart",
+  "blinkkaro",
+  "api",
+  "www",
+  "mail",
+  "email",
+  "login",
+  "logout",
+  "signup",
+  "register",
+  "dashboard",
+  "settings",
+  "account",
+  "myaccount",
+  "profile",
+  "search",
+  "store",
+  "services",
+  "service",
+  "supplier",
+  "provider",
+  "customer",
+  "business",
+  "blog",
+  "blogs",
+  "about",
+  "contact",
+  "careers",
+  "privacy",
+  "terms",
+  "chat",
+  "map",
+  "feed",
+  "null",
+  "undefined",
+  "anonymous",
+  "everyone",
+  "spr",
+  "sup",
+  "cus",
+]);
+
 /** The same rules the backend enforces (profile.schema usernameSchema). Returns an error message or null. */
 export function handleError(handle: string): string | null {
   if (handle.length < HANDLE_MIN) return `Use at least ${HANDLE_MIN} characters.`;
   if (handle.length > HANDLE_MAX) return `Use at most ${HANDLE_MAX} characters.`;
   if (!HANDLE_PATTERN.test(handle)) return "Use only letters, numbers, dots and underscores.";
+  if (RESERVED_HANDLES.has(handle.toLowerCase()))
+    return "This name is reserved. Please choose another.";
   return null;
 }
 
@@ -62,4 +120,83 @@ export function hoursError(hours: SetupWorkingHour[]): string | null {
   const bad = open.find((h) => h.end_time <= h.start_time);
   if (bad) return "Closing time must be after opening time.";
   return null;
+}
+
+export type FirstServiceLocation = "at_provider" | "at_customer" | "virtual_call";
+export type FirstServicePriceMode = "quote" | "fixed";
+
+/** The business details the first service is built from, so nothing is typed twice. */
+export interface BusinessForService {
+  business_name: string;
+  description: string;
+  address_id: string;
+  category?: string;
+  sub_category?: string[] | string;
+  business_images: unknown[];
+}
+
+export const SERVICE_NAME_MAX = 255;
+
+export interface FirstServiceChoices {
+  /** Starts as the business name; the provider may change it. */
+  serviceName: string;
+  location: FirstServiceLocation;
+  priceMode: FirstServicePriceMode;
+  price: string;
+  visitingCharge: string;
+}
+
+export const DEFAULT_SERVICE_RADIUS_KM = 5;
+
+const asArray = (v: string[] | string | undefined): string[] =>
+  Array.isArray(v) ? v : v ? [v] : [];
+const remoteImages = (images: unknown[]): string[] =>
+  images.filter((u): u is string => typeof u === "string" && /^https?:\/\//.test(u)).slice(0, 5);
+
+/** Null when the choices can be saved, otherwise what to tell the provider. */
+export function firstServiceError(
+  business: BusinessForService,
+  c: FirstServiceChoices,
+): string | null {
+  if (!c.serviceName.trim()) return "Enter a name for your service.";
+  if (c.serviceName.trim().length > SERVICE_NAME_MAX)
+    return `Service name must be ${SERVICE_NAME_MAX} characters or less.`;
+  if (!business.category || asArray(business.sub_category).length === 0) {
+    return "Your business needs a category before a service can be created.";
+  }
+  if (remoteImages(business.business_images).length === 0)
+    return "Your business needs at least one photo.";
+  if (c.priceMode === "fixed" && !(parseInt(c.price, 10) > 0))
+    return "Enter a price above 0, or choose 'I'll quote on request'.";
+  if (c.location === "at_customer" && !(parseInt(c.visitingCharge, 10) > 0)) {
+    return "Enter your visiting charge above 0 (the fee to travel to the customer).";
+  }
+  return null;
+}
+
+/** The create-service request: name, description, category, sub-category, photos and address all come from the business. */
+export function buildFirstServiceRequest(
+  providerId: string,
+  business: BusinessForService,
+  c: FirstServiceChoices,
+) {
+  const fixed = c.priceMode === "fixed";
+  return {
+    provider_id: providerId,
+    category_id: [business.category as string],
+    sub_category_id: asArray(business.sub_category),
+    service_name: c.serviceName.trim() || business.business_name.trim(),
+    service_desc: business.description.trim(),
+    image_urls: remoteImages(business.business_images),
+    is_price_required: fixed,
+    price: fixed ? parseInt(c.price, 10) : 0,
+    currency: "INR",
+    service_at_location: c.location,
+    service_provider_address_id: business.address_id,
+    service_radius: c.location === "virtual_call" ? 0 : DEFAULT_SERVICE_RADIUS_KM,
+    has_service_duration: false,
+    have_slots: false,
+    pricing_type: fixed ? ("single" as const) : ("noPrice" as const),
+    ...(c.location === "at_customer" && { visiting_charge: parseInt(c.visitingCharge, 10) }),
+  };
 }
