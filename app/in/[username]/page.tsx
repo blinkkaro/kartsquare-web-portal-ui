@@ -71,7 +71,7 @@ export default async function ProfilePage({ params }: ProfilePageProps) {
   const jsonLd = buildProfileJsonLd(seoPayload, username);
   const breadcrumbJsonLd = buildBreadcrumbJsonLd([
     { name: "Home", item: "/" },
-    { name: "Profiles", item: "/business-listing" },
+    { name: "Explore services", item: "/explore-services" },
     {
       name: username,
       item: `/in/${encodeURIComponent(username)}`,

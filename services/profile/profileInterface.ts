@@ -117,8 +117,11 @@ export interface providerProfileInterface {
   total_reviews: number | null;
   default_address?: DefaultAddress;
   business_name: string;
+  /** Present only when the API reports the provider opted in to showing their number. */
+  show_number?: boolean;
 
   // SEO Fields
+  seo_h1?: string | null;
   meta_title?: string;
   meta_description?: string;
   meta_keywords?: string;

@@ -127,7 +127,7 @@ const organizationJsonLd = {
   url: SITE_URL,
   // /icon.png (192×192) is the verified PWA icon present in /public
   logo: `${SITE_URL}/icon.png`,
-  description: "B2B marketplace for products and services from verified suppliers.",
+  description: "Local-services marketplace where customers find and contact service providers and suppliers.",
   // sameAs: Add social profiles to boost entity recognition in Google's Knowledge Graph.
   // Add or remove handles as your actual social presence dictates.
   sameAs: [
