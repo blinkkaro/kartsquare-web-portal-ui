@@ -119,6 +119,13 @@ const ScheduleView = () => {
     setLoading(true);
     setError("");
 
+    // Without a single working day no customer could ever book, so ask for at least one.
+    if (!schedule.some((item) => item.is_active)) {
+      setError("Choose at least one day you work.");
+      setLoading(false);
+      return;
+    }
+
     // Validation: End time must be after start time for all active days
     const invalidDays: string[] = [];
     schedule.forEach((item, index) => {

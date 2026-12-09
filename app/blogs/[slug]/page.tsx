@@ -1,3 +1,4 @@
+import { isProductionSite } from "@/lib/seo/siteEnv";
 import React from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -68,7 +69,7 @@ export async function generateMetadata({
       description,
       ...(blog.coverImage ? { images: [blog.coverImage] } : {}),
     },
-    robots: { index: true, follow: true },
+    robots: { index: isProductionSite(), follow: isProductionSite() },
   };
 }
 

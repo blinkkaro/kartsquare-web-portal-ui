@@ -824,6 +824,8 @@ export const english = {
   decline: "Decline",
   mark_as_complete: "Mark as complete",
   otp_verification: "OTP Verification",
+  start_job_otp_title: "Start the job",
+  start_job_otp_description: "Ask the customer for their 6-digit start code and enter it here to begin the job.",
   enter_otp_description: "Enter the OTP sent to your Registered number to register your business.",
   verify_and_start: "Verify & Start",
   no_bookings_found: "No bookings found",

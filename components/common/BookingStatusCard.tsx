@@ -25,6 +25,8 @@ interface booking {
   price: number;
   time: string;
   service_address: service_address;
+  customer_name?: string;
+  customer_notes?: string | null;
 }
 
 interface BookingStatusCardProps {
@@ -403,6 +405,12 @@ const BookingStatusCard: React.FC<BookingStatusCardProps> = ({
             >
               {booking.name}
             </Typography>
+            {isProvider && booking.customer_name && (
+              <Typography sx={{ fontSize: "12px", fontWeight: 600, mb: 0.5 }}>
+                {booking.customer_name}
+                {booking.customer_notes ? ` · “${booking.customer_notes}”` : ""}
+              </Typography>
+            )}
             <Box sx={{ display: "flex", alignItems: "center", gap: 0.5, mb: 0.5 }}>
               <AccessTime
                 sx={{
