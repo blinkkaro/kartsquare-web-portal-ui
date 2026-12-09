@@ -180,6 +180,7 @@ const RegistrationForm: React.FC<RegistrationFormProps> = ({
           </Typography>
           <Input
             name="email"
+            type="email"
             control={control}
             placeholder="arjun.sharma@mail.in"
             startIcon={<EmailIcon sx={{ color: COLORS.PRIMARY_PURPLE }} />}

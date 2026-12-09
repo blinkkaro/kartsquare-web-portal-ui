@@ -1,9 +1,14 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { freeLeadService } from "@/services/auth/freeLead.service";
-import { IFreeLeadParams } from "@/services/auth/auth.interface";
 import { toast } from "react-hot-toast";
+import { freeLeadService } from "@/services/auth/freeLead.service";
+import { type IFreeLeadParams } from "@/services/auth/auth.interface";
+
+interface ApiError {
+  message?: string;
+  response?: { data?: { message?: string }; status?: number };
+}
 
 export const useLeadVerification = (leadId?: string | null) => {
   const [isOtpOpen, setIsOtpOpen] = useState(false);
@@ -39,18 +44,16 @@ export const useLeadVerification = (leadId?: string | null) => {
         }
       }
     },
-    onError: (err: any) => {
+    onError: (err: ApiError) => {
       console.error("Check user error:", err);
-      const errorMessage =
-        err.response?.data?.message || err.message || "Something went wrong";
+      const errorMessage = err.response?.data?.message || err.message || "Something went wrong";
       setError(errorMessage);
       toast.error(errorMessage);
     },
   });
 
   const verifyOtpMutation = useMutation({
-    mutationFn: ({ id, otp }: { id: string; otp: string }) =>
-      freeLeadService.verifyNumber(id, otp),
+    mutationFn: ({ id, otp }: { id: string; otp: string }) => freeLeadService.verifyNumber(id, otp),
     onSuccess: (isVerified) => {
       if (isVerified) {
         setIsOtpOpen(false);
@@ -59,10 +62,9 @@ export const useLeadVerification = (leadId?: string | null) => {
         router.push(`/signUp?role=${role}`);
       }
     },
-    onError: (err: any) => {
+    onError: (err: ApiError) => {
       console.error("Verification error:", err);
-      const errorMessage =
-        err.response?.data?.message || err.message || "Verification failed";
+      const errorMessage = err.response?.data?.message || err.message || "Verification failed";
       setError(errorMessage);
       toast.error(errorMessage);
     },
@@ -73,7 +75,13 @@ export const useLeadVerification = (leadId?: string | null) => {
     queryKey: ["leadDetails", leadId],
     queryFn: () => freeLeadService.getNumber(leadId!),
     enabled: !!leadId,
-    retry: false,
+    // A 404 means the lead id is not valid: no point retrying. Any other failure (rate limit, a restart, a dropped
+    // connection) is temporary, so try again a couple of times before giving up.
+    retry: (failureCount, error) => {
+      const status = (error as { response?: { status?: number } })?.response?.status;
+      return status !== 404 && failureCount < 2;
+    },
+    retryDelay: (attempt) => 1500 * (attempt + 1),
   });
 
   const handleCheckUser = (params: IFreeLeadParams) => {

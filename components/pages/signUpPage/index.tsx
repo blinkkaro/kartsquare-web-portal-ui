@@ -80,7 +80,14 @@ function SignUpView() {
     }
     if (leadDetailsQuery.isError) {
       console.error("Failed to fetch lead info", leadDetailsQuery.error);
-      router.replace("/business-listing");
+      const status = (leadDetailsQuery.error as { response?: { status?: number } })?.response
+        ?.status;
+      // Only an invalid lead sends the visitor back to verify again. A temporary failure keeps them here with a message.
+      if (status === 404) router.replace("/business-listing");
+      else
+        setError(
+          "We could not load your verified number. Please check your connection and try again.",
+        );
     }
   }, [leadDetailsQuery.data, leadDetailsQuery.isError, leadDetailsQuery.error, router]);
 
