@@ -10,13 +10,13 @@ import {
   Switch,
   FormControlLabel,
 } from "@mui/material";
+import { useUserRole } from "@/hooks/useUserRole";
 import { type profileInterface } from "@/services/profile/profileInterface";
 import { COLORS } from "@/constants/colors";
 import Button from "@/components/common/Button";
 import { useTranslate } from "@/hooks/useTranslate";
 import { formatCount } from "@/helper/helper";
 import { useUpdateShowNumber } from "@/hooks/useProfile";
-import { secureStorage } from "@/helper/SecureStorage";
 import { AppUserType } from "@/services/auth/auth.interface";
 import FollowListDrawer from "./followListDreawer";
 
@@ -27,7 +27,7 @@ function Profile({ profile }: { profile: profileInterface }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const { t } = useTranslate();
   const handleOpen = () => setOpen((prev) => !prev);
-  const role = secureStorage.getItem("role");
+  const role = useUserRole();
   const [copied, setCopied] = useState(false);
   const { mutate: updateShowNumber } = useUpdateShowNumber();
 

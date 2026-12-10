@@ -3,6 +3,7 @@
 import React, { useState, useMemo } from "react";
 import { Box, Typography } from "@mui/material";
 import { useTheme } from "@mui/material";
+import { useUserRole } from "@/hooks/useUserRole";
 import { COLORS } from "@/constants/colors";
 import { useTranslate } from "@/hooks/useTranslate";
 import { myAccountNav, myAccountSettingNav } from "@/constants/myAccount";
@@ -12,7 +13,6 @@ import WarningModel from "@/components/common/WarningModel";
 import Button from "@/components/common/Button";
 import { useLogout } from "@/hooks/useLogout";
 import RightDrawer from "@/components/common/RightDrawer";
-import { secureStorage } from "@/helper/SecureStorage";
 import CustomBox from "./components/CustomBox";
 import ChangePassword from "./components/changePassword";
 import PostModel from "./components/post/postModel";
@@ -20,7 +20,7 @@ import PostModel from "./components/post/postModel";
 function MyAccountView() {
   const theme = useTheme();
   const { t } = useTranslate();
-  const role = secureStorage.getItem("role");
+  const role = useUserRole();
   const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
   const [isChangePasswordModalOpen, setIsChangePasswordModalOpen] = useState(false);
   const [isPostsModalOpen, setIsPostsModalOpen] = useState(false);
