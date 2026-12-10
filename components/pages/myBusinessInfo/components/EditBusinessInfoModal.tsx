@@ -111,7 +111,10 @@ const EditBusinessInfoModal: React.FC<EditBusinessInfoModalProps> = ({
   }, [open, initialData, reset]);
 
   const onSubmit = (data: EditBusinessInfoFormData) => {
-    updateBusiness(data, {
+    // No category chosen: leave the stored (empty) category alone instead of sending blanks.
+    const { category, sub_category, ...rest } = data;
+    const payload = category?.trim() ? { ...rest, category, sub_category } : rest;
+    updateBusiness(payload, {
       onSuccess: () => {
         setSuccessModelOpen(true);
       },

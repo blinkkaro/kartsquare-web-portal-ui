@@ -17,12 +17,17 @@ export const EditBusinessInfoSchema = (t: TFunction) =>
       .max(2000, t("valDescMax"))
       .required(t("businessDescriptionRequired")),
     address_id: yup.string().trim().required(t("businessAddressRequired")),
-    category: yup.string().trim().required("Choose a category"),
+    // Optional: many older providers have no category stored, and that must not block other edits.
+    // Once a category is chosen, it needs at least one sub-category.
+    category: yup.string().trim().default(""),
     sub_category: yup
       .array()
       .of(yup.string().defined())
-      .min(1, "Choose at least one sub-category")
-      .required("Choose at least one sub-category"),
+      .default([])
+      .when("category", {
+        is: (c: string | undefined) => !!c?.trim(),
+        then: (schema) => schema.min(1, "Choose at least one sub-category"),
+      }),
     business_images: yup
       .array()
       // Existing images are URLs, newly picked ones are Files.
