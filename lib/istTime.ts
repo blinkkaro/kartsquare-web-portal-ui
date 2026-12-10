@@ -17,3 +17,17 @@ export function inIst(value?: ConfigType): Dayjs {
 export function istAt(ymd: string, hhmm: string): Dayjs {
   return dayjs.tz(`${ymd} ${hhmm}`, IST);
 }
+
+/**
+ * "10:00 am" or, when the service has a set duration (minutes), "10:00 am - 11:30 am".
+ * No made-up end time when the service has none.
+ */
+export function bookingTimeRange(
+  start: ConfigType,
+  durationMinutes?: number | null,
+  hasDuration?: boolean | null,
+): string {
+  const from = inIst(start);
+  if (!hasDuration || !durationMinutes || durationMinutes <= 0) return from.format("h:mm a");
+  return `${from.format("h:mm a")} - ${from.add(durationMinutes, "minute").format("h:mm a")}`;
+}

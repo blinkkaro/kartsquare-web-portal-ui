@@ -12,7 +12,7 @@ import {
 } from "@mui/material";
 import { useTranslate } from "@/hooks/useTranslate";
 import { SERVICE_FALLBACK_IMAGE } from "@/constants/media";
-import { inIst } from "@/lib/istTime";
+import { bookingTimeRange, inIst } from "@/lib/istTime";
 import { type UserBooking } from "../../../../services/booking/bookingInterface";
 import { COLORS } from "../../../../constants/colors";
 import { english } from "../../../../features/i18n/en";
@@ -115,8 +115,11 @@ const ProviderBookingsTable: React.FC<ProviderBookingsTableProps> = ({
                     {inIst(booking.booking_at).format("MMM DD, YYYY")}
                   </Typography>
                   <Typography variant="caption" color="text.secondary">
-                    {inIst(booking.booking_at).format("h:mm a")} -{" "}
-                    {inIst(booking.booking_at).add(2, "hour").format("h:mm a")}
+                    {bookingTimeRange(
+                      booking.booking_at,
+                      booking.service_duration,
+                      booking.has_service_duration,
+                    )}
                   </Typography>
                 </Box>
               </TableCell>

@@ -17,7 +17,7 @@ import { BookingStatus, type UserBooking } from "@/services/booking/bookingInter
 import { BOOKING_STATUS_COLOR } from "@/constants/bookingStatus";
 import { COLORS } from "@/constants/colors";
 import { english } from "@/features/i18n/en";
-import { inIst } from "@/lib/istTime";
+import { bookingTimeRange, inIst } from "@/lib/istTime";
 import BookingActionButtons from "./BookingActionButtons";
 
 interface BookingsTableProps {
@@ -104,8 +104,11 @@ const BookingsTable: React.FC<BookingsTableProps> = ({ bookings, onViewDetails }
                     {inIst(booking.booking_at).format("MMM DD, YYYY")}
                   </Typography>
                   <Typography variant="caption" color="text.secondary">
-                    {inIst(booking.booking_at).format("h:mm a")} -{" "}
-                    {inIst(booking.booking_at).add(2, "hour").format("h:mm a")}
+                    {bookingTimeRange(
+                      booking.booking_at,
+                      booking.service_duration,
+                      booking.has_service_duration,
+                    )}
                   </Typography>
                 </Box>
               </TableCell>
