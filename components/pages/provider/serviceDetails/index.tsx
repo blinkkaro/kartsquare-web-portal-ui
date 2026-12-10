@@ -2,7 +2,7 @@
 import React, { useState, useMemo } from "react";
 import dynamic from "next/dynamic";
 import { useParams, useRouter } from "next/navigation";
-import { Box, Container, useTheme, Divider } from "@mui/material";
+import { Alert, AlertTitle, Box, Container, useTheme, Divider } from "@mui/material";
 import { Edit, Delete, Share } from "@mui/icons-material";
 import { IconButton } from "@mui/material";
 import { useQueryClient } from "@tanstack/react-query";
@@ -241,6 +241,14 @@ const ProviderServiceDetails = () => {
               </Box>
 
               <Divider sx={{ opacity: 0.6 }} />
+
+              {service.status === "REJECTED" && (
+                <Alert severity="error" sx={{ my: 1, borderRadius: 2 }}>
+                  <AlertTitle>This service was not approved</AlertTitle>
+                  {service.rejected_reason ? `Reason: ${service.rejected_reason}. ` : ""}
+                  Edit the service to fix this; saving sends it for review again.
+                </Alert>
+              )}
 
               {/* Service Details Grid (Duration & Status) */}
               <Box sx={{ py: 1 }}>
