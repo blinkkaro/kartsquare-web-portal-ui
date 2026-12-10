@@ -1,13 +1,6 @@
 "use client";
 import React from "react";
-import {
-  Box,
-  Typography,
-  useTheme,
-  Switch,
-  useMediaQuery,
-  Tooltip,
-} from "@mui/material";
+import { Box, Typography, useTheme, Switch, useMediaQuery, Tooltip } from "@mui/material";
 import { AccessTime } from "@mui/icons-material";
 import { COLORS } from "../../../../constants/colors";
 import { english } from "../../../../features/i18n/en";
@@ -29,15 +22,11 @@ interface ServiceDetailsGridProps {
 const ServiceDetailsGrid = ({
   hasServiceDuration,
   serviceDuration,
-  bookings = 80,
-  homeFee = 10.0,
   serviceStatus = true,
   onStatusToggle,
   isUpdating = false,
   status = "",
   haveSlots = false,
-  showNumber = false,
-  onShowNumberToggle,
 }: ServiceDetailsGridProps) => {
   const theme = useTheme();
   const isDark = theme.palette.mode === "dark";
@@ -72,9 +61,7 @@ const ServiceDetailsGrid = ({
             <Typography
               variant="caption"
               sx={{
-                color: isDark
-                  ? COLORS.TEXT.SECONDARY_DARK
-                  : COLORS.TEXT.SECONDARY_LIGHT,
+                color: isDark ? COLORS.TEXT.SECONDARY_DARK : COLORS.TEXT.SECONDARY_LIGHT,
                 whiteSpace: "nowrap",
                 fontSize: { xs: "0.7rem", sm: "0.75rem" },
               }}
@@ -85,9 +72,7 @@ const ServiceDetailsGrid = ({
               variant="body1"
               sx={{
                 fontWeight: 600,
-                color: isDark
-                  ? COLORS.TEXT.PRIMARY_DARK
-                  : COLORS.TEXT.PRIMARY_LIGHT,
+                color: isDark ? COLORS.TEXT.PRIMARY_DARK : COLORS.TEXT.PRIMARY_LIGHT,
                 whiteSpace: "nowrap",
                 fontSize: { xs: "0.875rem", sm: "1rem" },
               }}
@@ -126,15 +111,11 @@ const ServiceDetailsGrid = ({
         )}
 
         {/* Service status */}
-        <Box
-          sx={{ display: "flex", alignItems: "center", gap: { xs: 1, sm: 2 } }}
-        >
+        <Box sx={{ display: "flex", alignItems: "center", gap: { xs: 1, sm: 2 } }}>
           <Typography
             variant="body2"
             sx={{
-              color: isDark
-                ? COLORS.TEXT.PRIMARY_DARK
-                : COLORS.TEXT.PRIMARY_LIGHT,
+              color: isDark ? COLORS.TEXT.PRIMARY_DARK : COLORS.TEXT.PRIMARY_LIGHT,
               fontWeight: 500,
               fontSize: { xs: "0.75rem", sm: "0.875rem" },
             }}
@@ -145,7 +126,9 @@ const ServiceDetailsGrid = ({
             title={
               status === "PENDING_APPROVAL"
                 ? "This service is currently pending approval. You will be able to activate or deactivate it once it has been approved."
-                : ""
+                : status === "REJECTED"
+                  ? "This service was not approved. Edit it to send it for review again."
+                  : ""
             }
             arrow
             placement="top"
@@ -154,7 +137,7 @@ const ServiceDetailsGrid = ({
               <Switch
                 checked={serviceStatus}
                 onChange={handleToggle}
-                disabled={isUpdating || status === "PENDING_APPROVAL"}
+                disabled={isUpdating || status === "PENDING_APPROVAL" || status === "REJECTED"}
                 size={isMobile ? "small" : "medium"}
                 sx={{
                   "& .MuiSwitch-switchBase.Mui-checked": {

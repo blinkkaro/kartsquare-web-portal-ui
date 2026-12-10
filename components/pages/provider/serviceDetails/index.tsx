@@ -6,6 +6,8 @@ import { Box, Container, useTheme, Divider } from "@mui/material";
 import { Edit, Delete, Share } from "@mui/icons-material";
 import { IconButton } from "@mui/material";
 import { useQueryClient } from "@tanstack/react-query";
+import toast from "react-hot-toast";
+import { errorMessage } from "@/lib/http/errorMessage";
 import { stripMarkdown } from "@/utils/plainText";
 import CenteredLoader from "@/components/common/Loader/CenteredLoader";
 import EmptyState from "@/components/common/EmptyState";
@@ -85,7 +87,7 @@ const ProviderServiceDetails = () => {
       queryClient.invalidateQueries({ queryKey: ["provider-services-list"] });
       router.push("/spr/servicesList");
     } catch (error) {
-      console.error("Failed to delete service:", error);
+      toast.error(errorMessage(error, "Could not delete this service. Please try again."));
     } finally {
       setDeleting(false);
       setDeleteDialogOpen(false);
@@ -103,7 +105,7 @@ const ProviderServiceDetails = () => {
       });
       queryClient.invalidateQueries({ queryKey: ["provider-services-list"] });
     } catch (error) {
-      console.error("Failed to toggle service status:", error);
+      toast.error(errorMessage(error, "Could not change this service's status. Please try again."));
     } finally {
       setUpdatingStatus(false);
     }
