@@ -13,10 +13,10 @@ import {
   Divider,
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
-import dayjs from "dayjs";
 import { COLORS } from "@/constants/colors";
 import { useTranslate } from "@/hooks/useTranslate";
 import type { Lead } from "@/services/leads/lead.interface";
+import { inIst } from "@/lib/istTime";
 
 interface LeadDetailsModalProps {
   open: boolean;
@@ -43,11 +43,7 @@ const DetailItem = ({ label, value }: { label: string; value: string }) => (
   </Box>
 );
 
-const LeadDetailsModal: React.FC<LeadDetailsModalProps> = ({
-  open,
-  onClose,
-  lead,
-}) => {
+const LeadDetailsModal: React.FC<LeadDetailsModalProps> = ({ open, onClose, lead }) => {
   const { t } = useTranslate();
 
   if (!lead) return null;
@@ -90,19 +86,13 @@ const LeadDetailsModal: React.FC<LeadDetailsModalProps> = ({
       <Divider />
       <DialogContent sx={{ p: 3 }}>
         <Box sx={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 2 }}>
-          <DetailItem
-            label={t("name")}
-            value={`${lead.first_name} ${lead.last_name}`}
-          />
+          <DetailItem label={t("name")} value={`${lead.first_name} ${lead.last_name}`} />
           {lead.email && <DetailItem label={t("email")} value={lead.email} />}
           <DetailItem
             label={t("phoneNumber")}
             value={`${lead.country_code} ${lead.phone_number}`}
           />
-          <DetailItem
-            label={t("date")}
-            value={dayjs(lead.created_at).format("MMM DD, YYYY")}
-          />
+          <DetailItem label={t("date")} value={inIst(lead.created_at).format("MMM DD, YYYY")} />
         </Box>
         <Box sx={{ mt: 2 }}>
           <Typography

@@ -300,6 +300,7 @@ const BookingStatusCard: React.FC<BookingStatusCardProps> = ({
     try {
       const date = new Date(dateString);
       return date.toLocaleString("en-US", {
+        timeZone: "Asia/Kolkata",
         month: "short",
         day: "numeric",
         year: "numeric",

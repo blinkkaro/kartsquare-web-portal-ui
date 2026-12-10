@@ -33,6 +33,7 @@ import {
 } from "@/lib/serviceLocation";
 import type { BookingPlace } from "@/lib/serviceLocation";
 import type { BookingResponse } from "@/services/booking/bookingInterface";
+import { inIst } from "@/lib/istTime";
 import { COLORS } from "../../../../constants/colors";
 import ImageUpload from "../../../ImageUpload";
 import { english } from "../../../../features/i18n/en";
@@ -448,7 +449,7 @@ const CustomerServiceBooking = () => {
                       </Typography>
                     ) : (
                       timeSlots.map((slot) => {
-                        const slotTime = dayjs(slot.slot_time);
+                        const slotTime = inIst(slot.slot_time);
                         const displayTime = slotTime.format("h:mma");
                         const isSelected = selectedTime === slot.slot_time;
 
@@ -970,7 +971,7 @@ const CustomerServiceBooking = () => {
                 </Typography>
                 <Typography variant="body2" sx={{ fontWeight: 600, color: "#1E1E1E" }}>
                   {selectedDate?.format("MMM DD, YYYY")}{" "}
-                  {selectedTime && `${english.at_time} ${dayjs(selectedTime).format("h:mma")}`}
+                  {selectedTime && `${english.at_time} ${inIst(selectedTime).format("h:mma")}`}
                 </Typography>
               </Box>
             </Box>

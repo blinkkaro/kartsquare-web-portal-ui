@@ -7,6 +7,7 @@ import type { BookingResponse, CreateBookingRequest } from "@/services/booking/b
 import { type ServiceDetails } from "@/services/serviceDetails/serviceDetailsInterface";
 import { english } from "@/features/i18n/en";
 import { errorMessage } from "@/lib/http/errorMessage";
+import { inIst, istAt } from "@/lib/istTime";
 
 interface UseBookingFormProps {
   service: ServiceDetails | null;
@@ -67,10 +68,11 @@ export const useBookingForm = ({
       if (service?.have_slots && selectedTime) {
         scheduleAt = dayjs(selectedTime).toISOString();
       } else {
-        // No slots: ask for 9:00 that day, or for today the next half hour at least 30 minutes away,
-        // so a same-day request is never sent for a time already past.
-        const nineAm = selectedDate.hour(9).minute(0).second(0).millisecond(0);
-        const soonest = dayjs().add(30, "minute");
+        // No slots: ask for 9:00 India time that day, or for today the next half hour at least 30
+        // minutes away, so a same-day request is never sent for a time already past. India time
+        // whatever the phone is set to: the provider works in Jaipur.
+        const nineAm = istAt(selectedDate.format("YYYY-MM-DD"), "09:00");
+        const soonest = inIst().add(30, "minute");
         const roundedSoonest =
           soonest.minute() <= 30
             ? soonest.minute(30).second(0).millisecond(0)
