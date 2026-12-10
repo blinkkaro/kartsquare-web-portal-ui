@@ -12,6 +12,7 @@ import { COLORS } from "@/constants/colors";
 import { countries } from "@/data/countries";
 import { useLeadVerification } from "@/hooks/useLeadVerification";
 import { useTranslate } from "@/hooks/useTranslate";
+import { normalizeMobileInput } from "@/lib/normalizeMobileInput";
 import VerificationModal from "./VerificationModal";
 import type { SxProps, Theme } from "@mui/material";
 
@@ -25,6 +26,9 @@ const heroSchema = (t: TranslateFn) =>
   yup.object().shape({
     whatsapp_number: yup
       .string()
+      // "+91 98290 12345" or "098290 12345" is the same 10-digit number. The field used to cut
+      // input at 10 characters, which turned a 15-digit typo into a different, valid number.
+      .transform((v: unknown) => (typeof v === "string" ? normalizeMobileInput(v) : v))
       .required(t("phoneNumberRequired"))
       .length(10, t("phoneNumberLength"))
       .matches(/^[0-9]+$/, t("phoneNumberInvalid")),
@@ -183,7 +187,7 @@ const LeadCaptureForm: React.FC<LeadCaptureFormProps> = ({ sx }) => {
                 variant="standard"
                 type="tel"
                 inputMode="numeric"
-                inputProps={{ maxLength: 10 }}
+                inputProps={{ maxLength: 16 }}
                 InputProps={{
                   disableUnderline: true,
                   sx: {
