@@ -27,8 +27,9 @@ export const SignUpSchema = (t: TFunction, role: AppUserType) =>
     password: yup
       .string()
       .trim()
-      .min(5, "Password must be at least 5 characters")
+      .min(8, "Password must be at least 8 characters")
       .max(100, t("valNameMax"))
+      .matches(/[A-Z]/, "Password must contain at least one uppercase letter")
       .matches(/\d/, "Password must contain at least one number")
       .required(t("passwordRequired")),
     // For SERVICE_PROVIDER/SUPPLIER: phone is prefilled from lead — not validated by form
