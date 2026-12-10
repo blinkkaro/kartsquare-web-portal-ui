@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   Box,
   Typography,
@@ -37,6 +37,8 @@ const EditProfileModal: React.FC<EditProfileModalProps> = ({ open, onClose }) =>
   const { t } = useTranslate();
   const profile = useProfile();
   const { mutate: updateProfile, isPending, error, reset: resetSaveState } = useUpdateProfile();
+  // isPending only disables Save after a re-render; a double click lands before that.
+  const savingRef = useRef(false);
   const role = secureStorage.getItem("role") as UserRole;
 
   const [firstName, setFirstName] = useState("");
@@ -195,6 +197,7 @@ const EditProfileModal: React.FC<EditProfileModalProps> = ({ open, onClose }) =>
   };
 
   const handleSave = () => {
+    if (savingRef.current) return;
     // Validate username if service provider and username has changed
     if (isServiceProvider && username !== originalUsername) {
       if (usernameValidation.isValidating) {
@@ -205,6 +208,7 @@ const EditProfileModal: React.FC<EditProfileModalProps> = ({ open, onClose }) =>
       }
     }
 
+    savingRef.current = true;
     updateProfile(
       {
         banner_image: bannerFile || "",
@@ -217,6 +221,9 @@ const EditProfileModal: React.FC<EditProfileModalProps> = ({ open, onClose }) =>
       {
         onSuccess: () => {
           setSuccessmodelOpen(true);
+        },
+        onSettled: () => {
+          savingRef.current = false;
         },
       },
     );
