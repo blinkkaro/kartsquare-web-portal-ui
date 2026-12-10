@@ -14,6 +14,15 @@ const PUBLIC_EXCEPTIONS = /^\/myAccount\/FAQ(\/|$)/;
 export const isAccountOnlyPath = (pathname: string): boolean =>
   ACCOUNT_ONLY_PATH.test(pathname) && !PUBLIC_EXCEPTIONS.test(pathname);
 
+/**
+ * Pages for service providers and suppliers only. A signed-in customer who opens one is sent home; the API
+ * refuses their data anyway, but the empty tools should not be shown to them.
+ */
+const BUSINESS_ONLY_PATH =
+  /^\/(dashboard|spr|myAccount\/(advertise|myDocuments|mySchedule|myBusinessInfo|blog|storeInfo))(\/|$)/;
+
+export const isBusinessOnlyPath = (pathname: string): boolean => BUSINESS_ONLY_PATH.test(pathname);
+
 export const LOGIN_PATH = "/login";
 
 /** Why the person was sent to /login, so the page can say so (the toast is lost on a full page load). */

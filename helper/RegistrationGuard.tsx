@@ -11,7 +11,12 @@ import {
   getPathForScreen,
 } from "@/types/resgistrationFlow";
 import { AppUserType } from "@/services/auth/auth.interface";
-import { isAccountOnlyPath, loginHref, safeNextPath } from "@/constants/authRoutes";
+import {
+  isAccountOnlyPath,
+  isBusinessOnlyPath,
+  loginHref,
+  safeNextPath,
+} from "@/constants/authRoutes";
 import { SETUP_DONE_KEY } from "@/lib/providerSetup";
 import { secureStorage } from "./SecureStorage";
 
@@ -127,6 +132,12 @@ export default function RegistrationGuard({ children }: { children: React.ReactN
         }
         // Not complete: allow them to proceed (e.g. complete /signUp)
         setIsChecking(false);
+        return;
+      }
+
+      // Provider and supplier tools are not for customers.
+      if (currentRole === AppUserType.CUSTOMER && isBusinessOnlyPath(pathname)) {
+        router.replace("/");
         return;
       }
 
