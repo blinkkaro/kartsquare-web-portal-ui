@@ -20,25 +20,14 @@ interface ProfilePageProps {
   }>;
 }
 
-export async function generateMetadata(
-  { params }: ProfilePageProps,
-): Promise<Metadata> {
+export async function generateMetadata({ params }: ProfilePageProps): Promise<Metadata> {
   const { username } = await params;
 
+  let payload: Awaited<ReturnType<typeof fetchPublicProfileForSeo>>;
+  let current: string | null = null;
   try {
-    const payload = await fetchPublicProfileForSeo(username);
-    if (!payload) {
-      // Profile genuinely not found — signal 404 to metadata. The page component
-      // will call notFound() and Next.js will serve the not-found page.
-      return {
-        title: { absolute: "Profile not found | kartsquare" },
-        description: "This kartsquare profile could not be found.",
-        // Let the not-found page be indexed so Google understands it's a 404,
-        // but don't follow further links from this error state.
-        robots: { index: false, follow: false },
-      };
-    }
-    return buildProfileMetadata(payload, username);
+    payload = await fetchPublicProfileForSeo(username);
+    if (!payload) current = await fetchCurrentUsernameForOldHandle(username);
   } catch {
     // API threw (e.g. network error, 5xx). This is a temporary failure —
     // do NOT permanently deindex the profile. Keep noindex ONLY for this render;
@@ -51,6 +40,16 @@ export async function generateMetadata(
       robots: { index: false, follow: true },
     };
   }
+
+  // Decided here as well as in the page: loading.tsx streams the page, so by the time the page
+  // body calls notFound() the 200 is already sent (a soft 404). Crawlers get metadata before
+  // anything is streamed, so throwing here gives them a real 404 or 308. Outside the try:
+  // both work by throwing.
+  if (!payload) {
+    if (current) permanentRedirect(`/in/${encodeURIComponent(current)}`);
+    notFound();
+  }
+  return buildProfileMetadata(payload, username);
 }
 
 export default async function ProfilePage({ params }: ProfilePageProps) {
@@ -87,15 +86,14 @@ export default async function ProfilePage({ params }: ProfilePageProps) {
         />
       ) : null}
       {breadcrumbJsonLd ? (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: breadcrumbJsonLd }}
-        />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: breadcrumbJsonLd }} />
       ) : null}
       <ProviderProfilePage
         username={username}
         initialProfile={
-          seoPayload.data ? (toPublicSnapshot(seoPayload.data) as unknown as ProviderProfileByUsernameResponse) : undefined
+          seoPayload.data
+            ? (toPublicSnapshot(seoPayload.data) as unknown as ProviderProfileByUsernameResponse)
+            : undefined
         }
       />
     </MainLayout>
