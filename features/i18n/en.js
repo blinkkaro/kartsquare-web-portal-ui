@@ -418,7 +418,7 @@ export const english = {
   maxImagesReached: "Maximum 10 images allowed",
   invalidImageFormat: "Invalid image format. Only JPG, PNG, and GIF are allowed",
   invalidMediaFormat: "Invalid media format. Only JPG, PNG, GIF, MP4, WEBM, and OGG are allowed",
-  imageSizeTooLarge: "Image size too large. Maximum size allowed is 5MB",
+  imageSizeTooLarge: "Image size too large. Maximum size allowed is 25 MB",
   uploadingPost: "Uploading post...",
   compressingVideo: "Compressing video...",
   removeImage: "Remove image",

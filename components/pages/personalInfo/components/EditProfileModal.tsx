@@ -12,7 +12,7 @@ import {
   CardMedia,
 } from "@mui/material";
 import { CameraAlt, CheckCircle, Error as ErrorIcon } from "@mui/icons-material";
-import { checkImageFiles } from "@/lib/media/imageFile";
+import { MAX_IMAGE_BYTES, checkImageFiles } from "@/lib/media/imageFile";
 import { useUserRole } from "@/hooks/useUserRole";
 import LogoLoader from "@/components/common/Loader/LogoLoader";
 import Button from "@/components/common/Button";
@@ -149,7 +149,7 @@ const EditProfileModal: React.FC<EditProfileModalProps> = ({ open, onClose }) =>
     // Let the same file be picked again after a refusal.
     event.target.value = "";
     if (file) {
-      if (file.size > 5 * 1024 * 1024) {
+      if (file.size > MAX_IMAGE_BYTES) {
         setImageError(t("imageSizeTooLarge"));
         return;
       }
@@ -175,7 +175,7 @@ const EditProfileModal: React.FC<EditProfileModalProps> = ({ open, onClose }) =>
     // Let the same file be picked again after a refusal.
     event.target.value = "";
     if (file) {
-      if (file.size > 5 * 1024 * 1024) {
+      if (file.size > MAX_IMAGE_BYTES) {
         setImageError(t("imageSizeTooLarge"));
         return;
       }

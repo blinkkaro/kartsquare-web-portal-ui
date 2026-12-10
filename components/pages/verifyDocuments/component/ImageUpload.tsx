@@ -8,7 +8,7 @@ import {
   Cameraswitch as FlipCameraIcon,
   RadioButtonChecked,
 } from "@mui/icons-material";
-import { checkImageFiles } from "@/lib/media/imageFile";
+import { MAX_IMAGE_BYTES, checkImageFiles } from "@/lib/media/imageFile";
 import { useTranslate } from "@/hooks/useTranslate";
 import { COLORS } from "@/constants/colors";
 import Button from "@/components/common/Button";
@@ -95,7 +95,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
   error,
   previewUrl,
   icon,
-  description = "JPG, PNG or GIF photo, up to 5 MB.",
+  description = "JPG, PNG or GIF photo, up to 25 MB.",
 }) => {
   const { t } = useTranslate();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -107,7 +107,6 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
   const [isDragActive, setIsDragActive] = useState(false);
 
   const [internalError, setInternalError] = useState<string | null>(null);
-  const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
 
   // Checks type and size, then the file's first bytes, so a renamed text file or an SVG is refused here.
   const acceptFile = async (file: File): Promise<boolean> => {
@@ -115,7 +114,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
       setInternalError(t("invalidImageFormat"));
       return false;
     }
-    if (file.size > MAX_FILE_SIZE) {
+    if (file.size > MAX_IMAGE_BYTES) {
       setInternalError(t("imageSizeTooLarge"));
       return false;
     }

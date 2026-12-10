@@ -1,5 +1,7 @@
 /** Largest photo the provider forms accept. */
-export const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
+/** Limit on the photo a person picks. Uploads are compressed first (lib/media/compressImage), so this only
+ * has to admit what phone cameras produce. */
+export const MAX_IMAGE_BYTES = 25 * 1024 * 1024;
 
 /** First bytes of the file must match a real JPEG, PNG, WebP or GIF. A renamed text file or an SVG fails here. */
 export function sniffImageType(head: Uint8Array): "jpeg" | "png" | "webp" | "gif" | null {
@@ -22,7 +24,7 @@ export function sniffImageType(head: Uint8Array): "jpeg" | "png" | "webp" | "gif
  */
 export function imageFileProblem(name: string, size: number, head: Uint8Array): string | null {
   if (size === 0) return `${name} is empty. Please choose another photo.`;
-  if (size > MAX_IMAGE_BYTES) return `${name} is larger than 10 MB. Please choose a smaller photo.`;
+  if (size > MAX_IMAGE_BYTES) return `${name} is larger than 25 MB. Please choose a smaller photo.`;
   if (!sniffImageType(head)) return `${name} is not a real photo (JPG, PNG, WebP or GIF).`;
   return null;
 }
