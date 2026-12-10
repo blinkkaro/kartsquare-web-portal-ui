@@ -12,13 +12,14 @@ import {
 } from "@mui/material";
 import { Star, ArrowBackIos, ArrowForwardIos } from "@mui/icons-material";
 import { useDispatch } from "react-redux";
+import { useUserRole } from "@/hooks/useUserRole";
 import { useTranslate } from "@/hooks/useTranslate";
 import { stripMarkdown } from "@/utils/plainText";
 import { closeDrawer } from "@/features/ui/profileDrawerSlice";
 import { getServiceHref } from "@/utils/serviceRoute";
 import { SERVICE_FALLBACK_IMAGE } from "@/constants/media";
 import { COLORS } from "@/constants/colors";
-import { getUserRole, getUserId, UserRole } from "@/utils/auth";
+import { getUserId, UserRole } from "@/utils/auth";
 import { type Service, ServiceStatus } from "@/services/serviceList/listInteraface";
 
 interface ServiceCardProps {
@@ -50,7 +51,7 @@ const ServiceCard: React.FC<ServiceCardProps> = ({ service }) => {
     setCurrentImageIndex((prev) => (prev === images.length - 1 ? 0 : prev + 1));
   };
 
-  const userRole = getUserRole();
+  const userRole = useUserRole();
   const userId = getUserId();
   const isOwner = userRole === UserRole.SERVICE_PROVIDER && service.provider_id === userId;
   const hasRealRating =

@@ -3,6 +3,7 @@ import React, { useState } from "react";
 import { Box, Grid, Typography } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import { EditOutlined } from "@mui/icons-material";
+import { useUserRole } from "@/hooks/useUserRole";
 import { useTranslate } from "@/hooks/useTranslate";
 import { COLORS } from "@/constants/colors";
 import ProfileWrapper from "@/components/common/profile/profileWrapper";
@@ -10,7 +11,7 @@ import { useDeleteProfile, useProfile } from "@/hooks/useProfile";
 import Button from "@/components/common/Button";
 import { formatDate } from "@/helper/helper";
 import WarningModel from "@/components/common/WarningModel";
-import { getUserRole, UserRole } from "@/utils/auth";
+import { UserRole } from "@/utils/auth";
 import { UserRegisterSteps } from "@/types/resgistrationFlow";
 import EditProfileModal from "./components/EditProfileModal";
 import Labels from "./components/labels";
@@ -24,7 +25,7 @@ function PersonalInfoView() {
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
   const isDark = theme.palette.mode === "dark";
-  const userRole = getUserRole();
+  const userRole = useUserRole();
   const isServiceProvider = userRole === UserRole.SERVICE_PROVIDER;
 
   const handleDeleteAccount = () => {

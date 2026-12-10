@@ -3,13 +3,14 @@ import React, { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Alert, Box } from "@mui/material";
 import { useQueryClient } from "@tanstack/react-query";
+import { useUserRole } from "@/hooks/useUserRole";
 import MainLayout from "@/app/mainLayout";
 import PullToRefresh from "@/components/common/PullToRefresh";
 import { useCategories } from "@/hooks/useCategories";
 import { useDebounce } from "@/hooks/useDebounce";
 import { useProviderServicesList, useServicesList } from "@/hooks/useServicesList";
 import { useTranslate } from "@/hooks/useTranslate";
-import { getUserRole, UserRole } from "@/utils/auth";
+import { UserRole } from "@/utils/auth";
 import AddServiceDrawer from "../addService";
 import ProviderCategoriesBar from "./ProviderCategoriesBar";
 import ProviderServicesGrid from "./ProviderServicesGrid";
@@ -26,7 +27,7 @@ const LIMIT = 12;
 const ProviderServicesList = () => {
   const { t } = useTranslate();
   const queryClient = useQueryClient();
-  const isProvider = getUserRole() === UserRole.SERVICE_PROVIDER;
+  const isProvider = useUserRole() === UserRole.SERVICE_PROVIDER;
 
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [searchInput, setSearchInput] = useState("");

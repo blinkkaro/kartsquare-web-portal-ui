@@ -12,6 +12,7 @@ import {
   CardMedia,
 } from "@mui/material";
 import { CameraAlt, CheckCircle, Error as ErrorIcon } from "@mui/icons-material";
+import { useUserRole } from "@/hooks/useUserRole";
 import LogoLoader from "@/components/common/Loader/LogoLoader";
 import Button from "@/components/common/Button";
 import { COLORS } from "@/constants/colors";
@@ -19,7 +20,7 @@ import { useTranslate } from "@/hooks/useTranslate";
 import ErrorMessage from "@/components/common/ErrorMessage";
 import { useProfile, useUpdateProfile } from "@/hooks/useProfile";
 import { secureStorage } from "@/helper/SecureStorage";
-import { getUserRole, UserRole } from "@/utils/auth";
+import { UserRole } from "@/utils/auth";
 import { usernameValidationService } from "@/services/profile/usernameValidationService";
 import SuccessModel from "@/components/common/SuccessModel";
 import RightDrawer from "@/components/common/RightDrawer";
@@ -64,7 +65,7 @@ const EditProfileModal: React.FC<EditProfileModalProps> = ({ open, onClose }) =>
 
   const [imageError, setImageError] = useState<string | null>(null);
 
-  const userRole = getUserRole();
+  const userRole = useUserRole();
   const isServiceProvider = userRole === UserRole.SERVICE_PROVIDER;
 
   // Initialize form with profile data when modal opens
