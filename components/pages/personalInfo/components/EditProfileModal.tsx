@@ -12,6 +12,7 @@ import {
   CardMedia,
 } from "@mui/material";
 import { CameraAlt, CheckCircle, Error as ErrorIcon } from "@mui/icons-material";
+import { checkImageFiles } from "@/lib/media/imageFile";
 import { useUserRole } from "@/hooks/useUserRole";
 import LogoLoader from "@/components/common/Loader/LogoLoader";
 import Button from "@/components/common/Button";
@@ -141,11 +142,19 @@ const EditProfileModal: React.FC<EditProfileModalProps> = ({ open, onClose }) =>
     return () => clearTimeout(timeoutId);
   }, [username, isServiceProvider, originalUsername]);
 
-  const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
+    // Let the same file be picked again after a refusal.
+    event.target.value = "";
     if (file) {
       if (file.size > 5 * 1024 * 1024) {
         setImageError(t("imageSizeTooLarge"));
+        return;
+      }
+      // Check the file's first bytes: a renamed non-image must not be uploaded as a photo.
+      const [problem] = (await checkImageFiles([file])).problems;
+      if (problem) {
+        setImageError(problem);
         return;
       }
       setImageError(null);
@@ -159,11 +168,19 @@ const EditProfileModal: React.FC<EditProfileModalProps> = ({ open, onClose }) =>
     }
   };
 
-  const handleBannerChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleBannerChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
+    // Let the same file be picked again after a refusal.
+    event.target.value = "";
     if (file) {
       if (file.size > 5 * 1024 * 1024) {
         setImageError(t("imageSizeTooLarge"));
+        return;
+      }
+      // Check the file's first bytes: a renamed non-image must not be uploaded as a photo.
+      const [problem] = (await checkImageFiles([file])).problems;
+      if (problem) {
+        setImageError(problem);
         return;
       }
       setImageError(null);
