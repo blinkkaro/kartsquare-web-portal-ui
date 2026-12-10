@@ -28,6 +28,7 @@ import { getServiceHref } from "@/utils/serviceRoute";
 import { SERVICE_FALLBACK_IMAGE } from "@/constants/media";
 import { startConversation } from "@/services/chat/chatService";
 import type { ServiceDetails } from "@/services/serviceDetails/serviceDetailsInterface";
+import { ServiceStatus } from "@/services/serviceList/listInteraface";
 import ServiceImageCarousel from "../../../ServiceImageCarousel";
 import ProviderInfoCard from "../../../ProviderInfoCard";
 import ServiceCard from "../../../ServiceCard";
@@ -69,6 +70,11 @@ const CustomerServiceDetails = ({ initialService }: { initialService?: ServiceDe
   const [now] = useState(() => Date.now());
 
   const handleBookNow = () => {
+    // Switched off by its provider: the page stays up, but the API refuses new requests.
+    if (service?.status === ServiceStatus.INACTIVE) {
+      toast.error("This service is not taking requests right now.");
+      return;
+    }
     const token = secureStorage.getItem("token");
     if (!token) {
       dispatch(openLoginModal());
