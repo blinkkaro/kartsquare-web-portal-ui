@@ -17,6 +17,12 @@ export const EditBusinessInfoSchema = (t: TFunction) =>
       .max(2000, t("valDescMax"))
       .required(t("businessDescriptionRequired")),
     address_id: yup.string().trim().required(t("businessAddressRequired")),
+    category: yup.string().trim().required("Choose a category"),
+    sub_category: yup
+      .array()
+      .of(yup.string().defined())
+      .min(1, "Choose at least one sub-category")
+      .required("Choose at least one sub-category"),
     business_images: yup
       .array()
       // Existing images are URLs, newly picked ones are Files.

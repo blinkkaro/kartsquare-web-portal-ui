@@ -2,8 +2,8 @@
 
 import React, { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
-import { Box, Typography, useTheme, Grid } from "@mui/material";
-import { useForm } from "react-hook-form";
+import { Autocomplete, Box, TextField, Typography, useTheme, Grid } from "@mui/material";
+import { Controller, useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import LogoLoader from "@/components/common/Loader/LogoLoader";
 import Button from "@/components/common/Button";
@@ -13,6 +13,8 @@ import SuccessModel from "@/components/common/SuccessModel";
 import RightDrawer from "@/components/common/RightDrawer";
 import { useGetAddress, useUpdateAddress, useDeleteAddress } from "@/hooks/useAddress";
 import { useUpdateBusinessInfo } from "@/hooks/useBusinessInfo";
+import { useCategories } from "@/hooks/useCategories";
+import { useSubCategories } from "@/hooks/useSubCategories";
 import { useTranslate } from "@/hooks/useTranslate";
 import ImageUpload from "@/components/common/ImageUpload";
 import AddressCard from "@/components/pages/address/components/AddressCard";
@@ -29,7 +31,12 @@ const AddressDrawer = dynamic(() => import("@/components/common/address/AddressD
 interface EditBusinessInfoModalProps {
   open: boolean;
   onClose: () => void;
-  initialData?: Partial<EditBusinessInfoFormData> | null;
+  /** Saved business info; `sub_category` may be one id on older rows. */
+  initialData?:
+    | (Omit<Partial<EditBusinessInfoFormData>, "sub_category"> & {
+        sub_category?: string[] | string;
+      })
+    | null;
 }
 
 const EditBusinessInfoModal: React.FC<EditBusinessInfoModalProps> = ({
@@ -59,11 +66,16 @@ const EditBusinessInfoModal: React.FC<EditBusinessInfoModalProps> = ({
       description: "",
       address_id: "",
       business_images: [],
+      category: "",
+      sub_category: [],
     },
   });
 
   const watchedAddressId = watch("address_id");
   const watchedBusinessImages = watch("business_images");
+  const watchedCategory = watch("category");
+  const { data: categories } = useCategories();
+  const { data: subCategories } = useSubCategories(watchedCategory ? [watchedCategory] : []);
 
   // Address Data & Management
   const { data: addresses, isLoading: isLoadingAddresses } = useGetAddress();
@@ -86,6 +98,13 @@ const EditBusinessInfoModal: React.FC<EditBusinessInfoModalProps> = ({
         description: initialData.description || "",
         address_id: initialData.address_id || "",
         business_images: initialData.business_images || [],
+        category: initialData.category || "",
+        // Older rows hold a single id rather than a list.
+        sub_category: Array.isArray(initialData.sub_category)
+          ? initialData.sub_category
+          : initialData.sub_category
+            ? [initialData.sub_category]
+            : [],
       });
       setErrorMsg("");
     }
@@ -197,6 +216,55 @@ const EditBusinessInfoModal: React.FC<EditBusinessInfoModalProps> = ({
               rows={4}
             />
           </Box>
+
+          {/* Category: changing it clears the sub-categories, which belong to one category. */}
+          <Controller
+            name="category"
+            control={control}
+            render={({ field: { onChange, value }, fieldState: { error } }) => (
+              <Autocomplete
+                options={categories || []}
+                getOptionLabel={(option) => option.name}
+                value={categories?.find((c) => c.id === value) || null}
+                onChange={(_, next) => {
+                  onChange(next ? next.id : "");
+                  setValue("sub_category", []);
+                }}
+                renderInput={(params) => (
+                  <TextField
+                    {...params}
+                    label="Category"
+                    error={!!error}
+                    helperText={error?.message}
+                  />
+                )}
+              />
+            )}
+          />
+          <Controller
+            name="sub_category"
+            control={control}
+            render={({ field: { onChange, value }, fieldState: { error } }) => (
+              <Autocomplete
+                multiple
+                disabled={!watchedCategory}
+                options={subCategories || []}
+                getOptionLabel={(option) => option.name}
+                value={(subCategories || []).filter((s) => (value || []).includes(s.id))}
+                onChange={(_, next) => onChange(next.map((s) => s.id))}
+                renderInput={(params) => (
+                  <TextField
+                    {...params}
+                    label="Sub-categories"
+                    error={!!error}
+                    helperText={
+                      error?.message || (!watchedCategory ? "Choose a category first" : "")
+                    }
+                  />
+                )}
+              />
+            )}
+          />
 
           {/* Address Selection */}
           <Box>

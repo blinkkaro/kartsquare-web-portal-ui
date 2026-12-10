@@ -6,7 +6,7 @@ import { verifyDocumentService } from "./verifyDocument.service";
 import type { IBusinessInfo } from "./auth.interface";
 
 /**
- * What an edit sends: only the fields that changed screen collects (the edit form has no category),
+ * What an edit sends: the fields the edit drawer collects, category and sub-categories included,
  * plus a description. Images may be URLs already uploaded or new files to upload first.
  */
 export interface BusinessInfoUpdate {
