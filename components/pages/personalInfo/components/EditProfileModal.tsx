@@ -5,6 +5,7 @@ import {
   Typography,
   IconButton,
   Avatar,
+  Button as MuiButton,
   Grid,
   TextField,
   useTheme,
@@ -45,7 +46,8 @@ const EditProfileModal: React.FC<EditProfileModalProps> = ({ open, onClose }) =>
   const [lastName, setLastName] = useState("");
   const [bio, setBio] = useState("");
   const [username, setUsername] = useState("");
-  const [profilePicFile, setProfilePicFile] = useState<File | string>("");
+  // null = the person removed the photo.
+  const [profilePicFile, setProfilePicFile] = useState<File | string | null>("");
   const [previewUrl, setPreviewUrl] = useState<string>("");
   const [successmodelOpen, setSuccessmodelOpen] = useState(false);
   const [, setBannerImage] = useState<string>("");
@@ -215,7 +217,7 @@ const EditProfileModal: React.FC<EditProfileModalProps> = ({ open, onClose }) =>
         first_name: firstName.trim(),
         last_name: lastName.trim(),
         bio: bio,
-        profile_pic: profilePicFile || "",
+        profile_pic: profilePicFile === null ? null : profilePicFile || "",
         ...(isServiceProvider && username ? { username } : {}),
       },
       {
@@ -236,7 +238,9 @@ const EditProfileModal: React.FC<EditProfileModalProps> = ({ open, onClose }) =>
       <RightDrawer open={open} onClose={onClose} title={t("editPersonalInfo")} width={500}>
         <Box sx={{ padding: "1rem" }}>
           <ErrorMessage
-            error={error?.response?.data?.message || error?.message || imageError}
+            error={
+              error ? apiErrorMessage(error, "Could not save your profile.") : (imageError ?? "")
+            }
             isVisible={!!error || !!imageError}
           />
           {/* Banner Image - Editable */}
@@ -379,6 +383,20 @@ const EditProfileModal: React.FC<EditProfileModalProps> = ({ open, onClose }) =>
               </IconButton>
             </Box>
           </Box>
+          {previewUrl && (
+            <Box sx={{ display: "flex", justifyContent: "center", mt: -2, mb: 2 }}>
+              <MuiButton
+                size="small"
+                color="error"
+                onClick={() => {
+                  setProfilePicFile(null);
+                  setPreviewUrl("");
+                }}
+              >
+                {t("removePhoto")}
+              </MuiButton>
+            </Box>
+          )}
 
           {/* Form Fields */}
           <Box sx={{ display: "flex", flexDirection: "column", gap: 2.5 }}>

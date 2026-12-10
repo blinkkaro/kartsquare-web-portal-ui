@@ -419,6 +419,7 @@ export const english = {
   invalidImageFormat: "Invalid image format. Only JPG, PNG, and GIF are allowed",
   invalidMediaFormat: "Invalid media format. Only JPG, PNG, GIF, MP4, WEBM, and OGG are allowed",
   imageSizeTooLarge: "Image size too large. Maximum size allowed is 25 MB",
+  removePhoto: "Remove photo",
   uploadingPost: "Uploading post...",
   compressingVideo: "Compressing video...",
   removeImage: "Remove image",

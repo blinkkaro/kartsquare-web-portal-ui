@@ -406,6 +406,7 @@ export type TranslationKey =
   | "maxImagesReached"
   | "invalidImageFormat"
   | "imageSizeTooLarge"
+  | "removePhoto"
   | "uploadingPost"
   | "compressingVideo"
   | "removeImage"
