@@ -11,6 +11,8 @@
  * Callers must not wrap the result in a broad try/catch that also covers
  * `notFound()` / `permanentRedirect()`: those work by throwing.
  */
+import { unstable_cache } from "next/cache";
+
 export class UpstreamError extends Error {
   readonly status?: number;
   constructor(message: string, status?: number) {
@@ -27,20 +29,31 @@ export const UPSTREAM_TIMEOUT_MS = 8000;
 
 export function getApiBaseUrl(): string {
   const raw =
-    process.env.API_BASE_URL ||
-    process.env.NEXT_PUBLIC_API_URL ||
-    "http://localhost:5500/api/v1";
+    process.env.API_BASE_URL || process.env.NEXT_PUBLIC_API_URL || "http://localhost:5500/api/v1";
   return String(raw).replace(/\/$/, "");
 }
 
+/**
+ * Cached for `revalidate` seconds (default 300). The cache holds our own result, "not-found"
+ * included: Next's fetch cache only stores 200 responses, so a profile or service that went
+ * away (renamed, deleted, switched off, rejected) kept being served from its last 200 forever.
+ * Errors are thrown, and thrown results are never cached, so an outage is not stored as a 404.
+ */
 export async function fetchPublicJson<T>(
   url: string,
   options: { revalidate?: number } = {},
 ): Promise<UpstreamResult<T>> {
+  const cached = unstable_cache(() => fetchPublicJsonUncached<T>(url), ["public-json", url], {
+    revalidate: options.revalidate ?? 300,
+  });
+  return cached();
+}
+
+async function fetchPublicJsonUncached<T>(url: string): Promise<UpstreamResult<T>> {
   let res: Response;
   try {
     res = await fetch(url, {
-      next: { revalidate: options.revalidate ?? 300 },
+      cache: "no-store",
       headers: { Accept: "application/json" },
       signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
     });
