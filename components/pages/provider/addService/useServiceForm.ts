@@ -4,7 +4,7 @@ import { verifyDocumentService } from "@/services/auth/verifyDocument.service";
 import { getUserId } from "@/utils/auth";
 import { type ServiceDetails } from "@/services/serviceDetails/serviceDetailsInterface";
 import { english } from "@/features/i18n/en";
-import { checkImageFiles } from "@/lib/media/imageFile";
+import { checkCatalogFiles, checkImageFiles } from "@/lib/media/imageFile";
 import type { Subcategory } from "@/services/subcategory/subcategoryInterface";
 import {
   PricingType,
@@ -307,20 +307,21 @@ export const useServiceForm = ({
     setImagePreviews(imagePreviews.filter((_, i) => i !== index));
   };
 
-  const handleCatalogFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleCatalogFileSelect = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const { files } = event.target;
     if (!files?.length) return;
-    const fileArray = Array.from(files);
-    setPriceCatalogFiles((prev) => [...prev, ...fileArray]);
+    const picked = Array.from(files);
     event.target.value = "";
+    // The accept attribute is only a hint (phones offer "all files"): check type and size here, before a slow upload.
+    const { ok, problems } = await checkCatalogFiles(picked);
+    if (ok.length) setPriceCatalogFiles((prev) => [...prev, ...ok]);
 
-    if (fieldErrors.catalog) {
-      setFieldErrors((prev) => {
-        const newErrors = { ...prev };
-        delete newErrors.catalog;
-        return newErrors;
-      });
-    }
+    setFieldErrors((prev) => {
+      const newErrors = { ...prev };
+      if (problems.length) newErrors.catalog = problems.join("\n");
+      else delete newErrors.catalog;
+      return newErrors;
+    });
   };
 
   const removeCatalogFile = (index: number) => {

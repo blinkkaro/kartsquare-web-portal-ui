@@ -1,4 +1,3 @@
-/** Largest photo the provider forms accept. */
 /** Limit on the photo a person picks. Uploads are compressed first (lib/media/compressImage), so this only
  * has to admit what phone cameras produce. */
 export const MAX_IMAGE_BYTES = 25 * 1024 * 1024;
@@ -36,6 +35,37 @@ export async function checkImageFiles(files: File[]): Promise<{ ok: File[]; prob
   for (const file of files) {
     const head = new Uint8Array(await file.slice(0, 12).arrayBuffer());
     const problem = imageFileProblem(file.name, file.size, head);
+    if (problem) problems.push(problem);
+    else ok.push(file);
+  }
+  return { ok, problems };
+}
+
+/** PDFs are uploaded as they are (only photos are compressed), so they get their own, smaller limit. */
+export const MAX_CATALOG_PDF_BYTES = 10 * 1024 * 1024;
+
+/** Reason a price-catalogue file cannot be used (a PDF or a photo), or null when it is fine. */
+export function catalogFileProblem(name: string, size: number, head: Uint8Array): string | null {
+  if (size === 0) return `${name} is empty. Please choose another file.`;
+  const isPdf = head.length >= 4 && String.fromCharCode(...Array.from(head.slice(0, 4))) === "%PDF";
+  if (isPdf) {
+    return size > MAX_CATALOG_PDF_BYTES
+      ? `${name} is larger than 10 MB. Please choose a smaller PDF.`
+      : null;
+  }
+  if (sniffImageType(head)) return imageFileProblem(name, size, head);
+  return `${name} is not a PDF or a photo (JPG or PNG).`;
+}
+
+/** Split picked catalogue files into usable ones and plain-language problems. */
+export async function checkCatalogFiles(
+  files: File[],
+): Promise<{ ok: File[]; problems: string[] }> {
+  const ok: File[] = [];
+  const problems: string[] = [];
+  for (const file of files) {
+    const head = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+    const problem = catalogFileProblem(file.name, file.size, head);
     if (problem) problems.push(problem);
     else ok.push(file);
   }
