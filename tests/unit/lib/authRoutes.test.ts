@@ -8,18 +8,24 @@ describe("isAccountOnlyPath", () => {
     "/spr/dashboard",
     "/chat",
     "/chat/abc",
+    "/schedule",
     "/cus/bookings",
     "/services/ac-repair/book",
   ])("treats %s as account-only", (path) => {
     expect(isAccountOnlyPath(path)).toBe(true);
   });
 
-  it.each(["/", "/services/ac-repair", "/search", "/myAccount/FAQ", "/sprinklers", "/chatbot"])(
-    "leaves %s public",
-    (path) => {
-      expect(isAccountOnlyPath(path)).toBe(false);
-    },
-  );
+  it.each([
+    "/",
+    "/services/ac-repair",
+    "/search",
+    "/myAccount/FAQ",
+    "/sprinklers",
+    "/chatbot",
+    "/scheduler",
+  ])("leaves %s public", (path) => {
+    expect(isAccountOnlyPath(path)).toBe(false);
+  });
 });
 
 describe("safeNextPath", () => {

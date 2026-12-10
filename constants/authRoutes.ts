@@ -5,7 +5,8 @@
  * Single source for this list: `services/api.ts` (refresh failure), `useSessionSync` (sign-out in another
  * tab) and `RegistrationGuard` (a signed-out visitor opening one) all read it.
  */
-const ACCOUNT_ONLY_PATH = /^\/(myAccount|spr|chat|cus\/bookings|services\/[^/]+\/book)(\/|$)/;
+const ACCOUNT_ONLY_PATH =
+  /^\/(myAccount|spr|chat|schedule|cus\/bookings|services\/[^/]+\/book)(\/|$)/;
 
 /** Pages under an account-only prefix that anyone may read. */
 const PUBLIC_EXCEPTIONS = /^\/myAccount\/FAQ(\/|$)/;
