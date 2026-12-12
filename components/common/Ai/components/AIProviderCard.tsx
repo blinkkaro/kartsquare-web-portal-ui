@@ -127,7 +127,7 @@ const AIProviderCard = forwardRef<HTMLDivElement, Props>(function AIProviderCard
           <Typography
             sx={{ display: "flex", alignItems: "center", fontSize: "0.8rem", fontWeight: 600 }}
           >
-            <StarRoundedIcon sx={{ fontSize: 16, color: "#f5a623", mr: 0.25 }} />
+            <StarRoundedIcon sx={{ fontSize: 16, color: COLORS.PRIMARY_PURPLE, mr: 0.25 }} />
             {m.rating.toFixed(1)}
             <Box component="span" sx={{ ml: 0.5, fontWeight: 400, color: "text.secondary" }}>
               ({m.reviewCount} {m.reviewCount === 1 ? "review" : "reviews"})
