@@ -154,6 +154,10 @@ const ProviderBookingsPage = () => {
                   status: booking.status,
                   price: booking.service_price,
                   time: booking.booking_at,
+                  customer_name:
+                    `${booking.customer_details?.first_name || ""} ${booking.customer_details?.last_name || ""}`.trim() ||
+                    undefined,
+                  customer_notes: booking.customer_notes,
                   service_address: booking.booking_address
                     ? {
                         address: booking.booking_address.address,

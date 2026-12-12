@@ -43,6 +43,9 @@ export interface UserBooking {
   status: BookingStatus;
   distance_km?: string;
   booking_at: string;
+  /** Minutes; only meaningful when has_service_duration is true. */
+  service_duration?: number | null;
+  has_service_duration?: boolean | null;
   booking_created_at?: string;
   service_id: string;
   service_location: "at_provider" | "at_customer" | "virtual";
@@ -123,7 +126,6 @@ export interface BookingDetails {
     username: string;
     contact_number: string;
     country_code: string;
-    
   };
   customer_details?: {
     id: string;
@@ -147,6 +149,9 @@ export interface BookingDetails {
   service_price_catalog_url?: string[];
   service_provider_address_id: string;
   booking_at: string;
+  /** Minutes; only meaningful when has_service_duration is true. */
+  service_duration?: number | null;
+  has_service_duration?: boolean | null;
   booking_created_at?: string;
   booking_updated_at?: string;
   service_price: number;

@@ -12,6 +12,7 @@ import { COLORS } from "@/constants/colors";
 import { countries } from "@/data/countries";
 import { useLeadVerification } from "@/hooks/useLeadVerification";
 import { useTranslate } from "@/hooks/useTranslate";
+import { normalizeMobileInput } from "@/lib/normalizeMobileInput";
 import VerificationModal from "./VerificationModal";
 import type { SxProps, Theme } from "@mui/material";
 
@@ -25,6 +26,9 @@ const heroSchema = (t: TranslateFn) =>
   yup.object().shape({
     whatsapp_number: yup
       .string()
+      // "+91 98290 12345" or "098290 12345" is the same 10-digit number. The field used to cut
+      // input at 10 characters, which turned a 15-digit typo into a different, valid number.
+      .transform((v: unknown) => (typeof v === "string" ? normalizeMobileInput(v) : v))
       .required(t("phoneNumberRequired"))
       .length(10, t("phoneNumberLength"))
       .matches(/^[0-9]+$/, t("phoneNumberInvalid")),
@@ -47,8 +51,25 @@ const LeadCaptureForm: React.FC<LeadCaptureFormProps> = ({ sx }) => {
   const isDark = theme.palette.mode === "dark";
   // Kartsquare lists service providers only (two roles: customer and provider), so this is the one business type.
   const [role, setRole] = React.useState<"SERVICE_PROVIDER">("SERVICE_PROVIDER");
-  const { loading, isOtpOpen, error, handleCheckUser, handleVerifyOtp, closeOtpModal } =
-    useLeadVerification();
+  const {
+    loading,
+    resending,
+    isOtpOpen,
+    error,
+    sentTo,
+    sentAt,
+    handleCheckUser,
+    handleVerifyOtp,
+    handleResendOtp,
+    closeOtpModal,
+  } = useLeadVerification();
+  const phoneInputRef = React.useRef<HTMLInputElement>(null);
+
+  // Back to the number field with the typed number kept, so a typo is fixed in place.
+  const handleChangeNumber = () => {
+    closeOtpModal();
+    setTimeout(() => phoneInputRef.current?.focus(), 300);
+  };
 
   const { control, handleSubmit } = useForm<HeroFormData>({
     resolver: yupResolver(heroSchema(t)),
@@ -183,7 +204,8 @@ const LeadCaptureForm: React.FC<LeadCaptureFormProps> = ({ sx }) => {
                 variant="standard"
                 type="tel"
                 inputMode="numeric"
-                inputProps={{ maxLength: 10 }}
+                inputRef={phoneInputRef}
+                inputProps={{ maxLength: 16 }}
                 InputProps={{
                   disableUnderline: true,
                   sx: {
@@ -411,6 +433,11 @@ const LeadCaptureForm: React.FC<LeadCaptureFormProps> = ({ sx }) => {
         onClose={closeOtpModal}
         onVerify={handleVerifyOtp}
         loading={loading}
+        sentTo={sentTo}
+        sentAt={sentAt}
+        resending={resending}
+        onResend={handleResendOtp}
+        onChangeNumber={handleChangeNumber}
       />
     </Box>
   );

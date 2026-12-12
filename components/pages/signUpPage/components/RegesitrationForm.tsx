@@ -54,7 +54,7 @@ const RegistrationForm: React.FC<RegistrationFormProps> = ({
 }) => {
   const { t } = useTranslate();
   const [showPassword, setShowPassword] = useState(false);
-  const [agreedToTerms, setAgreedToTerms] = useState(true);
+  const [agreedToTerms, setAgreedToTerms] = useState(false);
   const [agreeError, setAgreeError] = useState(false);
   const birthDateRef = useRef<HTMLInputElement>(null);
 
@@ -180,6 +180,7 @@ const RegistrationForm: React.FC<RegistrationFormProps> = ({
           </Typography>
           <Input
             name="email"
+            type="email"
             control={control}
             placeholder="arjun.sharma@mail.in"
             startIcon={<EmailIcon sx={{ color: COLORS.PRIMARY_PURPLE }} />}

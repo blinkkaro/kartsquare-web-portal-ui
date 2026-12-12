@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Box } from "@mui/material";
+import { Alert, Box } from "@mui/material";
 import ErrorMessage from "@/components/common/ErrorMessage";
 import { useTranslate } from "@/hooks/useTranslate";
 import type {
@@ -33,6 +33,8 @@ interface ProviderDashboardLayoutProps {
   hasError?: boolean;
   onToggleAvailability: (accepting: boolean) => void;
   isTogglingAvailability: boolean;
+  /** Just finished the setup: say the account is under review. */
+  justSetUp?: boolean;
 }
 
 /**
@@ -50,6 +52,7 @@ const ProviderDashboardLayout: React.FC<ProviderDashboardLayoutProps> = ({
   hasError,
   onToggleAvailability,
   isTogglingAvailability,
+  justSetUp = false,
 }) => {
   const { t } = useTranslate();
   const profileOpen = profile.completeness.percent < 100;
@@ -85,6 +88,11 @@ const ProviderDashboardLayout: React.FC<ProviderDashboardLayoutProps> = ({
   return (
     <Box sx={{ py: { xs: 2, md: 3 }, px: { xs: 2, md: 3 }, mx: "auto", maxWidth: 1200 }}>
       <ErrorMessage isVisible={Boolean(hasError)} error={t("pd_dashboard_error")} />
+      {justSetUp && (
+        <Alert severity="info" sx={{ mb: 2 }}>
+          {t("pd_setup_under_review")}
+        </Alert>
+      )}
       <ProviderGreetingHero
         profile={profile}
         onToggleAvailability={onToggleAvailability}
@@ -111,11 +119,7 @@ const ProviderDashboardLayout: React.FC<ProviderDashboardLayoutProps> = ({
         )}
         {stats && (
           <Box sx={{ gridArea: "stats" }}>
-            <StatBento
-              stats={stats}
-              totalLeads={totalLeads}
-              newLeads7d={attention?.new_leads_7d}
-            />
+            <StatBento stats={stats} totalLeads={totalLeads} newLeads7d={attention?.new_leads_7d} />
           </Box>
         )}
         <Box id="leads" sx={{ gridArea: "leads", scrollMarginTop: 96 }}>

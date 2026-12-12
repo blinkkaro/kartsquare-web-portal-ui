@@ -4,7 +4,20 @@ import { verifyDocumentService } from "@/services/auth/verifyDocument.service";
 import { getUserId } from "@/utils/auth";
 import { type ServiceDetails } from "@/services/serviceDetails/serviceDetailsInterface";
 import { english } from "@/features/i18n/en";
-import { PricingType, type VisitingChargeTier } from "@/services/serviceList/listInteraface";
+import { checkCatalogFiles, checkImageFiles } from "@/lib/media/imageFile";
+import {
+  isOnlineOnly,
+  primaryServiceMode,
+  SERVICE_MODES,
+  serviceModes,
+  type ServiceMode,
+} from "@/lib/serviceLocation";
+import type { Subcategory } from "@/services/subcategory/subcategoryInterface";
+import {
+  PricingType,
+  type ServiceCreateRequest,
+  type VisitingChargeTier,
+} from "@/services/serviceList/listInteraface";
 import { useGetBusinessInfo } from "@/hooks/useBusinessInfo";
 
 /** Matches the API: 2-3 rows, the last one covers "beyond". */
@@ -33,8 +46,9 @@ export const toVisitingChargeTiers = (
   let previous = 0;
   const tiers: VisitingChargeTier[] = [];
   for (let i = 0; i < rows.length; i++) {
+    // 0 is allowed: no charge for that distance.
+    if (!/^\d+$/.test(rows[i].charge.trim())) return null;
     const charge = parseInt(rows[i].charge, 10);
-    if (!(charge > 0)) return null;
     if (i === rows.length - 1) {
       tiers.push({ upto_km: null, charge });
       break;
@@ -52,7 +66,7 @@ interface UseServiceFormProps {
   editService?: ServiceDetails | null;
   onSuccess: () => void;
   onClose: () => void;
-  setSubcategories: (subcategories: any[]) => void;
+  setSubcategories: (subcategories: Subcategory[]) => void;
 }
 
 export const useServiceForm = ({
@@ -71,9 +85,8 @@ export const useServiceForm = ({
   const [days, setDays] = useState("0");
   const [hours, setHours] = useState("0");
   const [minutes, setMinutes] = useState("0");
-  const [locationType, setLocationType] = useState<"at_customer" | "at_provider" | "virtual_call">(
-    "at_provider",
-  );
+  // Every place the provider does this work (one or more).
+  const [locationTypes, setLocationTypes] = useState<ServiceMode[]>(["at_provider"]);
   const [visitingCharge, setVisitingCharge] = useState("");
   const [visitingChargeMode, setVisitingChargeMode] = useState<VisitingChargeMode>("single");
   const [visitingTiers, setVisitingTiers] = useState<VisitingTierRow[]>(EMPTY_TIER_ROWS);
@@ -132,12 +145,11 @@ export const useServiceForm = ({
         setMinutes(minutesCalc.toString());
         setHasServiceDuration(editService.has_service_duration || totalMinutes > 0);
 
-        const locType = editService.service_at_location as string;
-        if (locType === "at_customer" || locType === "at_provider" || locType === "virtual_call") {
-          setLocationType(locType as "at_customer" | "at_provider" | "virtual_call");
-        }
+        const modes = serviceModes(editService);
+        if (modes.length) setLocationTypes(modes);
 
-        if (editService.visiting_charge) {
+        // 0 is a real charge (none), so test for a value, not for truth.
+        if (editService.visiting_charge != null) {
           setVisitingCharge(editService.visiting_charge.toString());
         }
         if (editService.visiting_charge_tiers?.length) {
@@ -237,11 +249,17 @@ export const useServiceForm = ({
     }
   }, [open, editService, businessInfo]);
 
-  const handleMainImageSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleMainImageSelect = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const { files } = event.target;
     if (!files || files.length === 0) return;
 
-    const file = files[0];
+    const { ok, problems } = await checkImageFiles([files[0]]);
+    if (problems.length > 0) {
+      setError(problems.join("\n"));
+      return;
+    }
+    setError("");
+    const file = ok[0];
     const reader = new FileReader();
     reader.onloadend = () => {
       setMainImagePreview(reader.result as string);
@@ -255,16 +273,19 @@ export const useServiceForm = ({
     setMainImagePreview(null);
   };
 
-  const handleImageSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageSelect = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const { files } = event.target;
     if (!files) return;
 
-    const fileArray = Array.from(files);
+    // Each picked file is checked on its own, so one bad file does not hide the reason or block the good ones.
+    const { ok: fileArray, problems } = await checkImageFiles(Array.from(files));
 
     if (1 + imagePreviews.length + fileArray.length > MAX_SERVICE_IMAGES) {
       setError(english.max_images_error);
       return;
     }
+    setError(problems.join("\n"));
+    if (fileArray.length === 0) return;
 
     // Read in file order so preview i always belongs to selectedImages i.
     Promise.all(
@@ -292,20 +313,21 @@ export const useServiceForm = ({
     setImagePreviews(imagePreviews.filter((_, i) => i !== index));
   };
 
-  const handleCatalogFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleCatalogFileSelect = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const { files } = event.target;
     if (!files?.length) return;
-    const fileArray = Array.from(files);
-    setPriceCatalogFiles((prev) => [...prev, ...fileArray]);
+    const picked = Array.from(files);
     event.target.value = "";
+    // The accept attribute is only a hint (phones offer "all files"): check type and size here, before a slow upload.
+    const { ok, problems } = await checkCatalogFiles(picked);
+    if (ok.length) setPriceCatalogFiles((prev) => [...prev, ...ok]);
 
-    if (fieldErrors.catalog) {
-      setFieldErrors((prev) => {
-        const newErrors = { ...prev };
-        delete newErrors.catalog;
-        return newErrors;
-      });
-    }
+    setFieldErrors((prev) => {
+      const newErrors = { ...prev };
+      if (problems.length) newErrors.catalog = problems.join("\n");
+      else delete newErrors.catalog;
+      return newErrors;
+    });
   };
 
   const removeCatalogFile = (index: number) => {
@@ -393,13 +415,18 @@ export const useServiceForm = ({
       setError(english.select_address_error);
       isValid = false;
     }
-    if (locationType === "at_customer") {
+    if (locationTypes.length === 0) {
+      setError(english.select_work_mode_error);
+      isValid = false;
+    }
+    if (locationTypes.includes("at_customer")) {
       if (visitingChargeMode === "distance") {
         if (!toVisitingChargeTiers(visitingTiers, parseInt(serviceRadius))) {
           setError(english.visiting_charge_tiers_error);
           isValid = false;
         }
-      } else if (!visitingCharge || parseFloat(visitingCharge) <= 0) {
+        // 0 is allowed (no visiting charge); only an empty or invalid value is refused.
+      } else if (visitingCharge.trim() === "" || !(parseFloat(visitingCharge) >= 0)) {
         setError(english.enter_visiting_charge_error);
         isValid = false;
       }
@@ -412,6 +439,7 @@ export const useServiceForm = ({
   const handleSubmit = async () => {
     try {
       setError("");
+      const orderedModes = SERVICE_MODES.filter((m) => locationTypes.includes(m));
       setFieldErrors({});
       setLoading(true);
 
@@ -461,7 +489,7 @@ export const useServiceForm = ({
         (item) => item.name.trim() && item.price && parseFloat(item.price) > 0,
       );
 
-      const requestData: any = {
+      const requestData: ServiceCreateRequest = {
         provider_id: userId,
         category_id: categoryIds,
         sub_category_id: subcategoryIds,
@@ -471,9 +499,12 @@ export const useServiceForm = ({
         is_price_required: isPriceRequired,
         price: pricingType === "single" && isPriceRequired ? parseFloat(price) || 0 : 0,
         currency: "INR",
-        service_at_location: locationType,
+        // The list, plus the main mode for clients that read only one.
+        service_modes: orderedModes,
+        service_at_location: primaryServiceMode(orderedModes),
         service_provider_address_id: selectedAddressId,
-        service_radius: locationType === "virtual_call" ? 0 : parseInt(serviceRadius),
+        // An online-only service has no area; the API stores its minimum legal radius (5 km).
+        service_radius: isOnlineOnly(orderedModes) ? 5 : parseInt(serviceRadius),
         has_service_duration: hasServiceDuration,
         service_duration: hasServiceDuration && totalMinutes > 0 ? totalMinutes : undefined,
         have_slots: hasServiceDuration ? haveSlots : false,
@@ -492,7 +523,7 @@ export const useServiceForm = ({
         }));
       }
 
-      if (locationType === "at_customer") {
+      if (orderedModes.includes("at_customer")) {
         if (visitingChargeMode === "distance") {
           // The API sets visiting_charge to the lowest row.
           requestData.visiting_charge_tiers = toVisitingChargeTiers(
@@ -518,12 +549,15 @@ export const useServiceForm = ({
       resetForm();
       onSuccess();
       onClose();
-    } catch (err: any) {
+    } catch (error) {
+      const err = error as {
+        response?: { data?: { errors?: { message: string }[]; message?: string } };
+      };
       console.error(editService ? "Failed to update service:" : "Failed to create service:", err);
 
       const errorData = err?.response?.data;
       if (errorData?.errors && Array.isArray(errorData.errors)) {
-        const formattedErrors = errorData.errors.map((e: any) => `• ${e.message}`).join("\n");
+        const formattedErrors = errorData.errors.map((e) => `• ${e.message}`).join("\n");
         setError(`Please fix the following validation errors:\n${formattedErrors}`);
       } else {
         setError(
@@ -556,7 +590,7 @@ export const useServiceForm = ({
     setDays("0");
     setHours("0");
     setMinutes("0");
-    setLocationType("at_provider");
+    setLocationTypes(["at_provider"]);
     setVisitingCharge("");
     setVisitingChargeMode("single");
     setVisitingTiers(EMPTY_TIER_ROWS);
@@ -595,8 +629,8 @@ export const useServiceForm = ({
     setHours,
     minutes,
     setMinutes,
-    locationType,
-    setLocationType,
+    locationTypes,
+    setLocationTypes,
     visitingCharge,
     setVisitingCharge,
     visitingChargeMode,

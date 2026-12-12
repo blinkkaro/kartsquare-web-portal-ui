@@ -8,6 +8,7 @@ import { AppUserType, type RegisterData } from "@/services/auth/auth.interface";
 import Error from "@/components/common/ErrorMessage";
 import { useAppDispatch } from "@/store/hooks";
 import { useLeadVerification } from "@/hooks/useLeadVerification";
+import StepProgress from "@/components/common/StepProgress";
 import { registerUser } from "@/features/ui/authSlice";
 import { useTranslate } from "@/hooks/useTranslate";
 import Title from "@/components/auth/title";
@@ -79,7 +80,14 @@ function SignUpView() {
     }
     if (leadDetailsQuery.isError) {
       console.error("Failed to fetch lead info", leadDetailsQuery.error);
-      router.replace("/business-listing");
+      const status = (leadDetailsQuery.error as { response?: { status?: number } })?.response
+        ?.status;
+      // Only an invalid lead sends the visitor back to verify again. A temporary failure keeps them here with a message.
+      if (status === 404) router.replace("/business-listing");
+      else
+        setError(
+          "We could not load your verified number. Please check your connection and try again.",
+        );
     }
   }, [leadDetailsQuery.data, leadDetailsQuery.isError, leadDetailsQuery.error, router]);
 
@@ -105,6 +113,8 @@ function SignUpView() {
         role: role,
         whatsapp_number: data.whatsapp_number || "",
         whatsapp_country_code: data.whatsapp_country_code || "",
+        // The form only submits with the box ticked; the server stores the time.
+        terms_accepted: true,
       };
 
       // For SP/Supplier: don't send fields we don't collect (gender, birth_date, country)
@@ -136,6 +146,9 @@ function SignUpView() {
   return (
     <AuthWrapper align="top">
       <AuthHeader showSkip skipHref="/" />
+      {role === AppUserType.SERVICE_PROVIDER && (
+        <StepProgress step={1} total={3} label="Your account" />
+      )}
       <Title title={t("signUp")} subtitle={t("signUpSubtitle")} />
       <Error isVisible={!!error} error={error} />
       <RegistrationForm

@@ -1,5 +1,6 @@
 "use client";
 import React, { useEffect, useState } from "react";
+import toast from "react-hot-toast";
 import { Box, Typography } from "@mui/material";
 import ProfileWrapper from "@/components/common/profile/profileWrapper";
 import CenteredLoader from "@/components/common/Loader/CenteredLoader";
@@ -52,8 +53,8 @@ function MyPreferencesView() {
       try {
         await updatePreferenceMutation.mutateAsync(updatedPreferences);
         refetch();
-      } catch (error) {
-        console.error("Failed to update preferences:", error);
+      } catch {
+        toast.error("Could not save that change. Please try again.");
         // Revert on error
         setSelectedPreferences(selectedPreferences);
       }

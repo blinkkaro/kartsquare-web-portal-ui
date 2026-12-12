@@ -7,7 +7,16 @@ import { english } from "./en";
 
 // Define translation keys (example)
 export type TranslationKey =
+  | "visiting_charge_tier_upto_free"
+  | "visiting_charge_tier_beyond_free"
+  | "pd_setup_under_review"
+  | "no_visiting_charge"
+  | "otpSentTo"
+  | "changeNumber"
+  | "resendOtpIn"
   | "booking_update_failed"
+  | "start_job_otp_title"
+  | "start_job_otp_description"
   | "passwordChangedSignInAgain"
   | "passwordChangeFailed"
   | "provider_booking_cancelled_success"
@@ -404,6 +413,7 @@ export type TranslationKey =
   | "maxImagesReached"
   | "invalidImageFormat"
   | "imageSizeTooLarge"
+  | "removePhoto"
   | "uploadingPost"
   | "compressingVideo"
   | "removeImage"

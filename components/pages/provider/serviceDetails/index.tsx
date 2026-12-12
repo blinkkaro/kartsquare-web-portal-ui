@@ -2,10 +2,12 @@
 import React, { useState, useMemo } from "react";
 import dynamic from "next/dynamic";
 import { useParams, useRouter } from "next/navigation";
-import { Box, Container, useTheme, Divider } from "@mui/material";
+import { Alert, AlertTitle, Box, Container, useTheme, Divider } from "@mui/material";
 import { Edit, Delete, Share } from "@mui/icons-material";
 import { IconButton } from "@mui/material";
 import { useQueryClient } from "@tanstack/react-query";
+import toast from "react-hot-toast";
+import { errorMessage } from "@/lib/http/errorMessage";
 import { stripMarkdown } from "@/utils/plainText";
 import CenteredLoader from "@/components/common/Loader/CenteredLoader";
 import EmptyState from "@/components/common/EmptyState";
@@ -16,6 +18,7 @@ import CustomerServicePricing from "@/components/common/CustomerServicePricing";
 import { review_type } from "@/services/providerDashboard/providerDashboard.interface";
 import { useProfile, useUpdateShowNumber } from "@/hooks/useProfile";
 import { SERVICE_FALLBACK_IMAGE } from "@/constants/media";
+import { serviceModes } from "@/lib/serviceLocation";
 import ServiceImageCarousel from "../../../ServiceImageCarousel";
 import { COLORS } from "../../../../constants/colors";
 import AddServiceDrawer from "../addService";
@@ -85,7 +88,7 @@ const ProviderServiceDetails = () => {
       queryClient.invalidateQueries({ queryKey: ["provider-services-list"] });
       router.push("/spr/servicesList");
     } catch (error) {
-      console.error("Failed to delete service:", error);
+      toast.error(errorMessage(error, "Could not delete this service. Please try again."));
     } finally {
       setDeleting(false);
       setDeleteDialogOpen(false);
@@ -103,7 +106,7 @@ const ProviderServiceDetails = () => {
       });
       queryClient.invalidateQueries({ queryKey: ["provider-services-list"] });
     } catch (error) {
-      console.error("Failed to toggle service status:", error);
+      toast.error(errorMessage(error, "Could not change this service's status. Please try again."));
     } finally {
       setUpdatingStatus(false);
     }
@@ -240,6 +243,14 @@ const ProviderServiceDetails = () => {
 
               <Divider sx={{ opacity: 0.6 }} />
 
+              {service.status === "REJECTED" && (
+                <Alert severity="error" sx={{ my: 1, borderRadius: 2 }}>
+                  <AlertTitle>This service was not approved</AlertTitle>
+                  {service.rejected_reason ? `Reason: ${service.rejected_reason}. ` : ""}
+                  Edit the service to fix this; saving sends it for review again.
+                </Alert>
+              )}
+
               {/* Service Details Grid (Duration & Status) */}
               <Box sx={{ py: 1 }}>
                 <ServiceDetailsGrid
@@ -272,7 +283,7 @@ const ProviderServiceDetails = () => {
                     latitude: service.service_address?.latitude || 0,
                     longitude: service.service_address?.longitude || 0,
                   }}
-                  serviceAtLocation={service.service_at_location}
+                  serviceModes={serviceModes(service)}
                   visitingCharge={service.visiting_charge}
                   visitingChargeTiers={service.visiting_charge_tiers}
                   serviceRadius={service.service_radius}
@@ -307,6 +318,7 @@ const ProviderServiceDetails = () => {
               }}
             >
               <IconButton
+                aria-label="Edit service"
                 onClick={handleEdit}
                 sx={{
                   bgcolor: isDark ? "rgba(255, 255, 255, 0.08)" : "rgba(255, 255, 255, 0.9)",
@@ -322,6 +334,7 @@ const ProviderServiceDetails = () => {
                 <Edit fontSize="small" />
               </IconButton>
               <IconButton
+                aria-label="Delete service"
                 onClick={() => setDeleteDialogOpen(true)}
                 sx={{
                   bgcolor: isDark ? "rgba(255, 255, 255, 0.08)" : "rgba(255, 255, 255, 0.9)",
@@ -337,6 +350,7 @@ const ProviderServiceDetails = () => {
                 <Delete fontSize="small" />
               </IconButton>
               <IconButton
+                aria-label="Share service"
                 onClick={() => setShareDialogOpen(true)}
                 sx={{
                   bgcolor: isDark ? "rgba(255, 255, 255, 0.08)" : "rgba(255, 255, 255, 0.9)",

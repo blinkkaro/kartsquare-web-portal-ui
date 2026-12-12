@@ -21,7 +21,6 @@ const TimeInputField: React.FC<TimeInputFieldProps> = ({
   const isDark = theme.palette.mode === "dark";
 
   // Colors for clock icon visibility
-  const iconColor = COLORS.PRIMARY_PURPLE;
   const iconFilter = isDark
     ? "invert(45%) sepia(80%) saturate(2000%) hue-rotate(240deg) brightness(100%)"
     : "invert(30%) sepia(80%) saturate(2000%) hue-rotate(240deg) brightness(90%)";
@@ -67,6 +66,7 @@ const TimeInputField: React.FC<TimeInputFieldProps> = ({
       >
         <input
           type="time"
+          aria-label={label}
           value={value || "09:00"}
           onChange={(e) => onChange(e.target.value)}
           disabled={disabled}

@@ -1,3 +1,4 @@
+import { isProductionSite } from "@/lib/seo/siteEnv";
 import type { Metadata } from "next";
 import CustomerServiceDetails from "../../components/pages/customer/serviceDetails";
 import { BREADCRUMBS, buildBreadcrumbJsonLd } from "./breadcrumbs";
@@ -78,7 +79,7 @@ export async function serviceMetadata(lookupId: string, legacyPath: string): Pro
       description: ogDesc.slice(0, 200),
       ...(images.length ? { images } : {}),
     },
-    robots: indexable ? { index: true, follow: true } : NOINDEX,
+    robots: indexable && isProductionSite() ? { index: true, follow: true } : NOINDEX,
   };
 }
 

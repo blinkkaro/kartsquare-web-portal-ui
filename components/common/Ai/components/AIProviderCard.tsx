@@ -6,7 +6,8 @@ import LocationOnRoundedIcon from "@mui/icons-material/LocationOnRounded";
 import PhoneRoundedIcon from "@mui/icons-material/PhoneRounded";
 import WhatsAppIcon from "@mui/icons-material/WhatsApp";
 import { COLORS } from "@/constants/colors";
-import { AIService } from "@/services/ai/aiInterface";
+import type { AIService } from "@/services/ai/aiInterface";
+import { offersAtCustomer, serviceModes } from "@/lib/serviceLocation";
 import { fadeUp, MIN_TOUCH } from "./motion";
 
 interface Props {
@@ -28,19 +29,27 @@ const digits = (s?: string | null) => (s || "").replace(/\D/g, "");
  */
 const AIProviderCard = forwardRef<HTMLDivElement, Props>(function AIProviderCard(
   { service, selected, compact, requestedLocality, onSelect, onViewProfile },
-  ref
+  ref,
 ) {
   const m = service.match;
   const name = service.business_name || service.provider_name || service.service_name;
   const phone = digits(service.provider_phone_number);
-  const wa = digits(`${service.provider_whatsapp_country_code || ""}${service.provider_whatsapp_number || ""}`);
+  const wa = digits(
+    `${service.provider_whatsapp_country_code || ""}${service.provider_whatsapp_number || ""}`,
+  );
   const address = service.service_address;
   const place =
     m?.localityMatch && requestedLocality
       ? `${requestedLocality}${address?.city_town ? `, ${address.city_town}` : ""}`
       : address?.city_town || null;
-  const visiting = Number(service.visiting_charge || 0);
-  const category = [service.category_name?.[0], service.sub_category_name?.[0]].filter(Boolean).join(" · ");
+  const comesToCustomer = offersAtCustomer(serviceModes(service));
+  // A charge left from before the provider stopped visiting is not shown.
+  const visiting = comesToCustomer ? Number(service.visiting_charge || 0) : 0;
+  // 0 set by a provider who comes to the customer: say so, plainly. Null (not set) says nothing.
+  const noVisitingCharge = service.visiting_charge === 0 && comesToCustomer;
+  const category = [service.category_name?.[0], service.sub_category_name?.[0]]
+    .filter(Boolean)
+    .join(" · ");
 
   const contactBtn = {
     minWidth: MIN_TOUCH,
@@ -75,7 +84,13 @@ const AIProviderCard = forwardRef<HTMLDivElement, Props>(function AIProviderCard
           src={service.provider_image_url || service.image_urls?.[0] || undefined}
           alt=""
           variant="rounded"
-          sx={{ width: 52, height: 52, borderRadius: 2, bgcolor: COLORS.PURPLE_ALPHA_10, color: COLORS.PRIMARY_PURPLE }}
+          sx={{
+            width: 52,
+            height: 52,
+            borderRadius: 2,
+            bgcolor: COLORS.PURPLE_ALPHA_10,
+            color: COLORS.PRIMARY_PURPLE,
+          }}
         >
           {name?.[0]}
         </Avatar>
@@ -100,34 +115,55 @@ const AIProviderCard = forwardRef<HTMLDivElement, Props>(function AIProviderCard
           size="small"
           icon={<VerifiedRoundedIcon sx={{ fontSize: "14px !important" }} />}
           label="Verified"
-          sx={{ height: 24, fontWeight: 600, bgcolor: "rgba(51,207,77,0.12)", color: "#1f9d37", "& .MuiChip-icon": { color: "#1f9d37" } }}
+          sx={{
+            height: 24,
+            fontWeight: 600,
+            bgcolor: "rgba(51,207,77,0.12)",
+            color: "#1f9d37",
+            "& .MuiChip-icon": { color: "#1f9d37" },
+          }}
         />
         {m?.rating != null ? (
-          <Typography sx={{ display: "flex", alignItems: "center", fontSize: "0.8rem", fontWeight: 600 }}>
-            <StarRoundedIcon sx={{ fontSize: 16, color: "#f5a623", mr: 0.25 }} />
+          <Typography
+            sx={{ display: "flex", alignItems: "center", fontSize: "0.8rem", fontWeight: 600 }}
+          >
+            <StarRoundedIcon sx={{ fontSize: 16, color: COLORS.PRIMARY_PURPLE, mr: 0.25 }} />
             {m.rating.toFixed(1)}
             <Box component="span" sx={{ ml: 0.5, fontWeight: 400, color: "text.secondary" }}>
               ({m.reviewCount} {m.reviewCount === 1 ? "review" : "reviews"})
             </Box>
           </Typography>
         ) : (
-          <Typography sx={{ fontSize: "0.75rem", color: "text.disabled" }}>No reviews yet</Typography>
+          <Typography sx={{ fontSize: "0.75rem", color: "text.disabled" }}>
+            No reviews yet
+          </Typography>
         )}
         {m?.kind === "related" && (
-          <Chip size="small" label="Multi-appliance service" sx={{ height: 24, fontSize: "0.7rem" }} />
+          <Chip
+            size="small"
+            label="Multi-appliance service"
+            sx={{ height: 24, fontSize: "0.7rem" }}
+          />
         )}
       </Box>
 
-      {(place || m?.distanceKm != null || visiting > 0) && (
-        <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1.25, mt: 0.75, color: "text.secondary" }}>
+      {(place || m?.distanceKm != null || visiting > 0 || noVisitingCharge) && (
+        <Box
+          sx={{ display: "flex", flexWrap: "wrap", gap: 1.25, mt: 0.75, color: "text.secondary" }}
+        >
           {(place || m?.distanceKm != null) && (
             <Typography sx={{ display: "flex", alignItems: "center", fontSize: "0.78rem" }}>
               <LocationOnRoundedIcon sx={{ fontSize: 15, mr: 0.25 }} />
-              {[place, m?.distanceKm != null ? `${m.distanceKm} km away` : null].filter(Boolean).join(" · ")}
+              {[place, m?.distanceKm != null ? `${m.distanceKm} km away` : null]
+                .filter(Boolean)
+                .join(" · ")}
             </Typography>
           )}
           {visiting > 0 && (
             <Typography sx={{ fontSize: "0.78rem" }}>Visiting charge ₹{visiting}</Typography>
+          )}
+          {noVisitingCharge && (
+            <Typography sx={{ fontSize: "0.78rem" }}>No visiting charge</Typography>
           )}
         </Box>
       )}
@@ -139,7 +175,12 @@ const AIProviderCard = forwardRef<HTMLDivElement, Props>(function AIProviderCard
             e.stopPropagation();
             onViewProfile();
           }}
-          sx={{ ...contactBtn, flex: 1, bgcolor: COLORS.PRIMARY_PURPLE, "&:hover": { bgcolor: COLORS.PURPLE_HOVER } }}
+          sx={{
+            ...contactBtn,
+            flex: 1,
+            bgcolor: COLORS.PRIMARY_PURPLE,
+            "&:hover": { bgcolor: COLORS.PURPLE_HOVER },
+          }}
         >
           View Profile
         </Button>

@@ -1,14 +1,9 @@
 "use client";
 
 import React, { useRef, useState, useEffect } from "react";
-import {
-  Box,
-  Typography,
-  IconButton,
-  useTheme,
-  FormHelperText,
-} from "@mui/material";
+import { Box, Typography, IconButton, useTheme, FormHelperText } from "@mui/material";
 import { Close, CloudUpload } from "@mui/icons-material";
+import { checkImageFiles } from "@/lib/media/imageFile";
 import { COLORS } from "@/constants/colors";
 import { useTranslate } from "@/hooks/useTranslate";
 
@@ -53,6 +48,8 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
       }
       return URL.createObjectURL(file);
     });
+    // Previews mirror the `images` prop and hold blob URLs that must be revoked, so they are set here.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setImagePreviews(newPreviews);
 
     // Cleanup function
@@ -75,7 +72,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
 
   const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50MB
 
-  const handleFiles = (newFiles: File[]) => {
+  const handleFiles = async (newFiles: File[]) => {
     const currentCount = images.length;
     const validFiles: File[] = [];
     let hasError = false;
@@ -95,6 +92,17 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
         setInternalError(t("imageSizeTooLarge"));
         hasError = true;
         return;
+      }
+
+      // The browser decides "image" from the file name. Read the first bytes so a renamed text file, an empty file
+      // or an SVG is refused here, with the file's name, instead of failing later at upload.
+      if (isImage) {
+        const [problem] = (await checkImageFiles([file])).problems;
+        if (problem) {
+          setInternalError(problem);
+          hasError = true;
+          return;
+        }
       }
 
       if (currentCount + validFiles.length >= maxImages) {
@@ -141,9 +149,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
           sx={{
             mb: 0.5,
             fontWeight: 600,
-            color: isDark
-              ? COLORS.TEXT.PRIMARY_DARK
-              : COLORS.TEXT.PRIMARY_LIGHT,
+            color: isDark ? COLORS.TEXT.PRIMARY_DARK : COLORS.TEXT.PRIMARY_LIGHT,
           }}
         >
           {title}
@@ -155,9 +161,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
           sx={{
             display: "block",
             mb: 1,
-            color: isDark
-              ? COLORS.TEXT.SECONDARY_DARK
-              : COLORS.TEXT.SECONDARY_LIGHT,
+            color: isDark ? COLORS.TEXT.SECONDARY_DARK : COLORS.TEXT.SECONDARY_LIGHT,
           }}
         >
           {hint}
@@ -187,18 +191,14 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
           transition: "all 0.2s ease-in-out",
           "&:hover": {
             borderColor: COLORS.PRIMARY_PURPLE,
-            backgroundColor: isDark
-              ? COLORS.PURPLE_ALPHA_04
-              : COLORS.PURPLE_ALPHA_04,
+            backgroundColor: isDark ? COLORS.PURPLE_ALPHA_04 : COLORS.PURPLE_ALPHA_04,
           },
         }}
       >
         <CloudUpload
           sx={{
             fontSize: isDocument ? 32 : 48,
-            color: isDark
-              ? COLORS.TEXT.SECONDARY_DARK
-              : COLORS.TEXT.SECONDARY_LIGHT,
+            color: isDark ? COLORS.TEXT.SECONDARY_DARK : COLORS.TEXT.SECONDARY_LIGHT,
             mb: 1,
           }}
         />
@@ -206,16 +206,10 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
           variant="body2"
           sx={{
             fontSize: isDocument ? "0.8125rem" : undefined,
-            color: isDark
-              ? COLORS.TEXT.SECONDARY_DARK
-              : COLORS.TEXT.SECONDARY_LIGHT,
+            color: isDark ? COLORS.TEXT.SECONDARY_DARK : COLORS.TEXT.SECONDARY_LIGHT,
           }}
         >
-          {isDocument
-            ? t("uploadDocument")
-            : allowVideo
-              ? t("dragDropMedia")
-              : t("dragDropImage")}
+          {isDocument ? t("uploadDocument") : allowVideo ? t("dragDropMedia") : t("dragDropImage")}
         </Typography>
         {!isDocument && (
           <Typography
@@ -223,9 +217,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
             sx={{
               display: "block",
               mt: 1,
-              color: isDark
-                ? COLORS.TEXT.SECONDARY_DARK
-                : COLORS.TEXT.SECONDARY_LIGHT,
+              color: isDark ? COLORS.TEXT.SECONDARY_DARK : COLORS.TEXT.SECONDARY_LIGHT,
             }}
           >
             {t("maxImages")}: {maxImages}
@@ -258,9 +250,10 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
         <Box
           sx={{
             display: "grid",
-            gridTemplateColumns: isDocument && imagePreviews.length === 1
-              ? "1fr"
-              : "repeat(auto-fill, minmax(100px, 1fr))",
+            gridTemplateColumns:
+              isDocument && imagePreviews.length === 1
+                ? "1fr"
+                : "repeat(auto-fill, minmax(100px, 1fr))",
             gap: 1,
             mt: isDocument ? 1.5 : 2,
           }}

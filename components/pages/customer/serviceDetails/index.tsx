@@ -28,6 +28,8 @@ import { getServiceHref } from "@/utils/serviceRoute";
 import { SERVICE_FALLBACK_IMAGE } from "@/constants/media";
 import { startConversation } from "@/services/chat/chatService";
 import type { ServiceDetails } from "@/services/serviceDetails/serviceDetailsInterface";
+import { ServiceStatus } from "@/services/serviceList/listInteraface";
+import { serviceModes } from "@/lib/serviceLocation";
 import ServiceImageCarousel from "../../../ServiceImageCarousel";
 import ProviderInfoCard from "../../../ProviderInfoCard";
 import ServiceCard from "../../../ServiceCard";
@@ -69,6 +71,11 @@ const CustomerServiceDetails = ({ initialService }: { initialService?: ServiceDe
   const [now] = useState(() => Date.now());
 
   const handleBookNow = () => {
+    // Switched off by its provider: the page stays up, but the API refuses new requests.
+    if (service?.status === ServiceStatus.INACTIVE) {
+      toast.error("This service is not taking requests right now.");
+      return;
+    }
     const token = secureStorage.getItem("token");
     if (!token) {
       dispatch(openLoginModal());
@@ -355,7 +362,7 @@ const CustomerServiceDetails = ({ initialService }: { initialService?: ServiceDe
                 serviceRadius={service.service_radius}
                 serviceDuration={service.service_duration}
                 hasServiceDuration={service.has_service_duration}
-                serviceAtLocation={service.service_at_location}
+                serviceModes={serviceModes(service)}
               />
 
               {service.has_service_duration && (
@@ -410,7 +417,7 @@ const CustomerServiceDetails = ({ initialService }: { initialService?: ServiceDe
                     latitude: service.service_address?.latitude || 0,
                     longitude: service.service_address?.longitude || 0,
                   }}
-                  serviceAtLocation={service.service_at_location}
+                  serviceModes={serviceModes(service)}
                   visitingCharge={service.visiting_charge}
                   visitingChargeTiers={service.visiting_charge_tiers}
                   serviceRadius={service.service_radius}

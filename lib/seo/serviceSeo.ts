@@ -1,11 +1,11 @@
 import { cache } from "react";
-
+import { offersAtProvider } from "@/lib/serviceLocation";
 import { SITE_URL } from "./buildMetadata";
 import { isCanonicalServicePath } from "./sitemapPaths";
 import { fetchPublicJson, getApiBaseUrl, UpstreamError } from "./upstream";
 
 /** Fields of GET /services/:idOrSlug that the SEO layer reads. */
-export type ServiceSeo = {
+export interface ServiceSeo {
   service_id: string;
   slug?: string | null;
   /** /services/{slug}, built by the backend; null while the service has no slug. */
@@ -28,6 +28,7 @@ export type ServiceSeo = {
   pricing_type?: string | null;
   price_items?: Array<{ service_name?: string; service_desc?: string; price?: number }> | null;
   service_at_location?: string | null;
+  service_modes?: string[] | null;
   business_name?: string | null;
   provider_name?: string | null;
   provider_username?: string | null;
@@ -42,11 +43,9 @@ export type ServiceSeo = {
     latitude?: number | null;
     longitude?: number | null;
   } | null;
-};
+}
 
-export type ServiceLookup =
-  | { kind: "found"; service: ServiceSeo }
-  | { kind: "not-found" };
+export type ServiceLookup = { kind: "found"; service: ServiceSeo } | { kind: "not-found" };
 
 /**
  * One API call per render (React.cache dedupes generateMetadata + page).
@@ -98,7 +97,8 @@ export function serviceRedirectTarget(
 const AT_PROVIDER = new Set(["at_provider", "PROVIDER_LOCATION"]);
 const str = (v: unknown): string | undefined =>
   typeof v === "string" && v.trim() ? v.trim() : undefined;
-const abs = (u: string) => (/^https?:\/\//i.test(u) ? u : `${SITE_URL}${u.startsWith("/") ? "" : "/"}${u}`);
+const abs = (u: string) =>
+  /^https?:\/\//i.test(u) ? u : `${SITE_URL}${u.startsWith("/") ? "" : "/"}${u}`;
 
 /**
  * Service JSON-LD from real record fields only. The stored `structured_data`
@@ -107,7 +107,10 @@ const abs = (u: string) => (/^https?:\/\//i.test(u) ? u : `${SITE_URL}${u.starts
  * no `aggregateRating`: the service payload carries no confirmed published-review
  * aggregate (`avg_service_rating` defaults to 4.00).
  */
-export function buildServiceJsonLd(service: ServiceSeo, canonicalPath: string): Record<string, unknown> {
+export function buildServiceJsonLd(
+  service: ServiceSeo,
+  canonicalPath: string,
+): Record<string, unknown> {
   const base = String(SITE_URL).replace(/\/$/, "");
   const url = `${base}${canonicalPath}`;
   const node: Record<string, unknown> = {
@@ -122,7 +125,8 @@ export function buildServiceJsonLd(service: ServiceSeo, canonicalPath: string): 
   if (description) node.description = description.slice(0, 2000);
   const images = (service.image_urls ?? []).filter((u): u is string => !!str(u)).map(abs);
   if (images.length) node.image = images;
-  const serviceType = (service.sub_category_name ?? []).filter(Boolean).join(", ") || str(service.category_name?.[0]);
+  const serviceType =
+    (service.sub_category_name ?? []).filter(Boolean).join(", ") || str(service.category_name?.[0]);
   if (serviceType) node.serviceType = serviceType;
 
   const addr = service.service_address ?? undefined;
@@ -138,7 +142,12 @@ export function buildServiceJsonLd(service: ServiceSeo, canonicalPath: string): 
       provider["@id"] = `${providerUrl}#provider`;
       provider.url = providerUrl;
     }
-    if (addr && AT_PROVIDER.has(String(service.service_at_location))) {
+    // A shop address is public only when customers can come to it (one of the work modes).
+    if (
+      addr &&
+      (AT_PROVIDER.has(String(service.service_at_location)) ||
+        offersAtProvider(service.service_modes))
+    ) {
       const postal: Record<string, unknown> = { "@type": "PostalAddress" };
       if (str(addr.address)) postal.streetAddress = str(addr.address);
       if (city) postal.addressLocality = city;
@@ -147,7 +156,11 @@ export function buildServiceJsonLd(service: ServiceSeo, canonicalPath: string): 
       if (str(addr.country)) postal.addressCountry = str(addr.country);
       if (Object.keys(postal).length > 1) provider.address = postal;
       if (typeof addr.latitude === "number" && typeof addr.longitude === "number") {
-        provider.geo = { "@type": "GeoCoordinates", latitude: addr.latitude, longitude: addr.longitude };
+        provider.geo = {
+          "@type": "GeoCoordinates",
+          latitude: addr.latitude,
+          longitude: addr.longitude,
+        };
       }
     }
     node.provider = provider;
@@ -166,7 +179,11 @@ export function buildServiceJsonLd(service: ServiceSeo, canonicalPath: string): 
         });
       }
     }
-  } else if (service.pricing_type === "single" && typeof service.price === "number" && service.price > 0) {
+  } else if (
+    service.pricing_type === "single" &&
+    typeof service.price === "number" &&
+    service.price > 0
+  ) {
     offers.push({ "@type": "Offer", price: service.price, priceCurrency: currency });
   }
   if (offers.length) node.offers = offers.length === 1 ? offers[0] : offers;

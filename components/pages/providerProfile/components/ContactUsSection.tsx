@@ -10,35 +10,28 @@ import {
   InputAdornment,
   MenuItem,
 } from "@mui/material";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
-import { motion } from "framer-motion";
+import { motion, type Variants } from "framer-motion";
+import { Message as MessageIcon, Phone } from "@mui/icons-material";
 import Input from "@/components/common/Input";
 import Button from "@/components/common/Button";
 import { COLORS } from "@/constants/colors";
 import { useTranslate } from "@/hooks/useTranslate";
-import { Message as MessageIcon, Phone } from "@mui/icons-material";
-import { TranslationKey } from "@/features/i18n/TranslationContext";
+import { errorMessage } from "@/lib/http/errorMessage";
+import { type TranslationKey } from "@/features/i18n/TranslationContext";
 import { countries } from "@/data/countries";
 import SuccessModel from "@/components/common/SuccessModel";
 import LeadService from "@/services/leads/lead.service";
 
-const MotionBox = motion(Box) as any;
+const MotionBox = motion.create(Box);
 
 type TFunction = (key: TranslationKey) => string;
 const schema = (t: TFunction) =>
   yup.object().shape({
-    first_name: yup
-      .string()
-      .trim()
-      .max(100, t("valNameMax"))
-      .required(t("firstNameRequired")),
-    last_name: yup
-      .string()
-      .trim()
-      .max(100, t("valNameMax"))
-      .required(t("lastNameRequired")),
+    first_name: yup.string().trim().max(100, t("valNameMax")).required(t("firstNameRequired")),
+    last_name: yup.string().trim().max(100, t("valNameMax")).required(t("lastNameRequired")),
     email: yup
       .string()
       .trim()
@@ -61,16 +54,23 @@ const schema = (t: TFunction) =>
     country_code: yup.string().trim().required(t("countryCodeRequired")),
   });
 
-type ContactFormValues = {
+interface ContactFormValues {
   first_name: string;
   last_name: string;
   phone_number: string;
   email: string;
   message: string;
   country_code: string;
-};
+}
 
-const ContactUsSection = ({ profile }: any) => {
+interface ContactProfile {
+  id?: string;
+  email?: string | null;
+  country_code?: string | null;
+  phone_number?: string | null;
+}
+
+const ContactUsSection = ({ profile }: { profile?: ContactProfile | null }) => {
   const theme = useTheme();
   const { t } = useTranslate();
   const isDark = theme.palette.mode === "dark";
@@ -82,7 +82,6 @@ const ContactUsSection = ({ profile }: any) => {
     control,
     handleSubmit,
     reset,
-    watch,
     formState: { isSubmitting },
   } = useForm<ContactFormValues>({
     resolver: yupResolver(schema(t)),
@@ -96,10 +95,8 @@ const ContactUsSection = ({ profile }: any) => {
     },
   });
 
-  const selectedCountryCode = watch("country_code");
-  const selectedCountry = countries.find(
-    (c) => c.phone_code === selectedCountryCode,
-  );
+  const selectedCountryCode = useWatch({ control, name: "country_code" });
+  const selectedCountry = countries.find((c) => c.phone_code === selectedCountryCode);
 
   const onSubmit = async (data: ContactFormValues) => {
     try {
@@ -115,13 +112,12 @@ const ContactUsSection = ({ profile }: any) => {
         console.error("Profile ID is missing");
         setError("Something went wrong. Please try again later.");
       }
-    } catch (error) {
-      console.error("Error submitting lead:", error);
-      setError("Failed to send message. Please try again.");
+    } catch (err) {
+      setError(errorMessage(err, "Failed to send message. Please try again."));
     }
   };
 
-  const containerVariants = {
+  const containerVariants: Variants = {
     hidden: { opacity: 0, y: 30 },
     visible: {
       opacity: 1,
@@ -144,9 +140,7 @@ const ContactUsSection = ({ profile }: any) => {
         borderRadius: 4,
         overflow: "hidden",
         border: `1px solid ${isDark ? "rgba(255, 255, 255, 0.05)" : "rgba(0, 0, 0, 0.04)"}`,
-        boxShadow: isDark
-          ? "0 4px 24px rgba(0,0,0,0.4)"
-          : "0 10px 40px rgba(0,0,0,0.05)",
+        boxShadow: isDark ? "0 4px 24px rgba(0,0,0,0.4)" : "0 10px 40px rgba(0,0,0,0.05)",
         position: "relative",
       }}
     >
@@ -192,66 +186,65 @@ const ContactUsSection = ({ profile }: any) => {
               <Typography variant="h4" sx={{ fontWeight: 700, mb: 2 }}>
                 {t("getInTouch") || "Get in Touch"}
               </Typography>
-              <Typography
-                variant="body1"
-                sx={{ opacity: 0.9, mb: 4, lineHeight: 1.6 }}
-              >
-                Have a question or want to book a service? We&apos;d love to
-                hear from you. Send us a message and we&apos;ll respond as soon
-                as possible.
+              <Typography variant="body1" sx={{ opacity: 0.9, mb: 4, lineHeight: 1.6 }}>
+                Have a question or want to book a service? We&apos;d love to hear from you. Send us
+                a message and we&apos;ll respond as soon as possible.
               </Typography>
-              <Box sx={{ display: "flex", gap: 2, mb: 2 }}>
-                <Box
-                  sx={{
-                    width: 40,
-                    height: 40,
-                    borderRadius: 2,
-                    bgcolor: "rgba(255,255,255,0.2)",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <MessageIcon sx={{ fontSize: 20 }} />
-                </Box>
-                <Box>
-                  <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
-                    Chat with us
-                  </Typography>
-                  <Typography
-                    variant="subtitle2"
-                    sx={{ opacity: 0.9, fontWeight: 500 }}
+              {/* Only what the provider chose to make public: email is never public, the number only with "show number" on. */}
+              {profile?.email && (
+                <Box sx={{ display: "flex", gap: 2, mb: 2 }}>
+                  <Box
+                    sx={{
+                      width: 40,
+                      height: 40,
+                      borderRadius: 2,
+                      bgcolor: "rgba(255,255,255,0.2)",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
                   >
-                    {profile?.email}
-                  </Typography>
+                    <MessageIcon sx={{ fontSize: 20 }} />
+                  </Box>
+                  <Box>
+                    <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
+                      Chat with us
+                    </Typography>
+                    <Typography variant="subtitle2" sx={{ opacity: 0.9, fontWeight: 500 }}>
+                      {profile.email}
+                    </Typography>
+                  </Box>
                 </Box>
-              </Box>
-              <Box sx={{ display: "flex", gap: 2 }}>
+              )}
+              {profile?.phone_number && (
                 <Box
-                  sx={{
-                    width: 40,
-                    height: 40,
-                    borderRadius: 2,
-                    bgcolor: "rgba(255,255,255,0.2)",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
+                  component="a"
+                  href={`tel:${profile.country_code ?? ""}${profile.phone_number}`}
+                  sx={{ display: "flex", gap: 2, color: "inherit", textDecoration: "none" }}
                 >
-                  <Phone sx={{ fontSize: 20 }} />
-                </Box>
-                <Box>
-                  <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
-                    Call us
-                  </Typography>
-                  <Typography
-                    variant="subtitle2"
-                    sx={{ opacity: 0.9, fontWeight: 500 }}
+                  <Box
+                    sx={{
+                      width: 40,
+                      height: 40,
+                      borderRadius: 2,
+                      bgcolor: "rgba(255,255,255,0.2)",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
                   >
-                    {profile?.country_code} {profile?.phone_number}
-                  </Typography>
+                    <Phone sx={{ fontSize: 20 }} />
+                  </Box>
+                  <Box>
+                    <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
+                      Call us
+                    </Typography>
+                    <Typography variant="subtitle2" sx={{ opacity: 0.9, fontWeight: 500 }}>
+                      {profile.country_code} {profile.phone_number}
+                    </Typography>
+                  </Box>
                 </Box>
-              </Box>
+              )}
             </Box>
           </Grid>
         )}
@@ -264,9 +257,7 @@ const ContactUsSection = ({ profile }: any) => {
               sx={{
                 fontWeight: 700,
                 mb: 2,
-                color: isDark
-                  ? COLORS.TEXT.PRIMARY_DARK
-                  : COLORS.TEXT.PRIMARY_LIGHT,
+                color: isDark ? COLORS.TEXT.PRIMARY_DARK : COLORS.TEXT.PRIMARY_LIGHT,
               }}
             >
               {t("getInTouch") || "Get in Touch"}
@@ -317,9 +308,7 @@ const ContactUsSection = ({ profile }: any) => {
                     select
                     InputProps={{
                       startAdornment: (
-                        <InputAdornment position="start">
-                          {selectedCountry?.flag}
-                        </InputAdornment>
+                        <InputAdornment position="start">{selectedCountry?.flag}</InputAdornment>
                       ),
                     }}
                     sx={{
@@ -356,6 +345,13 @@ const ContactUsSection = ({ profile }: any) => {
                   }}
                 />
               </Grid>
+              {error && (
+                <Grid size={{ xs: 12 }}>
+                  <Typography role="alert" variant="body2" color="error">
+                    {error}
+                  </Typography>
+                </Grid>
+              )}
               <Grid size={{ xs: 12 }}>
                 <Button
                   type="submit"
