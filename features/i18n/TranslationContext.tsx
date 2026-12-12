@@ -7,6 +7,10 @@ import { english } from "./en";
 
 // Define translation keys (example)
 export type TranslationKey =
+  | "visiting_charge_tier_upto_free"
+  | "visiting_charge_tier_beyond_free"
+  | "pd_setup_under_review"
+  | "no_visiting_charge"
   | "otpSentTo"
   | "changeNumber"
   | "resendOtpIn"

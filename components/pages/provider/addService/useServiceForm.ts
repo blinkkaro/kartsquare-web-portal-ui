@@ -5,6 +5,13 @@ import { getUserId } from "@/utils/auth";
 import { type ServiceDetails } from "@/services/serviceDetails/serviceDetailsInterface";
 import { english } from "@/features/i18n/en";
 import { checkCatalogFiles, checkImageFiles } from "@/lib/media/imageFile";
+import {
+  isOnlineOnly,
+  primaryServiceMode,
+  SERVICE_MODES,
+  serviceModes,
+  type ServiceMode,
+} from "@/lib/serviceLocation";
 import type { Subcategory } from "@/services/subcategory/subcategoryInterface";
 import {
   PricingType,
@@ -39,8 +46,9 @@ export const toVisitingChargeTiers = (
   let previous = 0;
   const tiers: VisitingChargeTier[] = [];
   for (let i = 0; i < rows.length; i++) {
+    // 0 is allowed: no charge for that distance.
+    if (!/^\d+$/.test(rows[i].charge.trim())) return null;
     const charge = parseInt(rows[i].charge, 10);
-    if (!(charge > 0)) return null;
     if (i === rows.length - 1) {
       tiers.push({ upto_km: null, charge });
       break;
@@ -77,9 +85,8 @@ export const useServiceForm = ({
   const [days, setDays] = useState("0");
   const [hours, setHours] = useState("0");
   const [minutes, setMinutes] = useState("0");
-  const [locationType, setLocationType] = useState<"at_customer" | "at_provider" | "virtual_call">(
-    "at_provider",
-  );
+  // Every place the provider does this work (one or more).
+  const [locationTypes, setLocationTypes] = useState<ServiceMode[]>(["at_provider"]);
   const [visitingCharge, setVisitingCharge] = useState("");
   const [visitingChargeMode, setVisitingChargeMode] = useState<VisitingChargeMode>("single");
   const [visitingTiers, setVisitingTiers] = useState<VisitingTierRow[]>(EMPTY_TIER_ROWS);
@@ -138,12 +145,11 @@ export const useServiceForm = ({
         setMinutes(minutesCalc.toString());
         setHasServiceDuration(editService.has_service_duration || totalMinutes > 0);
 
-        const locType = editService.service_at_location as string;
-        if (locType === "at_customer" || locType === "at_provider" || locType === "virtual_call") {
-          setLocationType(locType as "at_customer" | "at_provider" | "virtual_call");
-        }
+        const modes = serviceModes(editService);
+        if (modes.length) setLocationTypes(modes);
 
-        if (editService.visiting_charge) {
+        // 0 is a real charge (none), so test for a value, not for truth.
+        if (editService.visiting_charge != null) {
           setVisitingCharge(editService.visiting_charge.toString());
         }
         if (editService.visiting_charge_tiers?.length) {
@@ -409,13 +415,18 @@ export const useServiceForm = ({
       setError(english.select_address_error);
       isValid = false;
     }
-    if (locationType === "at_customer") {
+    if (locationTypes.length === 0) {
+      setError(english.select_work_mode_error);
+      isValid = false;
+    }
+    if (locationTypes.includes("at_customer")) {
       if (visitingChargeMode === "distance") {
         if (!toVisitingChargeTiers(visitingTiers, parseInt(serviceRadius))) {
           setError(english.visiting_charge_tiers_error);
           isValid = false;
         }
-      } else if (!visitingCharge || parseFloat(visitingCharge) <= 0) {
+        // 0 is allowed (no visiting charge); only an empty or invalid value is refused.
+      } else if (visitingCharge.trim() === "" || !(parseFloat(visitingCharge) >= 0)) {
         setError(english.enter_visiting_charge_error);
         isValid = false;
       }
@@ -428,6 +439,7 @@ export const useServiceForm = ({
   const handleSubmit = async () => {
     try {
       setError("");
+      const orderedModes = SERVICE_MODES.filter((m) => locationTypes.includes(m));
       setFieldErrors({});
       setLoading(true);
 
@@ -487,10 +499,12 @@ export const useServiceForm = ({
         is_price_required: isPriceRequired,
         price: pricingType === "single" && isPriceRequired ? parseFloat(price) || 0 : 0,
         currency: "INR",
-        service_at_location: locationType,
+        // The list, plus the main mode for clients that read only one.
+        service_modes: orderedModes,
+        service_at_location: primaryServiceMode(orderedModes),
         service_provider_address_id: selectedAddressId,
-        // An online service has no area; the API stores its minimum legal radius (5 km).
-        service_radius: locationType === "virtual_call" ? 5 : parseInt(serviceRadius),
+        // An online-only service has no area; the API stores its minimum legal radius (5 km).
+        service_radius: isOnlineOnly(orderedModes) ? 5 : parseInt(serviceRadius),
         has_service_duration: hasServiceDuration,
         service_duration: hasServiceDuration && totalMinutes > 0 ? totalMinutes : undefined,
         have_slots: hasServiceDuration ? haveSlots : false,
@@ -509,7 +523,7 @@ export const useServiceForm = ({
         }));
       }
 
-      if (locationType === "at_customer") {
+      if (orderedModes.includes("at_customer")) {
         if (visitingChargeMode === "distance") {
           // The API sets visiting_charge to the lowest row.
           requestData.visiting_charge_tiers = toVisitingChargeTiers(
@@ -576,7 +590,7 @@ export const useServiceForm = ({
     setDays("0");
     setHours("0");
     setMinutes("0");
-    setLocationType("at_provider");
+    setLocationTypes(["at_provider"]);
     setVisitingCharge("");
     setVisitingChargeMode("single");
     setVisitingTiers(EMPTY_TIER_ROWS);
@@ -615,8 +629,8 @@ export const useServiceForm = ({
     setHours,
     minutes,
     setMinutes,
-    locationType,
-    setLocationType,
+    locationTypes,
+    setLocationTypes,
     visitingCharge,
     setVisitingCharge,
     visitingChargeMode,

@@ -1,6 +1,8 @@
 /** Pure helpers for the one-page provider setup: handle (username) rules and working-hours presets. */
 
-/** sessionStorage flag: set when the one-page setup finishes, cleared once My services has opened. */
+import { primaryServiceMode, SERVICE_MODES, type ServiceMode } from "@/lib/serviceLocation";
+
+/** sessionStorage flag: set when the one-page setup finishes, cleared once the dashboard has opened. */
 export const SETUP_DONE_KEY = "kq_setup_done";
 
 export interface SetupWorkingHour {
@@ -122,7 +124,7 @@ export function hoursError(hours: SetupWorkingHour[]): string | null {
   return null;
 }
 
-export type FirstServiceLocation = "at_provider" | "at_customer" | "virtual_call";
+export type FirstServiceLocation = ServiceMode;
 export type FirstServicePriceMode = "quote" | "fixed";
 
 /** The business details the first service is built from, so nothing is typed twice. */
@@ -140,7 +142,8 @@ export const SERVICE_NAME_MAX = 255;
 export interface FirstServiceChoices {
   /** Starts as the business name; the provider may change it. */
   serviceName: string;
-  location: FirstServiceLocation;
+  /** Every place the provider does this work: one or more. */
+  locations: FirstServiceLocation[];
   priceMode: FirstServicePriceMode;
   price: string;
   visitingCharge: string;
@@ -168,8 +171,10 @@ export function firstServiceError(
     return "Your business needs at least one photo.";
   if (c.priceMode === "fixed" && !(parseInt(c.price, 10) > 0))
     return "Enter a price above 0, or choose 'I'll quote on request'.";
-  if (c.location === "at_customer" && !(parseInt(c.visitingCharge, 10) > 0)) {
-    return "Enter your visiting charge above 0 (the fee to travel to the customer).";
+  if (c.locations.length === 0) return "Choose where you do this work.";
+  // 0 is a real answer: the provider does not charge to visit.
+  if (c.locations.includes("at_customer") && !/^\d+$/.test(c.visitingCharge.trim())) {
+    return "Enter your visiting charge, or 0 if you do not charge to visit.";
   }
   return null;
 }
@@ -181,6 +186,7 @@ export function buildFirstServiceRequest(
   c: FirstServiceChoices,
 ) {
   const fixed = c.priceMode === "fixed";
+  const modes = SERVICE_MODES.filter((m) => c.locations.includes(m));
   return {
     provider_id: providerId,
     category_id: [business.category as string],
@@ -192,13 +198,15 @@ export function buildFirstServiceRequest(
     is_price_required: fixed,
     price: fixed ? parseInt(c.price, 10) : 0,
     currency: "INR",
-    service_at_location: c.location,
+    // The list, plus the main mode for clients that read only one.
+    service_modes: modes,
+    service_at_location: primaryServiceMode(modes),
     service_provider_address_id: business.address_id,
     // Online services have no area; the API needs a legal value (5 to 25 km), so send the default.
     service_radius: DEFAULT_SERVICE_RADIUS_KM,
     has_service_duration: false,
     have_slots: false,
     pricing_type: fixed ? ("single" as const) : ("noPrice" as const),
-    ...(c.location === "at_customer" && { visiting_charge: parseInt(c.visitingCharge, 10) }),
+    ...(modes.includes("at_customer") && { visiting_charge: parseInt(c.visitingCharge, 10) }),
   };
 }

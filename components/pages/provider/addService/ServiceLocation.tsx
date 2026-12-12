@@ -8,6 +8,9 @@ import {
   Button,
   Radio,
   RadioGroup,
+  Checkbox,
+  FormGroup,
+  FormLabel,
   FormControlLabel,
   FormControl,
   useTheme,
@@ -20,6 +23,7 @@ import LogoLoader from "@/components/common/Loader/LogoLoader";
 import { COLORS } from "@/constants/colors";
 import { type UserAddress } from "@/services/userAddress/userAddressInterface";
 import { english } from "@/features/i18n/en";
+import { isOnlineOnly, SERVICE_MODES, type ServiceMode } from "@/lib/serviceLocation";
 import {
   MAX_VISITING_CHARGE_ROWS,
   type VisitingChargeMode,
@@ -31,14 +35,15 @@ const AddressDrawer = dynamic(() => import("@/components/common/address/AddressD
   ssr: false,
 });
 
-const LOCATION_TYPES = ["at_customer", "at_provider", "virtual_call"] as const;
-type LocationType = (typeof LOCATION_TYPES)[number];
-const isLocationType = (value: string): value is LocationType =>
-  (LOCATION_TYPES as readonly string[]).includes(value);
+const WORK_MODES: { id: ServiceMode; label: string }[] = [
+  { id: "at_provider", label: english.work_mode_at_provider },
+  { id: "at_customer", label: english.work_mode_at_customer },
+  { id: "virtual_call", label: english.work_mode_online },
+];
 
 interface ServiceLocationProps {
-  locationType: LocationType;
-  onLocationTypeChange: (value: LocationType) => void;
+  locationTypes: ServiceMode[];
+  onLocationTypesChange: (value: ServiceMode[]) => void;
   addresses: UserAddress[];
   selectedAddressId: string;
   onAddressSelect: (addressId: string) => void;
@@ -55,8 +60,8 @@ interface ServiceLocationProps {
 }
 
 const ServiceLocation = ({
-  locationType,
-  onLocationTypeChange,
+  locationTypes,
+  onLocationTypesChange,
   addresses,
   selectedAddressId,
   onAddressSelect,
@@ -112,28 +117,32 @@ const ServiceLocation = ({
                 {english.service_location}
             </Typography> */}
       <FormControl component="fieldset" sx={{ mb: 2 }}>
-        <RadioGroup
-          value={locationType}
-          onChange={(e) => {
-            if (isLocationType(e.target.value)) onLocationTypeChange(e.target.value);
-          }}
-        >
-          <FormControlLabel
-            value="at_provider"
-            control={<Radio sx={{ color: COLORS.PRIMARY_PURPLE }} />}
-            label={english.at_provider_location}
-          />
-          <FormControlLabel
-            value="at_customer"
-            control={<Radio sx={{ color: COLORS.PRIMARY_PURPLE }} />}
-            label={english.at_customer_location}
-          />
-          <FormControlLabel
-            value="virtual_call"
-            control={<Radio sx={{ color: COLORS.PRIMARY_PURPLE }} />}
-            label={english.virtual_call_location}
-          />
-        </RadioGroup>
+        <FormLabel component="legend" sx={{ fontWeight: 500, color: "text.primary" }}>
+          {english.work_mode_title}
+        </FormLabel>
+        <Typography variant="caption" color="text.secondary">
+          {english.work_mode_hint}
+        </Typography>
+        <FormGroup>
+          {WORK_MODES.map((mode) => (
+            <FormControlLabel
+              key={mode.id}
+              control={
+                <Checkbox
+                  checked={locationTypes.includes(mode.id)}
+                  onChange={(e) => {
+                    const next = e.target.checked
+                      ? [...locationTypes, mode.id]
+                      : locationTypes.filter((m) => m !== mode.id);
+                    onLocationTypesChange(SERVICE_MODES.filter((m) => next.includes(m)));
+                  }}
+                  sx={{ color: COLORS.PRIMARY_PURPLE }}
+                />
+              }
+              label={mode.label}
+            />
+          ))}
+        </FormGroup>
       </FormControl>
 
       {/* Address Selection */}
@@ -235,7 +244,7 @@ const ServiceLocation = ({
       </Box>
 
       {/* Visiting Charge for User Location */}
-      {locationType === "at_customer" && (
+      {locationTypes.includes("at_customer") && (
         <Box sx={{ mb: 2 }}>
           <Typography variant="body2" sx={{ mb: 0.5, fontWeight: 500 }}>
             {english.visiting_charge_inr}
@@ -360,13 +369,14 @@ const ServiceLocation = ({
                 }
               }}
               placeholder={english.enter_visiting_charge}
+              helperText={english.visiting_charge_zero_hint}
             />
           )}
         </Box>
       )}
 
       {/* Service Radius */}
-      {locationType !== "virtual_call" && (
+      {locationTypes.length > 0 && !isOnlineOnly(locationTypes) && (
         <Box sx={{ mb: 3, px: 1 }}>
           <Typography variant="body2" sx={{ mb: 1, fontWeight: 500 }}>
             {english.service_radius_km}: {serviceRadius || 5}

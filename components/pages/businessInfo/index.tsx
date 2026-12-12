@@ -29,6 +29,7 @@ import {
   hoursForPreset,
   type BusinessForService,
   type FirstServiceChoices,
+  type FirstServiceLocation,
 } from "@/lib/providerSetup";
 import { UserRegisterSteps } from "@/types/resgistrationFlow";
 import { errorMessage } from "@/lib/http/errorMessage";
@@ -40,7 +41,7 @@ import SetupExtras, { type SetupExtrasValue } from "./components/SetupExtras";
 const DRAFT_KEY = "kq_setup_draft";
 const EMPTY_CHOICES: FirstServiceChoices = {
   serviceName: "",
-  location: "at_provider",
+  locations: ["at_provider"],
   priceMode: "quote",
   price: "",
   visitingCharge: "",
@@ -125,9 +126,19 @@ function BusinessInfoView() {
     try {
       const raw = sessionStorage.getItem(DRAFT_KEY);
       if (!raw) return;
-      const draft = JSON.parse(raw) as { extras?: SetupExtrasValue; choices?: FirstServiceChoices };
+      const draft = JSON.parse(raw) as {
+        extras?: SetupExtrasValue;
+        choices?: FirstServiceChoices & { location?: FirstServiceLocation };
+      };
       if (draft.extras) setExtras(draft.extras);
-      if (draft.choices) setChoices(draft.choices);
+      if (draft.choices) {
+        // A draft saved before work modes became a list has one `location`.
+        const { location, ...rest } = draft.choices;
+        setChoices({
+          ...rest,
+          locations: Array.isArray(rest.locations) ? rest.locations : location ? [location] : [],
+        });
+      }
     } catch {
       sessionStorage.removeItem(DRAFT_KEY);
     }
@@ -183,7 +194,7 @@ function BusinessInfoView() {
         await profileService.updateShowNumber(extras.showNumber);
       }
       if (skipService) {
-        finishAndGo("/dashboard");
+        finishAndGo("/dashboard?welcome=1");
         return;
       }
       if (!done.current.service) {
@@ -202,7 +213,8 @@ function BusinessInfoView() {
           return;
         }
       }
-      finishAndGo("/spr/servicesList?welcome=1");
+      // Setup finished and sent for review: the provider lands on their dashboard.
+      finishAndGo("/dashboard?welcome=1");
     } catch (err) {
       setError(errorMessage(err, "An unexpected error occurred"));
     } finally {

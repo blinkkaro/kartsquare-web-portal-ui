@@ -55,7 +55,6 @@ const AddServiceDrawer: React.FC<AddServiceDrawerProps> = ({
     subcategoriesLoading,
     addressesLoading,
     error: dataError,
-    setError: setDataError,
     refreshAddresses,
     setSubcategories,
   } = useServiceData(open, localCategoryIds, "");
@@ -78,8 +77,8 @@ const AddServiceDrawer: React.FC<AddServiceDrawerProps> = ({
     setHours,
     minutes,
     setMinutes,
-    locationType,
-    setLocationType,
+    locationTypes,
+    setLocationTypes,
     visitingCharge,
     setVisitingCharge,
     visitingChargeMode,
@@ -96,7 +95,6 @@ const AddServiceDrawer: React.FC<AddServiceDrawerProps> = ({
     setHaveSlots,
     pricingType,
     setPricingType,
-    isPriceRequired,
     setIsPriceRequired,
     priceCatalogFileNames,
     handleCatalogFileSelect,
@@ -119,7 +117,6 @@ const AddServiceDrawer: React.FC<AddServiceDrawerProps> = ({
     loading,
     uploadingImages,
     error: formError,
-    setError: setFormError,
     fieldErrors,
   } = useServiceForm({
     open,
@@ -196,10 +193,6 @@ const AddServiceDrawer: React.FC<AddServiceDrawerProps> = ({
   };
 
   const error = dataError || formError;
-  const setError = (err: string) => {
-    setDataError(err);
-    setFormError(err);
-  };
 
   return (
     <RightDrawer
@@ -424,8 +417,8 @@ const AddServiceDrawer: React.FC<AddServiceDrawerProps> = ({
               </Box>
             </Box>
             <ServiceLocation
-              locationType={locationType}
-              onLocationTypeChange={setLocationType}
+              locationTypes={locationTypes}
+              onLocationTypesChange={setLocationTypes}
               addresses={addresses}
               selectedAddressId={selectedAddressId}
               onAddressSelect={setSelectedAddressId}

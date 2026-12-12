@@ -18,6 +18,7 @@ import CustomerServicePricing from "@/components/common/CustomerServicePricing";
 import { review_type } from "@/services/providerDashboard/providerDashboard.interface";
 import { useProfile, useUpdateShowNumber } from "@/hooks/useProfile";
 import { SERVICE_FALLBACK_IMAGE } from "@/constants/media";
+import { serviceModes } from "@/lib/serviceLocation";
 import ServiceImageCarousel from "../../../ServiceImageCarousel";
 import { COLORS } from "../../../../constants/colors";
 import AddServiceDrawer from "../addService";
@@ -282,7 +283,7 @@ const ProviderServiceDetails = () => {
                     latitude: service.service_address?.latitude || 0,
                     longitude: service.service_address?.longitude || 0,
                   }}
-                  serviceAtLocation={service.service_at_location}
+                  serviceModes={serviceModes(service)}
                   visitingCharge={service.visiting_charge}
                   visitingChargeTiers={service.visiting_charge_tiers}
                   serviceRadius={service.service_radius}

@@ -149,7 +149,7 @@ export default function RegistrationGuard({ children }: { children: React.ReactN
 
       // If already completed but on onboarding paths, redirect to home
       if (isCompleted && isOnboardingPath) {
-        // The one-page setup has just finished and is already moving the provider to My services:
+        // The one-page setup has just finished and is already moving the provider to the dashboard:
         // leave that navigation alone instead of sending them home.
         if (pathname.startsWith("/businessInfo") && sessionStorage.getItem(SETUP_DONE_KEY)) return;
         router.replace("/");

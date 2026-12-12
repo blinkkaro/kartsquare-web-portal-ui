@@ -30,6 +30,8 @@ import {
   isBookingPlace,
   offersAtCustomer,
   offersAtProvider,
+  offersOnline,
+  serviceModes,
 } from "@/lib/serviceLocation";
 import type { BookingPlace } from "@/lib/serviceLocation";
 import type { BookingResponse } from "@/services/booking/bookingInterface";
@@ -98,7 +100,7 @@ const CustomerServiceBooking = () => {
 
   // Set initial location based on service availability
   React.useEffect(() => {
-    const place = defaultBookingPlace(service?.service_at_location);
+    const place = service ? defaultBookingPlace(serviceModes(service)) : undefined;
     if (place) setLocation(place);
   }, [service, setLocation]);
 
@@ -552,7 +554,7 @@ const CustomerServiceBooking = () => {
                       if (isBookingPlace(e.target.value)) setLocation(e.target.value);
                     }}
                   >
-                    {offersAtCustomer(service.service_at_location) && (
+                    {offersAtCustomer(serviceModes(service)) && (
                       <>
                         <FormControlLabel
                           value="at_customer"
@@ -733,7 +735,7 @@ const CustomerServiceBooking = () => {
                         )}
                       </>
                     )}
-                    {offersAtProvider(service.service_at_location) && (
+                    {offersAtProvider(serviceModes(service)) && (
                       <>
                         <FormControlLabel
                           value="at_provider"
@@ -826,6 +828,22 @@ const CustomerServiceBooking = () => {
                           </Box>
                         )}
                       </>
+                    )}
+                    {offersOnline(serviceModes(service)) && (
+                      <FormControlLabel
+                        value="virtual"
+                        control={<Radio sx={{ color: COLORS.PRIMARY_PURPLE }} />}
+                        label={
+                          <Box>
+                            <Typography variant="body1" fontWeight={600}>
+                              {english.work_mode_online}
+                            </Typography>
+                            <Typography variant="caption" color="text.secondary">
+                              {english.service_online_description}
+                            </Typography>
+                          </Box>
+                        }
+                      />
                     )}
                   </RadioGroup>
                 </FormControl>

@@ -14,8 +14,8 @@ interface Props {
 }
 
 const LOCATIONS: { id: FirstServiceLocation; label: string }[] = [
-  { id: "at_provider", label: "Customers come to me" },
-  { id: "at_customer", label: "I visit the customer" },
+  { id: "at_provider", label: "At my place (onsite)" },
+  { id: "at_customer", label: "At the customer's place" },
   { id: "virtual_call", label: "Online" },
 ];
 
@@ -46,20 +46,40 @@ const FirstServiceChoices: React.FC<Props> = ({ business, value, onChange }) => 
         as your business.
       </Typography>
 
-      <Typography sx={{ fontWeight: 600, mb: 1 }}>Where do you do this work?</Typography>
-      <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1, mb: 2 }}>
-        {LOCATIONS.map((l) => (
-          <Chip
-            key={l.id}
-            label={l.label}
-            color={value.location === l.id ? "primary" : "default"}
-            variant={value.location === l.id ? "filled" : "outlined"}
-            onClick={() => onChange({ ...value, location: l.id })}
-            sx={{ minHeight: 44 }}
-          />
-        ))}
+      <Typography id="work-mode-heading" sx={{ fontWeight: 600 }}>
+        Where do you do this work?
+      </Typography>
+      <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+        Choose all that apply.
+      </Typography>
+      <Box
+        role="group"
+        aria-labelledby="work-mode-heading"
+        sx={{ display: "flex", flexWrap: "wrap", gap: 1, mb: 2 }}
+      >
+        {LOCATIONS.map((l) => {
+          const selected = value.locations.includes(l.id);
+          return (
+            <Chip
+              key={l.id}
+              label={l.label}
+              color={selected ? "primary" : "default"}
+              variant={selected ? "filled" : "outlined"}
+              aria-pressed={selected}
+              onClick={() =>
+                onChange({
+                  ...value,
+                  locations: selected
+                    ? value.locations.filter((id) => id !== l.id)
+                    : [...value.locations, l.id],
+                })
+              }
+              sx={{ minHeight: 44 }}
+            />
+          );
+        })}
       </Box>
-      {value.location === "at_customer" && (
+      {value.locations.includes("at_customer") && (
         <TextField
           fullWidth
           label="Visiting charge"
@@ -67,7 +87,8 @@ const FirstServiceChoices: React.FC<Props> = ({ business, value, onChange }) => 
           onChange={(e) =>
             onChange({ ...value, visitingCharge: e.target.value.replace(/\D/g, "") })
           }
-          helperText="The fee to travel to the customer. You can add distance-based charges later."
+          placeholder="0"
+          helperText="The fee to travel to the customer. Enter 0 if you do not charge to visit. You can add distance-based charges later."
           slotProps={{
             input: { startAdornment: <InputAdornment position="start">₹</InputAdornment> },
             htmlInput: { inputMode: "numeric" },

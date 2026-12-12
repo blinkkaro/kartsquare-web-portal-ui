@@ -67,7 +67,7 @@ const business: BusinessForService = {
 };
 const quote = {
   serviceName: " Sharma Electricals ",
-  location: "at_provider" as const,
+  locations: ["at_provider" as const],
   priceMode: "quote" as const,
   price: "",
   visitingCharge: "",
@@ -92,7 +92,7 @@ describe("first service from the business", () => {
   it("fixed price and visiting charge are sent as whole numbers", () => {
     const r = buildFirstServiceRequest("u1", business, {
       serviceName: "Fan repair",
-      location: "at_customer",
+      locations: ["at_customer"],
       priceMode: "fixed",
       price: "499",
       visitingCharge: "100",
@@ -106,7 +106,7 @@ describe("first service from the business", () => {
     });
   });
   it("online services have no radius or visiting charge", () => {
-    const r = buildFirstServiceRequest("u1", business, { ...quote, location: "virtual_call" });
+    const r = buildFirstServiceRequest("u1", business, { ...quote, locations: ["virtual_call"] });
     expect(r.service_radius).toBe(5);
     expect("visiting_charge" in r).toBe(false);
   });
@@ -124,12 +124,29 @@ describe("first service from the business", () => {
     expect(firstServiceError(business, { ...quote, priceMode: "fixed", price: "0" })).toMatch(
       /price/i,
     );
-    expect(firstServiceError(business, { ...quote, location: "at_customer" })).toMatch(
+    expect(firstServiceError(business, { ...quote, locations: ["at_customer"] })).toMatch(
       /visiting charge/i,
     );
+    expect(firstServiceError(business, { ...quote, locations: [] })).toMatch(/where/i);
     expect(firstServiceError({ ...business, category: undefined }, quote)).toMatch(/category/);
     expect(firstServiceError({ ...business, business_images: [] }, quote)).toMatch(/photo/);
     expect(firstServiceError(business, { ...quote, serviceName: "  " })).toMatch(/name/);
+  });
+
+  it("a visiting charge of 0 is accepted and sent as 0", () => {
+    const c = { ...quote, locations: ["at_customer" as const], visitingCharge: "0" };
+    expect(firstServiceError(business, c)).toBeNull();
+    expect(buildFirstServiceRequest("u1", business, c).visiting_charge).toBe(0);
+  });
+  it("several work modes are sent as a list, with the main mode", () => {
+    const r = buildFirstServiceRequest("u1", business, {
+      ...quote,
+      locations: ["virtual_call", "at_provider", "at_customer"],
+      visitingCharge: "50",
+    });
+    expect(r.service_modes).toEqual(["at_customer", "at_provider", "virtual_call"]);
+    expect(r.service_at_location).toBe("at_customer");
+    expect(r.visiting_charge).toBe(50);
   });
 
   it("uses the business name as the description when an older account has none", () => {

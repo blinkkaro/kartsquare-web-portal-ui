@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Box, Grid, Typography, useTheme } from "@mui/material";
 import { Campaign } from "@mui/icons-material";
 import toast from "react-hot-toast";
@@ -32,6 +32,8 @@ function DashboardView() {
   const { t } = useTranslate();
   const isDark = theme.palette.mode === "dark";
   const role = useUserRole();
+  // Arriving from the setup (?welcome=1): the business is saved and waits for review.
+  const justSetUp = useSearchParams().get("welcome") === "1";
 
   const {
     providerDashboardData,
@@ -106,6 +108,7 @@ function DashboardView() {
           })
         }
         isTogglingAvailability={setAvailability.isPending}
+        justSetUp={justSetUp}
       />
     );
   }
