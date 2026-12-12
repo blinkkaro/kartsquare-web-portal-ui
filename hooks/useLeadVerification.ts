@@ -5,6 +5,18 @@ import { toast } from "react-hot-toast";
 import { freeLeadService } from "@/services/auth/freeLead.service";
 import { type IFreeLeadParams } from "@/services/auth/auth.interface";
 
+/** The backend sends one code per number per minute (lead_otp_cooldown). */
+export const LEAD_OTP_RESEND_SECONDS = 60;
+
+interface SentCode {
+  params: IFreeLeadParams;
+  leadId: string;
+  sentAt: number;
+}
+
+const sameNumber = (a: IFreeLeadParams, b: IFreeLeadParams) =>
+  a.whatsapp_number === b.whatsapp_number && a.whatsapp_country_code === b.whatsapp_country_code;
+
 interface ApiError {
   message?: string;
   response?: { data?: { message?: string }; status?: number };
@@ -15,6 +27,9 @@ export const useLeadVerification = (leadId?: string | null) => {
   const [verificationId, setVerificationId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [currentSourceType, setCurrentSourceType] = useState<string>("SERVICE_PROVIDER");
+  // The last number a code went to, so the code screen can show it, time the resend, and reopen
+  // for that number instead of asking the backend again inside its one-minute window (429).
+  const [sentCode, setSentCode] = useState<SentCode | null>(null);
   const router = useRouter();
 
   const getRoleFromSourceType = (sourceType: string) => {
@@ -34,6 +49,7 @@ export const useLeadVerification = (leadId?: string | null) => {
       const role = getRoleFromSourceType(variables.source_type);
 
       if (response.status !== "VERIFIED") {
+        setSentCode({ params: variables, leadId: response.bus_lead_id, sentAt: Date.now() });
         setVerificationId(response.bus_lead_id);
         setIsOtpOpen(true);
       } else {
@@ -44,7 +60,19 @@ export const useLeadVerification = (leadId?: string | null) => {
         }
       }
     },
-    onError: (err: ApiError) => {
+    onError: (err: ApiError, variables) => {
+      // A code already went to this number within the minute: go back to it, no error.
+      // (A resend refused while the code screen is open falls through and shows the message.)
+      if (
+        err.response?.status === 429 &&
+        !isOtpOpen &&
+        sentCode &&
+        sameNumber(sentCode.params, variables)
+      ) {
+        setVerificationId(sentCode.leadId);
+        setIsOtpOpen(true);
+        return;
+      }
       console.error("Check user error:", err);
       const errorMessage = err.response?.data?.message || err.message || "Something went wrong";
       setError(errorMessage);
@@ -86,7 +114,22 @@ export const useLeadVerification = (leadId?: string | null) => {
 
   const handleCheckUser = (params: IFreeLeadParams) => {
     setError(null);
+    const waitingOnCode =
+      sentCode &&
+      sameNumber(sentCode.params, params) &&
+      Date.now() - sentCode.sentAt < LEAD_OTP_RESEND_SECONDS * 1000;
+    if (waitingOnCode) {
+      setVerificationId(sentCode.leadId);
+      setIsOtpOpen(true);
+      return;
+    }
     checkUserMutation.mutate(params);
+  };
+
+  const handleResendOtp = () => {
+    if (!sentCode) return;
+    setError(null);
+    checkUserMutation.mutate(sentCode.params);
   };
 
   const handleVerifyOtp = (otp: string) => {
@@ -103,6 +146,12 @@ export const useLeadVerification = (leadId?: string | null) => {
 
   return {
     loading: checkUserMutation.isPending || verifyOtpMutation.isPending,
+    resending: checkUserMutation.isPending,
+    sentTo: sentCode
+      ? `${sentCode.params.whatsapp_country_code} ${sentCode.params.whatsapp_number}`
+      : null,
+    sentAt: sentCode?.sentAt ?? null,
+    handleResendOtp,
     isOtpOpen,
     error,
     handleCheckUser,

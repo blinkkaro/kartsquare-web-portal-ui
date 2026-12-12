@@ -1,4 +1,5 @@
 import React from "react";
+import { LockOutlined, Close } from "@mui/icons-material";
 import {
   Dialog,
   Box,
@@ -9,19 +10,20 @@ import {
   useTheme,
   IconButton,
 } from "@mui/material";
+import AppButton from "@/components/common/Button";
 import LogoLoader from "@/components/common/Loader/LogoLoader";
-import { LockOutlined, Close } from "@mui/icons-material";
-import type { TransitionProps } from "@mui/material/transitions";
 import { COLORS } from "@/constants/colors";
-
+import { formatTime } from "@/helper/helper";
+import { LEAD_OTP_RESEND_SECONDS } from "@/hooks/useLeadVerification";
 import { useTranslate } from "@/hooks/useTranslate";
+import type { TransitionProps } from "@mui/material/transitions";
 
 const PURPLE = COLORS.PRIMARY_PURPLE;
 const PURPLE_HOVER = COLORS.PURPLE_HOVER;
 
 const Transition = React.forwardRef(function Transition(
   props: TransitionProps & {
-    children: React.ReactElement<any, any>;
+    children: React.ReactElement;
   },
   ref: React.Ref<unknown>,
 ) {
@@ -33,19 +35,50 @@ interface VerificationModalProps {
   onClose: () => void;
   onVerify: (otp: string) => void;
   loading: boolean;
+  /** The number the code went to, e.g. "+91 9829012345". */
+  sentTo?: string | null;
+  /** When that code went out (ms): the resend unlocks LEAD_OTP_RESEND_SECONDS later. */
+  sentAt?: number | null;
+  resending?: boolean;
+  onResend?: () => void;
+  onChangeNumber?: () => void;
 }
+
+const secondsLeft = (sentAt?: number | null) =>
+  sentAt
+    ? Math.max(0, Math.ceil((sentAt + LEAD_OTP_RESEND_SECONDS * 1000 - Date.now()) / 1000))
+    : 0;
 
 const VerificationModal: React.FC<VerificationModalProps> = ({
   open,
   onClose,
   onVerify,
   loading,
+  sentTo,
+  sentAt,
+  resending = false,
+  onResend,
+  onChangeNumber,
 }) => {
   const theme = useTheme();
   const isDark = theme.palette.mode === "dark";
   const { t } = useTranslate();
   const [otp, setOtp] = React.useState("");
   const inputRef = React.useRef<HTMLInputElement>(null);
+  const [timeLeft, setTimeLeft] = React.useState(() => secondsLeft(sentAt));
+
+  // A new code makes the one typed for the old code useless.
+  React.useEffect(() => {
+    setOtp("");
+    setTimeLeft(secondsLeft(sentAt));
+  }, [sentAt]);
+
+  React.useEffect(() => {
+    if (!open) return;
+    setTimeLeft(secondsLeft(sentAt));
+    const timer = setInterval(() => setTimeLeft(secondsLeft(sentAt)), 1000);
+    return () => clearInterval(timer);
+  }, [open, sentAt]);
 
   React.useEffect(() => {
     if (open) {
@@ -61,6 +94,12 @@ const VerificationModal: React.FC<VerificationModalProps> = ({
       setOtp("");
       onClose();
     }
+  };
+
+  const handleChangeNumber = () => {
+    if (loading) return;
+    setOtp("");
+    onChangeNumber?.();
   };
 
   const handleVerify = () => {
@@ -124,19 +163,46 @@ const VerificationModal: React.FC<VerificationModalProps> = ({
           <LockOutlined sx={{ fontSize: 40, color: PURPLE }} />
         </Box>
 
-        <Typography
-          variant="h5"
-          sx={{ fontWeight: 700, color: "text.primary" }}
-        >
+        <Typography variant="h5" sx={{ fontWeight: 700, color: "text.primary" }}>
           {t("otp_verification")}
         </Typography>
 
-        <Typography
-          variant="body2"
-          sx={{ color: "text.secondary", mb: 2, px: 2 }}
-        >
-          {t("enter_otp_description")}
+        <Typography variant="body2" sx={{ color: "text.secondary", mb: sentTo ? 0 : 2, px: 2 }}>
+          {sentTo ? t("otpSentTo") : t("enter_otp_description")}
         </Typography>
+
+        {sentTo && (
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              flexWrap: "wrap",
+              gap: 1,
+              mb: 2,
+            }}
+          >
+            <Typography variant="body1" sx={{ fontWeight: 700, color: "text.primary" }}>
+              {sentTo}
+            </Typography>
+            {onChangeNumber && (
+              <Button
+                variant="text"
+                size="small"
+                onClick={handleChangeNumber}
+                disabled={loading}
+                sx={{
+                  textTransform: "none",
+                  fontWeight: 600,
+                  color: PURPLE,
+                  minWidth: 0,
+                }}
+              >
+                {t("changeNumber")}
+              </Button>
+            )}
+          </Box>
+        )}
 
         <TextField
           inputRef={inputRef}
@@ -211,13 +277,36 @@ const VerificationModal: React.FC<VerificationModalProps> = ({
               "&:hover": { bgcolor: PURPLE_HOVER },
             }}
           >
-            {loading ? (
-              <LogoLoader size={24} />
-            ) : (
-              t("verify")
-            )}
+            {loading ? <LogoLoader size={24} /> : t("verify")}
           </Button>
         </Box>
+
+        {onResend && (
+          <Box sx={{ display: "flex", justifyContent: "center", mt: 1 }}>
+            {timeLeft > 0 ? (
+              <Typography variant="body2" sx={{ color: "text.secondary" }}>
+                {t("resendOtpIn")}{" "}
+                <Box component="span" sx={{ fontWeight: 600, color: "text.primary" }}>
+                  {formatTime(timeLeft)}
+                </Box>
+              </Typography>
+            ) : (
+              <AppButton
+                variant="text"
+                onClick={onResend}
+                isLoading={resending}
+                disabled={loading && !resending}
+                sx={{
+                  textTransform: "none",
+                  fontWeight: 600,
+                  color: PURPLE,
+                }}
+              >
+                {t("resend_otp")}
+              </AppButton>
+            )}
+          </Box>
+        )}
       </Box>
     </Dialog>
   );

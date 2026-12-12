@@ -7,6 +7,9 @@ import { english } from "./en";
 
 // Define translation keys (example)
 export type TranslationKey =
+  | "otpSentTo"
+  | "changeNumber"
+  | "resendOtpIn"
   | "booking_update_failed"
   | "start_job_otp_title"
   | "start_job_otp_description"

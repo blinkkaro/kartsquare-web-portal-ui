@@ -51,8 +51,25 @@ const LeadCaptureForm: React.FC<LeadCaptureFormProps> = ({ sx }) => {
   const isDark = theme.palette.mode === "dark";
   // Kartsquare lists service providers only (two roles: customer and provider), so this is the one business type.
   const [role, setRole] = React.useState<"SERVICE_PROVIDER">("SERVICE_PROVIDER");
-  const { loading, isOtpOpen, error, handleCheckUser, handleVerifyOtp, closeOtpModal } =
-    useLeadVerification();
+  const {
+    loading,
+    resending,
+    isOtpOpen,
+    error,
+    sentTo,
+    sentAt,
+    handleCheckUser,
+    handleVerifyOtp,
+    handleResendOtp,
+    closeOtpModal,
+  } = useLeadVerification();
+  const phoneInputRef = React.useRef<HTMLInputElement>(null);
+
+  // Back to the number field with the typed number kept, so a typo is fixed in place.
+  const handleChangeNumber = () => {
+    closeOtpModal();
+    setTimeout(() => phoneInputRef.current?.focus(), 300);
+  };
 
   const { control, handleSubmit } = useForm<HeroFormData>({
     resolver: yupResolver(heroSchema(t)),
@@ -187,6 +204,7 @@ const LeadCaptureForm: React.FC<LeadCaptureFormProps> = ({ sx }) => {
                 variant="standard"
                 type="tel"
                 inputMode="numeric"
+                inputRef={phoneInputRef}
                 inputProps={{ maxLength: 16 }}
                 InputProps={{
                   disableUnderline: true,
@@ -415,6 +433,11 @@ const LeadCaptureForm: React.FC<LeadCaptureFormProps> = ({ sx }) => {
         onClose={closeOtpModal}
         onVerify={handleVerifyOtp}
         loading={loading}
+        sentTo={sentTo}
+        sentAt={sentAt}
+        resending={resending}
+        onResend={handleResendOtp}
+        onChangeNumber={handleChangeNumber}
       />
     </Box>
   );
