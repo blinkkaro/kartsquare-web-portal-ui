@@ -56,6 +56,7 @@ export interface RegisterData {
   birth_date: string;
   whatsapp_number?: string;
   whatsapp_country_code?: string;
+  terms_accepted?: boolean;
 }
 export interface preferences {
   /** Icon key used by the mobile app, e.g. "home_services". */

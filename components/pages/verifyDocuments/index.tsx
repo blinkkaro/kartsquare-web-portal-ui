@@ -89,7 +89,7 @@ function VerifyDocumentsView() {
   const handleBack = () => handleLogout({ redirectTo: "/business-listing" });
 
   type ImageField = "frontImage" | "backImage" | "profilePic" | "policeVerification";
-  const handleImageSelect = (field: ImageField, file: File) => {
+  const handleImageSelect = (field: ImageField, file: File | undefined) => {
     setValue(field, file, { shouldValidate: true });
   };
 

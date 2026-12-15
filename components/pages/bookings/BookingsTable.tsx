@@ -12,12 +12,12 @@ import {
   useTheme,
 } from "@mui/material";
 import { CheckCircle, Cancel as CancelIcon } from "@mui/icons-material";
-import dayjs from "dayjs";
 import { SERVICE_FALLBACK_IMAGE } from "@/constants/media";
 import { BookingStatus, type UserBooking } from "@/services/booking/bookingInterface";
 import { BOOKING_STATUS_COLOR } from "@/constants/bookingStatus";
 import { COLORS } from "@/constants/colors";
 import { english } from "@/features/i18n/en";
+import { bookingTimeRange, inIst } from "@/lib/istTime";
 import BookingActionButtons from "./BookingActionButtons";
 
 interface BookingsTableProps {
@@ -101,11 +101,14 @@ const BookingsTable: React.FC<BookingsTableProps> = ({ bookings, onViewDetails }
               <TableCell sx={cellStyle}>
                 <Box>
                   <Typography variant="body2" fontWeight={500}>
-                    {dayjs(booking.booking_at).format("MMM DD, YYYY")}
+                    {inIst(booking.booking_at).format("MMM DD, YYYY")}
                   </Typography>
                   <Typography variant="caption" color="text.secondary">
-                    {dayjs(booking.booking_at).format("h:mm a")} -{" "}
-                    {dayjs(booking.booking_at).add(2, "hour").format("h:mm a")}
+                    {bookingTimeRange(
+                      booking.booking_at,
+                      booking.service_duration,
+                      booking.has_service_duration,
+                    )}
                   </Typography>
                 </Box>
               </TableCell>

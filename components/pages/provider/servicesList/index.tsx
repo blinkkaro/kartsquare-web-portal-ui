@@ -1,14 +1,16 @@
 "use client";
 import React, { useMemo, useState } from "react";
-import { Box } from "@mui/material";
+import { useSearchParams } from "next/navigation";
+import { Alert, Box } from "@mui/material";
 import { useQueryClient } from "@tanstack/react-query";
+import { useUserRole } from "@/hooks/useUserRole";
 import MainLayout from "@/app/mainLayout";
 import PullToRefresh from "@/components/common/PullToRefresh";
 import { useCategories } from "@/hooks/useCategories";
 import { useDebounce } from "@/hooks/useDebounce";
 import { useProviderServicesList, useServicesList } from "@/hooks/useServicesList";
 import { useTranslate } from "@/hooks/useTranslate";
-import { getUserRole, UserRole } from "@/utils/auth";
+import { UserRole } from "@/utils/auth";
 import AddServiceDrawer from "../addService";
 import ProviderCategoriesBar from "./ProviderCategoriesBar";
 import ProviderServicesGrid from "./ProviderServicesGrid";
@@ -25,7 +27,7 @@ const LIMIT = 12;
 const ProviderServicesList = () => {
   const { t } = useTranslate();
   const queryClient = useQueryClient();
-  const isProvider = getUserRole() === UserRole.SERVICE_PROVIDER;
+  const isProvider = useUserRole() === UserRole.SERVICE_PROVIDER;
 
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [searchInput, setSearchInput] = useState("");
@@ -33,6 +35,8 @@ const ProviderServicesList = () => {
   const search = useDebounce(searchInput.trim(), 300);
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [page, setPage] = useState(1);
+  // Arriving from the setup (?welcome=1): the first service already exists, so just say what happens next.
+  const welcome = useSearchParams().get("welcome") === "1" && isProvider;
   const [addServiceDrawerOpen, setAddServiceDrawerOpen] = useState(false);
 
   const { data: categories = [], isLoading: categoriesLoading } = useCategories();
@@ -121,6 +125,13 @@ const ProviderServicesList = () => {
               setPage(1);
             }}
           />
+        )}
+
+        {welcome && (
+          <Alert severity="success" sx={{ mb: 2 }}>
+            Your business and first service are saved. Our team reviews every new provider before
+            they show in search, so you will not appear there yet. You can keep editing meanwhile.
+          </Alert>
         )}
 
         <PullToRefresh onRefresh={servicesQuery.refetch} disabled={addServiceDrawerOpen}>

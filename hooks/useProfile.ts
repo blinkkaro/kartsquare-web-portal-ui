@@ -1,19 +1,17 @@
-import { authService } from "@/services/auth/auth.service";
-import { profileService } from "@/services/profile/pofileService";
-import {
-  useInfiniteQuery,
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from "@tanstack/react-query";
-import { useLogout } from "@/hooks/useLogout";
-import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { updateUser } from "@/features/ui/authSlice";
 import { secureStorage } from "@/helper/SecureStorage";
-import { providerPostsInterface } from "@/services/profile/profileInterface";
-import { User } from "@/services/auth/auth.interface";
-import { CreatePostParams } from "@/services/post/postInterfaces";
+import { useLogout } from "@/hooks/useLogout";
 import { postServices } from "@/services/post/postServices";
+import { profileService } from "@/services/profile/pofileService";
+import { useAppDispatch } from "@/store/hooks";
+import type { User } from "@/services/auth/auth.interface";
+import type { CreatePostParams } from "@/services/post/postInterfaces";
+import type { profileInterface, providerPostsInterface } from "@/services/profile/profileInterface";
+
+/** The profile API and the stored user share their fields but are typed separately. */
+const toUserPatch = (profile: profileInterface): Partial<User> =>
+  profile as unknown as Partial<User>;
 
 export const useProfile = () => {
   const token = secureStorage.getItem("token");
@@ -23,7 +21,7 @@ export const useProfile = () => {
     queryKey: ["profile"],
     queryFn: async () => {
       const profile = await profileService.getUserProfile();
-      dispatch(updateUser(profile as any));
+      dispatch(updateUser(toUserPatch(profile)));
       return profile;
     },
     enabled: !!token,
@@ -40,7 +38,8 @@ export const useUpdateProfile = () => {
       first_name: string;
       last_name: string;
       bio?: string;
-      profile_pic?: File | string;
+      /** null removes the photo. */
+      profile_pic?: File | string | null;
       username?: string;
     }) =>
       profileService.updateUserProfile(
@@ -56,9 +55,9 @@ export const useUpdateProfile = () => {
       queryClient.invalidateQueries({ queryKey: ["profile"] });
 
       // Update Redux state with the updated profile
-      dispatch(updateUser(updatedProfile as any));
+      dispatch(updateUser(toUserPatch(updatedProfile)));
     },
-    onError: (error: any) => {
+    onError: (error: unknown) => {
       throw error;
     },
   });
@@ -72,7 +71,7 @@ export const useDeleteProfile = () => {
     onSuccess: () => {
       handleLogout();
     },
-    onError: (error: any) => {
+    onError: (error: unknown) => {
       throw error;
     },
   });
@@ -83,16 +82,15 @@ export const useUpdateShowNumber = () => {
   const dispatch = useAppDispatch();
 
   return useMutation({
-    mutationFn: (show_number: boolean) =>
-      profileService.updateShowNumber(show_number),
+    mutationFn: (show_number: boolean) => profileService.updateShowNumber(show_number),
     onSuccess: (updatedProfile) => {
       // Invalidate React Query cache
       queryClient.invalidateQueries({ queryKey: ["profile"] });
 
       // Update Redux state with the updated profile
-      dispatch(updateUser(updatedProfile as any));
+      dispatch(updateUser(toUserPatch(updatedProfile)));
     },
-    onError: (error: any) => {
+    onError: (error: unknown) => {
       throw error;
     },
   });
@@ -103,11 +101,9 @@ export const usePosts = (isOpen: boolean) => {
   const userId = user.id;
   return useInfiniteQuery({
     queryKey: ["providerPosts"],
-    queryFn: ({ pageParam = 1 }) =>
-      profileService.getProviderPosts(userId, pageParam, 12),
-    getNextPageParam: (lastPage: providerPostsInterface, allPages) => {
-      const morePagesExist =
-        lastPage?.pagination?.currentPage < lastPage?.pagination?.totalPages;
+    queryFn: ({ pageParam = 1 }) => profileService.getProviderPosts(userId, pageParam, 12),
+    getNextPageParam: (lastPage: providerPostsInterface) => {
+      const morePagesExist = lastPage?.pagination?.currentPage < lastPage?.pagination?.totalPages;
       return morePagesExist ? lastPage.pagination.currentPage + 1 : undefined;
     },
     initialPageParam: 1,
@@ -120,11 +116,9 @@ export const useReels = (isOpen: boolean) => {
   const userId = user.id;
   return useInfiniteQuery({
     queryKey: ["providerReels"],
-    queryFn: ({ pageParam = 1 }) =>
-      profileService.getProviderReels(userId, pageParam, 12),
-    getNextPageParam: (lastPage: providerPostsInterface, allPages) => {
-      const morePagesExist =
-        lastPage?.pagination?.currentPage < lastPage?.pagination?.totalPages;
+    queryFn: ({ pageParam = 1 }) => profileService.getProviderReels(userId, pageParam, 12),
+    getNextPageParam: (lastPage: providerPostsInterface) => {
+      const morePagesExist = lastPage?.pagination?.currentPage < lastPage?.pagination?.totalPages;
       return morePagesExist ? lastPage.pagination.currentPage + 1 : undefined;
     },
     initialPageParam: 1,
@@ -143,7 +137,7 @@ export const useCreatePost = () => {
       queryClient.invalidateQueries({ queryKey: ["providerPosts"] });
       queryClient.invalidateQueries({ queryKey: ["providerReels"] });
     },
-    onError: (error: any) => {
+    onError: (error: unknown) => {
       throw error;
     },
   });

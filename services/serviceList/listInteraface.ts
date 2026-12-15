@@ -39,6 +39,9 @@ export interface Service {
   price: number | null;
   currency: string;
   service_at_location: BookingLocationType;
+  /** Every work mode offered; null on services saved before modes existed (read service_at_location). */
+  service_modes?: string[] | null;
+  /** 0 = no visiting charge; null = not set. */
   visiting_charge: number | null;
   /** Distance-based charges; null = one charge for any distance. Last row upto_km is null. */
   visiting_charge_tiers?: VisitingChargeTier[] | null;
@@ -91,7 +94,7 @@ export interface Service {
   og_title?: string;
   og_description?: string;
   og_image?: string;
-  structured_data?: any;
+  structured_data?: unknown;
 }
 
 export interface ServiceListResponse {
@@ -167,6 +170,8 @@ export interface ServiceCreateRequest {
   price?: number;
   currency: string;
   service_at_location: "at_customer" | "at_provider" | "BOTH" | "virtual_call";
+  /** Every work mode offered; the API sets service_at_location to the main one. */
+  service_modes?: ("at_customer" | "at_provider" | "virtual_call")[];
   visiting_charge?: number;
   visiting_charge_tiers?: VisitingChargeTier[] | null;
   service_provider_address_id: string;

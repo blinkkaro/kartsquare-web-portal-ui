@@ -1,4 +1,4 @@
-import React, { useRef, useState, useCallback, ReactNode } from "react";
+import React, { useRef, useState, useCallback, type ReactNode } from "react";
 import { Box, Typography, Modal, IconButton } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import {
@@ -8,13 +8,15 @@ import {
   Cameraswitch as FlipCameraIcon,
   RadioButtonChecked,
 } from "@mui/icons-material";
+import { MAX_IMAGE_BYTES, checkImageFiles } from "@/lib/media/imageFile";
 import { useTranslate } from "@/hooks/useTranslate";
 import { COLORS } from "@/constants/colors";
 import Button from "@/components/common/Button";
 
 interface ImageUploadProps {
   label: string;
-  onImageSelect: (file: File) => void;
+  /** Called with undefined when the photo is removed. */
+  onImageSelect: (file: File | undefined) => void;
   error?: string;
   previewUrl?: string | null;
   icon?: ReactNode;
@@ -24,17 +26,13 @@ interface ImageUploadProps {
 const UploadCard = styled(Box, {
   shouldForwardProp: (prop) => prop !== "isDragActive",
 })<{ isDragActive?: boolean }>(({ theme, isDragActive }) => ({
-  border: `1px solid ${
-    isDragActive ? COLORS.PRIMARY_PURPLE : theme.palette.divider
-  }`,
+  border: `1px solid ${isDragActive ? COLORS.PRIMARY_PURPLE : theme.palette.divider}`,
   borderRadius: "16px",
   padding: theme.spacing(1.5), // Reduced padding
   [theme.breakpoints.up("sm")]: {
     padding: theme.spacing(3),
   },
-  backgroundColor: isDragActive
-    ? COLORS.PURPLE_ALPHA_04
-    : theme.palette.background.paper,
+  backgroundColor: isDragActive ? COLORS.PURPLE_ALPHA_04 : theme.palette.background.paper,
   display: "flex",
   flexDirection: "column",
   alignItems: "center",
@@ -97,7 +95,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
   error,
   previewUrl,
   icon,
-  description = "Jpeg, png, pdf file with max size of 5mb.",
+  description = "JPG, PNG or GIF photo, up to 25 MB.",
 }) => {
   const { t } = useTranslate();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -105,30 +103,35 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [isCameraOpen, setIsCameraOpen] = useState(false);
   const [stream, setStream] = useState<MediaStream | null>(null);
-  const [facingMode, setFacingMode] = useState<"user" | "environment">(
-    "environment"
-  );
+  const [facingMode, setFacingMode] = useState<"user" | "environment">("environment");
   const [isDragActive, setIsDragActive] = useState(false);
 
   const [internalError, setInternalError] = useState<string | null>(null);
-  const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
 
-  const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setInternalError(null);
-    const file = event.target.files?.[0];
-    if (file) {
-      if (!file.type.match(/image\/(jpeg|jpg|png|gif)/)) {
-        setInternalError(t("invalidImageFormat"));
-        event.target.value = "";
-        return;
-      }
-      if (file.size > MAX_FILE_SIZE) {
-        setInternalError(t("imageSizeTooLarge"));
-        event.target.value = "";
-        return;
-      }
-      onImageSelect(file);
+  // Checks type and size, then the file's first bytes, so a renamed text file or an SVG is refused here.
+  const acceptFile = async (file: File): Promise<boolean> => {
+    if (!file.type.match(/image\/(jpeg|jpg|png|gif)/)) {
+      setInternalError(t("invalidImageFormat"));
+      return false;
     }
+    if (file.size > MAX_IMAGE_BYTES) {
+      setInternalError(t("imageSizeTooLarge"));
+      return false;
+    }
+    const [problem] = (await checkImageFiles([file])).problems;
+    if (problem) {
+      setInternalError(problem);
+      return false;
+    }
+    onImageSelect(file);
+    return true;
+  };
+
+  const handleFileSelect = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    setInternalError(null);
+    const input = event.target;
+    const file = input.files?.[0];
+    if (file && !(await acceptFile(file))) input.value = "";
   };
 
   const handleDragOver = (event: React.DragEvent) => {
@@ -146,17 +149,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
     setIsDragActive(false);
     setInternalError(null);
     const file = event.dataTransfer.files?.[0];
-    if (file) {
-      if (!file.type.match(/image\/(jpeg|jpg|png|gif)/)) {
-        setInternalError(t("invalidImageFormat"));
-        return;
-      }
-      if (file.size > MAX_FILE_SIZE) {
-        setInternalError(t("imageSizeTooLarge"));
-        return;
-      }
-      onImageSelect(file);
-    }
+    if (file) void acceptFile(file);
   };
 
   const startCamera = async (e?: React.MouseEvent) => {
@@ -227,9 +220,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
   };
 
   return (
-    <Box
-      sx={{ mb: 0, height: "100%", display: "flex", flexDirection: "column" }}
-    >
+    <Box sx={{ mb: 0, height: "100%", display: "flex", flexDirection: "column" }}>
       {!previewUrl ? (
         <UploadCard
           isDragActive={isDragActive}
@@ -330,7 +321,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
             <Typography variant="subtitle1" fontWeight={600}>
               {label}
             </Typography>
-            <IconButton onClick={() => onImageSelect(undefined as any)}>
+            <IconButton aria-label={`Remove ${label}`} onClick={() => onImageSelect(undefined)}>
               <CloseIcon />
             </IconButton>
           </Box>
@@ -339,20 +330,12 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
       )}
 
       {(error || internalError) && (
-        <Typography
-          variant="caption"
-          color="error"
-          sx={{ mt: 0.5, display: "block" }}
-        >
+        <Typography variant="caption" color="error" sx={{ mt: 0.5, display: "block" }}>
           {error || internalError}
         </Typography>
       )}
 
-      <Modal
-        open={isCameraOpen}
-        onClose={stopCamera}
-        aria-labelledby="camera-modal"
-      >
+      <Modal open={isCameraOpen} onClose={stopCamera} aria-labelledby="camera-modal">
         <Box
           sx={{
             position: "absolute",
@@ -401,10 +384,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
               <CloseIcon />
             </IconButton>
 
-            <IconButton
-              onClick={capturePhoto}
-              sx={{ color: COLORS.WHITE, p: 0 }}
-            >
+            <IconButton onClick={capturePhoto} sx={{ color: COLORS.WHITE, p: 0 }}>
               <RadioButtonChecked sx={{ fontSize: 64, color: COLORS.WHITE }} />
             </IconButton>
 

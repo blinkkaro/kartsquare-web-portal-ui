@@ -1,13 +1,13 @@
 export enum UserRegisterSteps {
   // Common user steps
   ANONYMOUS = 0,
-  REGISTERED = 1,               // Account created
-  EMAIL_VERIFIED = 2,           // Email verified
-  BUSINESS_INFO = 3,            // Business / Profile info
-  DOCUMENT_VERIFIED = 4,        // KYC / Documents verified
-  SCHEDULE_ADDED = 5,           // Availability / schedule
-  PREFERENCES_ADDED = 6,        // Preferences
-  COMPLETED = 7,                // User onboarding complete
+  REGISTERED = 1, // Account created
+  EMAIL_VERIFIED = 2, // Email verified
+  BUSINESS_INFO = 3, // Business / Profile info
+  DOCUMENT_VERIFIED = 4, // KYC / Documents verified
+  SCHEDULE_ADDED = 5, // Availability / schedule
+  PREFERENCES_ADDED = 6, // Preferences
+  COMPLETED = 7, // User onboarding complete
 
   // Supplier-specific (starts AFTER normal completion)
   // SUPPLIER_PROFILE_COMPLETED = 8,
@@ -16,9 +16,9 @@ export enum UserRegisterSteps {
   SUPPLIER_KYC_SUBMITTED = 9,
 }
 
-import { AppUserType } from "@/services/auth/auth.interface";
+import { type AppUserType } from "@/services/auth/auth.interface";
 
-export type RegistrationStackParamList = {
+export interface RegistrationStackParamList {
   Register: undefined;
   VerifyEmail: undefined;
   BusinessInfo: undefined;
@@ -26,11 +26,9 @@ export type RegistrationStackParamList = {
   ScheduleScreen: undefined;
   SetPreferences: undefined;
   SupplierOnboarding: undefined;
-};
+}
 
-type UserFlowMap = Partial<
-  Record<UserRegisterSteps, keyof RegistrationStackParamList>
->;
+type UserFlowMap = Partial<Record<UserRegisterSteps, keyof RegistrationStackParamList>>;
 
 export const registrationStepMap: Record<AppUserType, UserFlowMap> = {
   CUSTOMER: {
@@ -42,7 +40,9 @@ export const registrationStepMap: Record<AppUserType, UserFlowMap> = {
   SERVICE_PROVIDER: {
     [UserRegisterSteps.REGISTERED]: "VerifyEmail",
     [UserRegisterSteps.EMAIL_VERIFIED]: "BusinessInfo",
-    [UserRegisterSteps.BUSINESS_INFO]: "ScheduleScreen",
+    // Business saved: step 3 (service, hours and page) is the second half of the same /businessInfo page.
+    [UserRegisterSteps.BUSINESS_INFO]: "BusinessInfo",
+    // Older accounts that stopped after documents still finish on the schedule screen.
     [UserRegisterSteps.DOCUMENT_VERIFIED]: "ScheduleScreen",
     [UserRegisterSteps.SCHEDULE_ADDED]: undefined,
   },
@@ -68,9 +68,7 @@ export const registrationStepMap: Record<AppUserType, UserFlowMap> = {
 /**
  * Maps registration screen names to their corresponding route paths
  */
-export const getPathForScreen = (
-  screen: keyof RegistrationStackParamList | undefined,
-): string => {
+export const getPathForScreen = (screen: keyof RegistrationStackParamList | undefined): string => {
   if (!screen) return "/";
 
   const screenToPathMap: Record<keyof RegistrationStackParamList, string> = {

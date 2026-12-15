@@ -11,16 +11,17 @@ import {
   IconButton,
   Slide,
 } from "@mui/material";
-import { TransitionProps } from "@mui/material/transitions";
+import { type TransitionProps } from "@mui/material/transitions";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
+import { Close, RequestQuote } from "@mui/icons-material";
 import Input from "@/components/common/Input";
 import Button from "@/components/common/Button";
 import { COLORS } from "@/constants/colors";
 import { useTranslate } from "@/hooks/useTranslate";
-import { Close, RequestQuote } from "@mui/icons-material";
-import { TranslationKey } from "@/features/i18n/TranslationContext";
+import { errorMessage } from "@/lib/http/errorMessage";
+import { type TranslationKey } from "@/features/i18n/TranslationContext";
 import { countries } from "@/data/countries";
 import SuccessModel from "@/components/common/SuccessModel";
 import { secureStorage } from "@/helper/SecureStorage";
@@ -28,7 +29,7 @@ import LeadService from "@/services/leads/lead.service";
 
 const Transition = React.forwardRef(function Transition(
   props: TransitionProps & {
-    children: React.ReactElement<any, any>;
+    children: React.ReactElement;
   },
   ref: React.Ref<unknown>,
 ) {
@@ -37,16 +38,8 @@ const Transition = React.forwardRef(function Transition(
 
 const schema = (t: (key: TranslationKey) => string) =>
   yup.object().shape({
-    first_name: yup
-      .string()
-      .trim()
-      .max(100, t("valNameMax"))
-      .required(t("firstNameRequired")),
-    last_name: yup
-      .string()
-      .trim()
-      .max(100, t("valNameMax"))
-      .required(t("lastNameRequired")),
+    first_name: yup.string().trim().max(100, t("valNameMax")).required(t("firstNameRequired")),
+    last_name: yup.string().trim().max(100, t("valNameMax")).required(t("lastNameRequired")),
     email: yup
       .string()
       .trim()
@@ -69,14 +62,14 @@ const schema = (t: (key: TranslationKey) => string) =>
     country_code: yup.string().trim().required(t("countryCodeRequired")),
   });
 
-type ContactFormValues = {
+interface ContactFormValues {
   first_name: string;
   last_name: string;
   phone_number: string;
   email: string;
   message: string;
   country_code: string;
-};
+}
 
 interface GetQuoteModalProps {
   open: boolean;
@@ -103,7 +96,6 @@ const GetQuoteModal: React.FC<GetQuoteModalProps> = ({
     control,
     handleSubmit,
     reset,
-    watch,
     formState: { isSubmitting },
   } = useForm<ContactFormValues>({
     resolver: yupResolver(schema(t)),
@@ -113,16 +105,9 @@ const GetQuoteModal: React.FC<GetQuoteModalProps> = ({
       country_code: "+91",
       phone_number: "",
       email: "",
-      message: serviceName
-        ? `Hi, I am interested in getting a quote for: ${serviceName}`
-        : "",
+      message: serviceName ? `Hi, I am interested in getting a quote for: ${serviceName}` : "",
     },
   });
-
-  const selectedCountryCode = watch("country_code");
-  const selectedCountry = countries.find(
-    (c) => c.phone_code === selectedCountryCode,
-  );
 
   // Auto-fill form with user details if available
   React.useEffect(() => {
@@ -134,9 +119,7 @@ const GetQuoteModal: React.FC<GetQuoteModalProps> = ({
         email: userDetails.email || "",
         phone_number: userDetails.phone_number || "",
         country_code: userDetails.country_code || "+91",
-        message: serviceName
-          ? `Hi, I am interested in getting a quote for: ${serviceName}`
-          : "",
+        message: serviceName ? `Hi, I am interested in getting a quote for: ${serviceName}` : "",
       });
     }
   }, [reset, serviceName, open]);
@@ -145,7 +128,6 @@ const GetQuoteModal: React.FC<GetQuoteModalProps> = ({
     try {
       setError(null);
       if (providerId) {
-
         await LeadService.createLead({
           ...data,
           provider_id: providerId,
@@ -156,8 +138,7 @@ const GetQuoteModal: React.FC<GetQuoteModalProps> = ({
         setError("Provider ID is missing. Please try again later.");
       }
     } catch (err) {
-      console.error("Error submitting lead:", err);
-      setError("Failed to send message. Please try again.");
+      setError(errorMessage(err, "Failed to send message. Please try again."));
     }
   };
 
@@ -166,12 +147,8 @@ const GetQuoteModal: React.FC<GetQuoteModalProps> = ({
     onClose();
   };
 
-  const textPrimary = isDark
-    ? COLORS.TEXT.PRIMARY_DARK
-    : COLORS.TEXT.PRIMARY_LIGHT;
-  const textSecondary = isDark
-    ? COLORS.TEXT.SECONDARY_DARK
-    : COLORS.TEXT.SECONDARY_LIGHT;
+  const textPrimary = isDark ? COLORS.TEXT.PRIMARY_DARK : COLORS.TEXT.PRIMARY_LIGHT;
+  const textSecondary = isDark ? COLORS.TEXT.SECONDARY_DARK : COLORS.TEXT.SECONDARY_LIGHT;
 
   return (
     <>
@@ -263,12 +240,7 @@ const GetQuoteModal: React.FC<GetQuoteModalProps> = ({
               />
             </Grid>
             <Grid size={{ xs: 12, sm: 6 }}>
-              <Input
-                name="last_name"
-                control={control}
-                label={t("last_name")}
-                placeholder="Doe"
-              />
+              <Input name="last_name" control={control} label={t("last_name")} placeholder="Doe" />
             </Grid>
             <Grid size={{ xs: 12, sm: 6 }}>
               <Input
@@ -281,17 +253,10 @@ const GetQuoteModal: React.FC<GetQuoteModalProps> = ({
             </Grid>
             <Grid size={{ xs: 12, sm: 6 }}>
               <Box sx={{ display: "flex", gap: 1 }}>
-                <Input
-                  name="country_code"
-                  control={control}
-                  select
-                  sx={{ width: "95px" }}
-                >
+                <Input name="country_code" control={control} select sx={{ width: "95px" }}>
                   {countries.map((option) => (
                     <MenuItem key={option.code} value={option.phone_code}>
-                      <Box
-                        sx={{ display: "flex", gap: 1, alignItems: "center" }}
-                      >
+                      <Box sx={{ display: "flex", gap: 1, alignItems: "center" }}>
                         <span>{option.flag}</span>
                         <span>{option.phone_code}</span>
                       </Box>
@@ -319,11 +284,7 @@ const GetQuoteModal: React.FC<GetQuoteModalProps> = ({
             </Grid>
             {error && (
               <Grid size={12}>
-                <Typography
-                  variant="caption"
-                  color="error"
-                  sx={{ fontWeight: 600 }}
-                >
+                <Typography variant="caption" color="error" sx={{ fontWeight: 600 }}>
                   {error}
                 </Typography>
               </Grid>

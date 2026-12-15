@@ -1,16 +1,9 @@
 "use client";
 import React from "react";
-import {
-  Box,
-  Typography,
-  TextField,
-  Autocomplete,
-  Chip,
-  createFilterOptions,
-} from "@mui/material";
+import { Box, Typography, TextField, Autocomplete, Chip, createFilterOptions } from "@mui/material";
 import { COLORS } from "@/constants/colors";
-import { Category } from "@/services/serviceList/listInteraface";
-import { Subcategory } from "@/services/subcategory/subcategoryInterface";
+import { type Category } from "@/services/serviceList/listInteraface";
+import { type Subcategory } from "@/services/subcategory/subcategoryInterface";
 import { english } from "@/features/i18n/en";
 
 const MAX_CATEGORIES = 3;
@@ -46,24 +39,20 @@ const ServiceBasicInfo = ({
   onDescriptionChange,
 }: ServiceBasicInfoProps) => {
   const filterCategoryOptions = createFilterOptions<Category>({
-    matchFrom: 'any',
+    matchFrom: "any",
     stringify: (option) => option.name + " " + (option.description || ""),
   });
 
   const filterSubcategoryOptions = createFilterOptions<Subcategory>({
-    matchFrom: 'any',
+    matchFrom: "any",
     stringify: (option) => option.name + " " + (option.description || ""),
   });
 
   // Get the selected Category objects from their IDs
-  const selectedCategories = categories.filter((cat) =>
-    categoryIds.includes(cat.id)
-  );
+  const selectedCategories = categories.filter((cat) => categoryIds.includes(cat.id));
 
   // Get the selected Subcategory objects from their IDs
-  const selectedSubcategories = subcategories.filter((sub) =>
-    subcategoryIds.includes(sub.id)
-  );
+  const selectedSubcategories = subcategories.filter((sub) => subcategoryIds.includes(sub.id));
 
   return (
     <>
@@ -89,35 +78,35 @@ const ServiceBasicInfo = ({
           loading={categoriesLoading}
           limitTags={3}
           disableCloseOnSelect
-          getOptionDisabled={() =>
-            selectedCategories.length >= MAX_CATEGORIES
-          }
+          getOptionDisabled={() => selectedCategories.length >= MAX_CATEGORIES}
           renderOption={(props, option, { selected }) => {
-            const { key, ...otherProps } = props as any;
+            const { key, ...otherProps } = props as React.HTMLAttributes<HTMLLIElement> & {
+              key?: string;
+            };
             return (
               <li key={key} {...otherProps} style={{ padding: 0 }}>
-                <Box 
-                  sx={{ 
-                    width: '100%', 
-                    py: 1.5, 
-                    px: 2, 
+                <Box
+                  sx={{
+                    width: "100%",
+                    py: 1.5,
+                    px: 2,
                     borderBottom: `1px solid ${COLORS.BORDER.DEFAULT_LIGHT}`,
-                    bgcolor: selected ? `${COLORS.PRIMARY_PURPLE}08` : 'transparent',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    transition: 'background-color 0.2s',
-                    '&:hover': {
+                    bgcolor: selected ? `${COLORS.PRIMARY_PURPLE}08` : "transparent",
+                    display: "flex",
+                    flexDirection: "column",
+                    transition: "background-color 0.2s",
+                    "&:hover": {
                       bgcolor: `${COLORS.PRIMARY_PURPLE}15`,
-                    }
+                    },
                   }}
                 >
-                  <Typography 
-                    variant="subtitle2" 
-                    sx={{ 
-                      fontWeight: selected ? 700 : 600, 
-                      color: selected ? COLORS.PRIMARY_PURPLE : 'text.primary',
-                      fontSize: '0.9375rem',
-                      mb: option.description ? 0.5 : 0 
+                  <Typography
+                    variant="subtitle2"
+                    sx={{
+                      fontWeight: selected ? 700 : 600,
+                      color: selected ? COLORS.PRIMARY_PURPLE : "text.primary",
+                      fontSize: "0.9375rem",
+                      mb: option.description ? 0.5 : 0,
                     }}
                   >
                     {option.name}
@@ -126,14 +115,14 @@ const ServiceBasicInfo = ({
                     <Typography
                       variant="caption"
                       sx={{
-                        color: 'text.secondary',
-                        display: '-webkit-box',
+                        color: "text.secondary",
+                        display: "-webkit-box",
                         WebkitLineClamp: 2,
-                        WebkitBoxOrient: 'vertical',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
+                        WebkitBoxOrient: "vertical",
+                        overflow: "hidden",
+                        textOverflow: "ellipsis",
                         lineHeight: 1.4,
-                        fontSize: '0.8125rem'
+                        fontSize: "0.8125rem",
                       }}
                     >
                       {option.description}
@@ -165,9 +154,7 @@ const ServiceBasicInfo = ({
           renderInput={(params) => (
             <TextField
               {...params}
-              placeholder={
-                selectedCategories.length === 0 ? english.select : ""
-              }
+              placeholder={selectedCategories.length === 0 ? english.select : ""}
             />
           )}
         />
@@ -196,35 +183,35 @@ const ServiceBasicInfo = ({
           disabled={categoryIds.length === 0}
           limitTags={4}
           disableCloseOnSelect
-          getOptionDisabled={() =>
-            selectedSubcategories.length >= MAX_SUBCATEGORIES
-          }
+          getOptionDisabled={() => selectedSubcategories.length >= MAX_SUBCATEGORIES}
           renderOption={(props, option, { selected }) => {
-            const { key, ...otherProps } = props as any;
+            const { key, ...otherProps } = props as React.HTMLAttributes<HTMLLIElement> & {
+              key?: string;
+            };
             return (
               <li key={key} {...otherProps} style={{ padding: 0 }}>
-                <Box 
-                  sx={{ 
-                    width: '100%', 
-                    py: 1.5, 
-                    px: 2, 
+                <Box
+                  sx={{
+                    width: "100%",
+                    py: 1.5,
+                    px: 2,
                     borderBottom: `1px solid ${COLORS.BORDER.DEFAULT_LIGHT}`,
-                    bgcolor: selected ? `${COLORS.PRIMARY_PURPLE}08` : 'transparent',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    transition: 'background-color 0.2s',
-                    '&:hover': {
+                    bgcolor: selected ? `${COLORS.PRIMARY_PURPLE}08` : "transparent",
+                    display: "flex",
+                    flexDirection: "column",
+                    transition: "background-color 0.2s",
+                    "&:hover": {
                       bgcolor: `${COLORS.PRIMARY_PURPLE}15`,
-                    }
+                    },
                   }}
                 >
-                  <Typography 
-                    variant="subtitle2" 
-                    sx={{ 
-                      fontWeight: selected ? 700 : 600, 
-                      color: selected ? COLORS.PRIMARY_PURPLE : 'text.primary',
-                      fontSize: '0.9375rem',
-                      mb: option.description ? 0.5 : 0 
+                  <Typography
+                    variant="subtitle2"
+                    sx={{
+                      fontWeight: selected ? 700 : 600,
+                      color: selected ? COLORS.PRIMARY_PURPLE : "text.primary",
+                      fontSize: "0.9375rem",
+                      mb: option.description ? 0.5 : 0,
                     }}
                   >
                     {option.name}
@@ -233,14 +220,14 @@ const ServiceBasicInfo = ({
                     <Typography
                       variant="caption"
                       sx={{
-                        color: 'text.secondary',
-                        display: '-webkit-box',
+                        color: "text.secondary",
+                        display: "-webkit-box",
                         WebkitLineClamp: 2,
-                        WebkitBoxOrient: 'vertical',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
+                        WebkitBoxOrient: "vertical",
+                        overflow: "hidden",
+                        textOverflow: "ellipsis",
                         lineHeight: 1.4,
-                        fontSize: '0.8125rem'
+                        fontSize: "0.8125rem",
                       }}
                     >
                       {option.description}
@@ -272,14 +259,8 @@ const ServiceBasicInfo = ({
           renderInput={(params) => (
             <TextField
               {...params}
-              placeholder={
-                selectedSubcategories.length === 0 ? english.select : ""
-              }
-              helperText={
-                categoryIds.length === 0
-                  ? english.select_subcategory_helper
-                  : ""
-              }
+              placeholder={selectedSubcategories.length === 0 ? english.select : ""}
+              helperText={categoryIds.length === 0 ? english.select_subcategory_helper : ""}
             />
           )}
         />
@@ -297,6 +278,8 @@ const ServiceBasicInfo = ({
           value={serviceName}
           onChange={(e) => onServiceNameChange(e.target.value)}
           placeholder={english.enter_service_name}
+          slotProps={{ htmlInput: { maxLength: 255 } }}
+          helperText={`${serviceName.length}/255`}
         />
       </Box>
 

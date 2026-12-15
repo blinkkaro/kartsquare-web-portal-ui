@@ -1,176 +1,100 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import {
-  Box,
-  Typography,
-  Checkbox,
-  FormControlLabel,
-  useTheme,
-} from "@mui/material";
-import CenteredLoader from "@/components/common/Loader/CenteredLoader";
+import React, { useEffect, useRef, useState } from "react";
+import { Box, Checkbox, FormControlLabel, Typography } from "@mui/material";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import RadioButtonUncheckedIcon from "@mui/icons-material/RadioButtonUnchecked";
-import ProfileWrapper from "@/components/common/profile/profileWrapper";
 import Button from "@/components/common/Button";
-import { useSchedule } from "@/hooks/useSchedule";
-import { useTranslationContext } from "@/features/i18n/TranslationContext";
-import { TranslationKey } from "@/features/i18n/TranslationContext";
-import { COLORS } from "@/constants/colors";
-import { formatTo12Hour, convert12To24 } from "@/helper/helper";
-import DayScheduleCard from "./components/DayScheduleCard";
 import ErrorMessage from "@/components/common/ErrorMessage";
+import CenteredLoader from "@/components/common/Loader/CenteredLoader";
+import ProfileWrapper from "@/components/common/profile/profileWrapper";
 import SuccessModel from "@/components/common/SuccessModel";
+import { COLORS } from "@/constants/colors";
+import { useTranslationContext } from "@/features/i18n/TranslationContext";
+import { useSchedule } from "@/hooks/useSchedule";
+import {
+  DEFAULT_DAY,
+  DISPLAY_WEEKDAYS,
+  dayProblem,
+  fromRows,
+  toRows,
+} from "@/lib/schedule/weeklyHours";
+import type { TranslationKey } from "@/features/i18n/TranslationContext";
+import type { DaySchedule } from "@/lib/schedule/weeklyHours";
+import DayScheduleCard from "./components/DayScheduleCard";
+import HolidaysCard from "./components/HolidaysCard";
 
-interface DaySchedule {
-  id?: string;
-  startTime: string;
-  endTime: string;
-  hasBreak: boolean;
-  breakStart: string;
-  breakEnd: string;
-}
-
-const DAYS: TranslationKey[] = [
-  "monday",
-  "tuesday",
-  "wednesday",
-  "thursday",
-  "friday",
-  "saturday",
-  "sunday",
-];
-
-const DEFAULT_SCHEDULE: DaySchedule = {
-  startTime: "09:00",
-  endTime: "18:00",
-  hasBreak: false,
-  breakStart: "13:00",
-  breakEnd: "14:00",
+/** Day names by API weekday (0 = Sunday). */
+const DAY_KEY: Record<number, TranslationKey> = {
+  0: "sunday",
+  1: "monday",
+  2: "tuesday",
+  3: "wednesday",
+  4: "thursday",
+  5: "friday",
+  6: "saturday",
 };
 
+/** Fields that "same time for all days" copies to every open day. */
+const SHARED_FIELDS: (keyof DaySchedule)[] = [
+  "startTime",
+  "endTime",
+  "breakStart",
+  "breakEnd",
+  "hasBreak",
+];
+
 function MyScheduleView() {
-  const theme = useTheme();
   const { t } = useTranslationContext();
-  const { workingHours, isLoading, updateSlot, addSlot } = useSchedule();
+  const { rows, isLoading, loadError, saveAll, isSaving } = useSchedule();
 
-  const [sameForAllDays, setSameForAllDays] = useState(true);
-  const [error, setError] = useState<string | "">("");
-  const [successModel, setSuccessModel] = useState<boolean>(false);
+  const [days, setDays] = useState<Record<number, DaySchedule>>(() => fromRows(undefined));
+  const [sameForAllDays, setSameForAllDays] = useState(false);
+  const [error, setError] = useState("");
+  const [saved, setSaved] = useState(false);
+  const loaded = useRef(false);
 
-  // Initialize with default schedules for all 7 days
-  const getDefaultSchedules = (): Record<number, DaySchedule> => {
-    const defaults: Record<number, DaySchedule> = {};
-    for (let i = 0; i < 7; i++) {
-      defaults[i] = { ...DEFAULT_SCHEDULE };
-    }
-    return defaults;
-  };
-
-  const [schedules, setSchedules] =
-    useState<Record<number, DaySchedule>>(getDefaultSchedules);
-  const [isUpdating, setIsUpdating] = useState(false);
-  const isInitialized = React.useRef(false);
-
-  // Initialize schedules from working hours data
+  // Take the saved hours once; later refetches must not overwrite what the provider is editing.
   useEffect(() => {
-    if (workingHours && !isLoading && !isInitialized.current) {
-      isInitialized.current = true;
-      const newSchedules: Record<number, DaySchedule> = {};
+    if (!rows || loaded.current) return;
+    loaded.current = true;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setDays(fromRows(rows));
+  }, [rows]);
 
-      for (let i = 0; i < 7; i++) {
-        const dayHours = workingHours[i];
-        if (dayHours && dayHours.length > 0) {
-          const mainSlot = dayHours[0];
-          newSchedules[i] = {
-            id: mainSlot.sp_work_hrs_id,
-            startTime: mainSlot.start_time.slice(0, 5),
-            endTime: mainSlot.end_time.slice(0, 5),
-            hasBreak: dayHours.length > 1,
-            breakStart:
-              dayHours.length > 1
-                ? dayHours[1]?.start_time?.slice(0, 5) || "13:00"
-                : "13:00",
-            breakEnd:
-              dayHours.length > 1
-                ? dayHours[1]?.end_time?.slice(0, 5) || "14:00"
-                : "14:00",
-          };
-        } else {
-          newSchedules[i] = { ...DEFAULT_SCHEDULE };
-        }
-      }
-
-      setSchedules(newSchedules);
-    }
-  }, [workingHours, isLoading]);
-
-  const handleScheduleChange = (
-    dayIndex: number,
-    field: keyof DaySchedule,
-    value: string | boolean
+  const update = <K extends keyof DaySchedule>(
+    weekday: number,
+    field: K,
+    value: DaySchedule[K],
   ) => {
-    setSchedules((prev) => {
-      if (sameForAllDays && field !== "hasBreak") {
-        // Apply to all days when "same for all days" is checked
-        const newSchedules: Record<number, DaySchedule> = {};
-        for (let i = 0; i < 7; i++) {
-          newSchedules[i] = {
-            ...(prev[i] || DEFAULT_SCHEDULE),
-            [field]: value,
-          };
-        }
-        return newSchedules;
+    setDays((prev) => {
+      if (sameForAllDays && SHARED_FIELDS.includes(field)) {
+        const next: Record<number, DaySchedule> = {};
+        for (const w of DISPLAY_WEEKDAYS) next[w] = { ...(prev[w] ?? DEFAULT_DAY), [field]: value };
+        return next;
       }
-
-      return {
-        ...prev,
-        [dayIndex]: {
-          ...(prev[dayIndex] || DEFAULT_SCHEDULE),
-          [field]: value,
-        },
-      };
+      return { ...prev, [weekday]: { ...(prev[weekday] ?? DEFAULT_DAY), [field]: value } };
     });
   };
 
-  const handleBreakToggle = (dayIndex: number) => {
-    setSchedules((prev) => ({
-      ...prev,
-      [dayIndex]: {
-        ...(prev[dayIndex] || DEFAULT_SCHEDULE),
-        hasBreak: !(prev[dayIndex]?.hasBreak ?? false),
-      },
-    }));
-  };
-
-  const handleUpdate = async () => {
-    setIsUpdating(true);
+  const handleSave = async () => {
+    setError("");
+    for (const w of DISPLAY_WEEKDAYS) {
+      const problem = dayProblem(days[w] ?? DEFAULT_DAY);
+      if (problem) {
+        setError(`${t(DAY_KEY[w])}: ${problem}`);
+        return;
+      }
+    }
+    if (DISPLAY_WEEKDAYS.every((w) => !days[w]?.isOpen)) {
+      setError("Keep at least one day open, or customers cannot book you.");
+      return;
+    }
     try {
-      setError("");
-      // Collect all schedules into a single array for bulk update
-      const allSchedules = [];
-      for (let i = 0; i < 7; i++) {
-        const schedule = schedules[i];
-        if (schedule) {
-          allSchedules.push({
-            weekday: i,
-            start_time: schedule.startTime,
-            end_time: schedule.endTime,
-            is_active: true,
-          });
-        }
-      }
-
-      // Send all schedules in a single bulk update
-      if (allSchedules.length > 0) {
-        updateSlot(allSchedules);
-      }
-      setSuccessModel(true);
-    } catch (error: any) {
-      setError(error.response.data.message || error.message);
-      console.error("Failed to update schedule:", error);
-    } finally {
-      setIsUpdating(false);
+      await saveAll(toRows(days));
+      setSaved(true);
+    } catch (e) {
+      setError((e as Error).message);
     }
   };
 
@@ -185,107 +109,73 @@ function MyScheduleView() {
   return (
     <ProfileWrapper showBackButton>
       <Box sx={{ maxWidth: 600, mx: "auto", px: 2, pb: 4 }}>
-        {/* Header Section */}
-        <Box
-          sx={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            mb: 3,
-          }}
-        >
-          <Typography
-            variant="h5"
-            sx={{
-              fontWeight: 600,
-              color: "text.primary",
-            }}
-          >
+        <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 3 }}>
+          <Typography variant="h5" component="h1" sx={{ fontWeight: 600, color: "text.primary" }}>
             {t("mySchedule")}
           </Typography>
-
           <Button
             variant="contained"
-            onClick={handleUpdate}
-            isLoading={isUpdating}
-            sx={{
-              minWidth: 100,
-            }}
+            onClick={handleSave}
+            isLoading={isSaving}
+            sx={{ minWidth: 100 }}
           >
             {t("update")}
           </Button>
         </Box>
 
-        {/* Same for all days checkbox */}
         <FormControlLabel
           control={
             <Checkbox
               checked={sameForAllDays}
               onChange={(e) => setSameForAllDays(e.target.checked)}
               icon={<RadioButtonUncheckedIcon />}
-              checkedIcon={
-                <CheckCircleIcon sx={{ color: COLORS.PRIMARY_PURPLE }} />
-              }
-              sx={{
-                "&.Mui-checked": {
-                  color: COLORS.PRIMARY_PURPLE,
-                },
-              }}
+              checkedIcon={<CheckCircleIcon sx={{ color: COLORS.PRIMARY_PURPLE }} />}
             />
           }
           label={
-            <Typography
-              variant="body2"
-              sx={{
-                color: "text.secondary",
-                fontWeight: 500,
-              }}
-            >
+            <Typography variant="body2" sx={{ color: "text.secondary", fontWeight: 500 }}>
               {t("sameTimeForAllDays")}
             </Typography>
           }
           sx={{ mb: 3 }}
         />
-        
-        <ErrorMessage isVisible={!!error} error={error} />
 
-        {/* Day Schedule Cards */}
-        {DAYS.map((dayKey, index) => {
-          const schedule = schedules[index] || DEFAULT_SCHEDULE;
+        <ErrorMessage
+          isVisible={!!error || !!loadError}
+          error={error || loadError?.message || ""}
+        />
+
+        {DISPLAY_WEEKDAYS.map((weekday) => {
+          const d = days[weekday] ?? DEFAULT_DAY;
           return (
             <DayScheduleCard
-              key={dayKey}
-              dayKey={dayKey}
-              startTime={schedule.startTime}
-              endTime={schedule.endTime}
-              onStartTimeChange={(value) =>
-                handleScheduleChange(index, "startTime", value)
-              }
-              onEndTimeChange={(value) =>
-                handleScheduleChange(index, "endTime", value)
-              }
-              hasBreak={schedule.hasBreak}
-              breakStart={schedule.breakStart}
-              breakEnd={schedule.breakEnd}
-              onBreakStartChange={(value) =>
-                handleScheduleChange(index, "breakStart", value)
-              }
-              onBreakEndChange={(value) =>
-                handleScheduleChange(index, "breakEnd", value)
-              }
-              onBreakToggle={() => handleBreakToggle(index)}
+              key={weekday}
+              dayKey={DAY_KEY[weekday]}
+              isOpen={d.isOpen}
+              onOpenToggle={() => update(weekday, "isOpen", !d.isOpen)}
+              startTime={d.startTime}
+              endTime={d.endTime}
+              onStartTimeChange={(v) => update(weekday, "startTime", v)}
+              onEndTimeChange={(v) => update(weekday, "endTime", v)}
+              hasBreak={d.hasBreak}
+              breakStart={d.breakStart}
+              breakEnd={d.breakEnd}
+              onBreakStartChange={(v) => update(weekday, "breakStart", v)}
+              onBreakEndChange={(v) => update(weekday, "breakEnd", v)}
+              onBreakToggle={() => update(weekday, "hasBreak", !d.hasBreak)}
             />
           );
         })}
 
+        <HolidaysCard />
       </Box>
-        <SuccessModel
-          open={successModel}
-          onClose={() => setSuccessModel(false)}
-          title={t("scheduleUpdatedSuccessfully")}
-          actionLabel={t("ok")}
-          onAction={() => setSuccessModel(false)}
-        />
+      <SuccessModel
+        open={saved}
+        onClose={() => setSaved(false)}
+        title={t("scheduleUpdatedSuccessfully")}
+        actionLabel={t("ok")}
+        onAction={() => setSaved(false)}
+      />
     </ProfileWrapper>
   );
 }

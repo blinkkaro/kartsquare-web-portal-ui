@@ -14,7 +14,6 @@ import {
   Button,
 } from "@mui/material";
 import { Close, ChatBubbleOutline, NearMe, CheckCircle } from "@mui/icons-material";
-import dayjs from "dayjs";
 import { Phone, CalendarToday, LocationOn } from "@mui/icons-material";
 import { BOOKING_STATUS_COLOR, BOOKING_STATUS_LABEL_KEY } from "@/constants/bookingStatus";
 import { useTranslate } from "@/hooks/useTranslate";
@@ -30,6 +29,7 @@ import { english } from "@/features/i18n/en";
 import RightDrawer from "@/components/common/RightDrawer";
 import { bookingDetailsService } from "@/services/booking/bookingDetails";
 import LogoLoader from "@/components/common/Loader/LogoLoader";
+import { inIst } from "@/lib/istTime";
 
 // Opened on demand: loaded after the page instead of in its first bundle.
 const ReviewModal = dynamic(() => import("./ReviewModal"), { ssr: false });
@@ -217,7 +217,7 @@ const BookingDetailsDrawer: React.FC<BookingDetailsDrawerProps> = ({
                       >
                         <CalendarToday sx={{ fontSize: 14, color: "#FCD34D" }} />
                         <Typography variant="caption" sx={{ color: "white", fontWeight: 700 }}>
-                          {dayjs(currentBooking.booking_at).format("MMM DD, h:mm A")}
+                          {inIst(currentBooking.booking_at).format("MMM DD, h:mm A")}
                         </Typography>
                       </Box>
                       <Box

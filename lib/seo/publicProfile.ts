@@ -1,3 +1,4 @@
+import { isProductionSite } from "./siteEnv";
 import type { Metadata } from "next";
 import { SITE_URL } from "./buildMetadata";
 import { fetchPublicJson, getApiBaseUrl } from "./upstream";
@@ -229,6 +230,6 @@ export function buildProfileMetadata(
       description: ogDesc,
       images: [profilePic],
     },
-    robots: { index: true, follow: true },
+    robots: { index: isProductionSite(), follow: isProductionSite() },
   };
 }

@@ -1,17 +1,13 @@
 "use client";
 import React, { useRef, useState, useEffect } from "react";
-import { Box, Container, Typography, Grid } from "@mui/material";
-import { useTheme } from "@mui/material/styles";
-import { motion, useInView, animate, useScroll, useTransform, useReducedMotion } from "framer-motion";
 import { useRouter } from "next/navigation";
-import { COLORS } from "@/constants/colors";
-
+import { motion, useInView, animate, useScroll, useTransform, useReducedMotion } from "framer-motion";
+import { useTheme } from "@mui/material/styles";
+import { Box, Container, Typography, Grid } from "@mui/material";
 import VerifiedIcon from "@mui/icons-material/Verified";
 import BoltIcon from "@mui/icons-material/Bolt";
 import ShieldIcon from "@mui/icons-material/Shield";
 import FavoriteIcon from "@mui/icons-material/Favorite";
-import PeopleAltIcon from "@mui/icons-material/PeopleAlt";
-import PublicIcon from "@mui/icons-material/Public";
 import RocketLaunchIcon from "@mui/icons-material/RocketLaunch";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import HandshakeIcon from "@mui/icons-material/Handshake";
@@ -33,6 +29,7 @@ import HomeWorkIcon from "@mui/icons-material/HomeWork";
 import SelfImprovementIcon from "@mui/icons-material/SelfImprovement";
 import Diversity2Icon from "@mui/icons-material/Diversity2";
 import EmojiObjectsIcon from "@mui/icons-material/EmojiObjects";
+import { COLORS } from "@/constants/colors";
 
 // ─────────────────────────────────────────────────────────────────────────
 // Motion presets
@@ -46,7 +43,7 @@ const scaleIn = { hidden: { opacity: 0, scale: 0.92 }, visible: { opacity: 1, sc
 // Content
 // ─────────────────────────────────────────────────────────────────────────
 const trustBadges = [
-  { icon: VerifiedIcon, label: "Trusted by thousands" },
+  { icon: VerifiedIcon, label: "Built in Jaipur" },
   { icon: BoltIcon, label: "Fast" },
   { icon: ShieldIcon, label: "Secure" },
   { icon: FavoriteIcon, label: "Customer first" },
@@ -57,10 +54,8 @@ const storySteps = [
   { title: "Why existing options fell short", text: "Directories listed anyone who paid to be listed. No verification, no accountability, no way to tell a genuine local pro from a dead number." },
   { title: "How the founders met", text: "Pratham, Yash and Gaurang grew up watching Jaipur's local businesses hustle for word-of-mouth — and knew technology owed them better distribution." },
   { title: "The first idea", text: "What if every local service provider got the same discovery, trust and reviews that changed how India orders food — built for services instead?" },
-  { title: "Building the MVP", text: "A lean, scrappy first version — verified provider profiles, real reviews, and a search that actually understood 'electrician near me'." },
-  { title: "The first customer", text: "A Jaipur electrician got his first booking through kartsquare within a week of signing up. That phone call is still the reason we ship what we ship." },
-  { title: "Growth", text: "Word spread between providers before it spread between customers. Referrals compounded across categories and cities." },
-  { title: "Today", text: "50,000+ verified providers and 2 million monthly customers across 200+ cities — still led out of Jaipur." },
+  { title: "Building the MVP", text: "A lean first version: provider profiles, customer reviews, and a search that understood 'electrician near me'." },
+  { title: "Today", text: "We are Jaipur-first: we are building the best way to find local services in Jaipur before we open new cities." },
 ];
 
 const existReasons = [
@@ -78,21 +73,21 @@ const problems = [
 ];
 
 const solutionFeatures = [
-  { icon: VerifiedIcon, title: "Verification, not just listings", text: "Every provider is checked before they can appear in a search result." },
+  { icon: VerifiedIcon, title: "Reviewed before listing", text: "Our team reviews a provider before their services appear in search." },
   { icon: SearchIcon, title: "AI-powered discovery", text: "Customers get matched to providers who actually serve their need, not just their category." },
-  { icon: BoltIcon, title: "Instant payouts", text: "Providers get paid fast — no chasing, no 30-day waits." },
-  { icon: FactCheckIcon, title: "Reviews that stick", text: "Every completed job leaves a permanent, verified review tied to the real customer." },
+  { icon: BoltIcon, title: "Direct contact", text: "Customers contact or book providers directly. You agree the price with the provider." },
+  { icon: FactCheckIcon, title: "Reviews that stick", text: "Customers can review a service after their booking, and reviews are shown with the customer's name." },
 ];
 
 const beforeAfter = {
-  before: ["Ask around and hope for a good referral", "No way to verify who you're hiring", "Providers invisible outside their street", "Payouts delayed for weeks", "No record if something goes wrong"],
-  after: ["Search and get matched in seconds", "Every provider verified before listing", "Discoverable across the whole city", "Payouts land instantly", "Every job backed by a real review"],
+  before: ["Ask around and hope for a good referral", "No way to check who you're hiring", "Providers invisible outside their street", "No record if something goes wrong"],
+  after: ["Search and get matched in seconds", "Providers reviewed before listing", "Discoverable across the whole city", "Reviews from customers who booked"],
 };
 
 const values = [
   { icon: FavoriteIcon, title: "Customer Obsession", text: "We build for the person on the other end of the search bar, not the roadmap." },
   { icon: RocketLaunchIcon, title: "Innovation", text: "If it's slower or clunkier than it needs to be, we haven't finished building it." },
-  { icon: VisibilityIcon, title: "Transparency", text: "Verified means verified. Reviews are real. No shortcuts on trust." },
+  { icon: VisibilityIcon, title: "Transparency", text: "We only show a provider as verified when our team has actually verified them, and we show only reviews customers wrote." },
   { icon: BoltIcon, title: "Speed", text: "A provider's phone should ring within minutes, not days." },
   { icon: HandshakeIcon, title: "Ownership", text: "Every person here owns outcomes, not just tasks." },
   { icon: ShieldIcon, title: "Trust", text: "It's the hardest thing to earn and the easiest to lose — we protect it first." },
@@ -103,19 +98,16 @@ const founders = [
     name: "Pratham", role: "Founder & CEO", initial: "P", bg: COLORS.PRIMARY_PURPLE,
     quote: "We're not building an app. We're building the front door to every local business in India.",
     bio: "Leads product and company direction, obsessed with making the first search result the right one.",
-    funFact: "Still personally reads every one-star review.",
   },
   {
     name: "Yash", role: "Co-Founder", initial: "Y", bg: "#e63946",
     quote: "Every feature we ship has to make a provider's phone ring. That's the only metric that matters.",
     bio: "Builds the product and engineering systems that keep discovery fast and reliable at scale.",
-    funFact: "Ships code the same week an idea comes up.",
   },
   {
     name: "Gaurang", role: "Co-Founder", initial: "G", bg: "#0d9488",
     quote: "We started in Jaipur because we understood the local hustle first-hand. Now we're taking it nationwide.",
     bio: "Runs growth and provider relationships — the person most local businesses talk to first.",
-    funFact: "Has personally onboarded provider #1 in more than 20 cities.",
   },
 ];
 
@@ -127,9 +119,6 @@ const culturePillars = [
 ];
 
 const stats = [
-  { icon: PeopleAltIcon, value: 2, suffix: "M+", label: "Monthly customers" },
-  { icon: VerifiedIcon, value: 50, suffix: "K+", label: "Verified providers" },
-  { icon: PublicIcon, value: 200, suffix: "+", label: "Cities live" },
   { icon: RocketLaunchIcon, value: 2022, suffix: "", label: "Founded, in Jaipur" },
 ];
 
@@ -137,10 +126,7 @@ const milestones = [
   { label: "Idea", year: "2022" },
   { label: "MVP built", year: "2022" },
   { label: "Public launch", year: "2022" },
-  { label: "10,000 providers", year: "2023" },
-  { label: "50 cities", year: "2023" },
   { label: "AI discovery + reels", year: "2024" },
-  { label: "200+ cities", year: "2025" },
   { label: "Today", year: "2025" },
 ];
 
@@ -162,11 +148,10 @@ const categories = [
 ];
 
 const faqs = [
-  { q: "What is kartsquare?", a: "kartsquare is a marketplace connecting verified local service providers — electricians, salons, tutors and more — with customers searching for them, across 200+ Indian cities." },
-  { q: "How does provider verification work?", a: "Every provider goes through a checks before they can appear in search results and receive bookings, so customers know they're dealing with a real, accountable business." },
+  { q: "What is kartsquare?", a: "kartsquare is a marketplace connecting local service providers — electricians, salons, tutors and more — with customers searching for them, starting in Jaipur." },
+  { q: "How does provider verification work?", a: "Our team reviews a provider before their services appear in search results. A provider is shown as verified only when our team has verified them." },
   { q: "Is kartsquare free for customers?", a: "Yes. Searching, browsing profiles and reviews, and contacting providers is free for customers." },
-  { q: "How do providers get paid?", a: "Providers receive payouts directly and quickly — no 30-day waits, no chasing invoices." },
-  { q: "Which cities is kartsquare available in?", a: "We're live in 200+ cities across India and growing, with new cities added regularly." },
+  { q: "Which cities is kartsquare available in?", a: "We are starting in Jaipur. We will announce new cities when they open." },
   { q: "How do I list my business on kartsquare?", a: "Head to the Business Listing page from the navbar to create a free provider profile and start getting discovered." },
 ];
 
@@ -329,7 +314,7 @@ export default function AboutUsView() {
               }}>
                 <Box sx={{ width: 7, height: 7, borderRadius: "50%", bgcolor: "#22c55e" }} />
                 <Typography sx={{ fontSize: "0.85rem", fontWeight: 700, color: secondaryTxt }}>
-                  Live in 200+ Indian cities
+                  Jaipur first
                 </Typography>
               </Box>
             </motion.div>
@@ -352,7 +337,7 @@ export default function AboutUsView() {
 
             <motion.div variants={fadeUp}>
               <Typography sx={{ color: secondaryTxt, fontSize: { xs: "1.05rem", md: "1.3rem" }, lineHeight: 1.65, maxWidth: 640, mx: "auto", mb: 5 }}>
-                Millions of people search for a trustworthy electrician, salon or tutor every day — and can&apos;t tell who&apos;s real. kartsquare verifies local service providers and puts them in front of the customers already looking.
+                People search for a trustworthy electrician, salon or tutor every day, and can&apos;t tell who&apos;s real. kartsquare reviews local service providers and puts them in front of the customers already looking.
               </Typography>
             </motion.div>
 
@@ -428,7 +413,7 @@ export default function AboutUsView() {
 
         {/* ══════════════════════════ SECTION 2 — OUR STORY ══════════════════════════ */}
         <Box sx={{ mb: { xs: 10, md: 14 } }}>
-          <SectionHeading kicker="Our Story" title="From one Jaipur street to 200+ cities" primaryTxt={primaryTxt} secondaryTxt={secondaryTxt} />
+          <SectionHeading kicker="Our Story" title="Starting from one Jaipur street" primaryTxt={primaryTxt} secondaryTxt={secondaryTxt} />
           <Box sx={{ position: "relative", maxWidth: 760, mx: "auto" }}>
             <Box sx={{
               position: "absolute", left: { xs: 11, md: "50%" }, top: 0, bottom: 0, width: 2,
@@ -668,11 +653,7 @@ export default function AboutUsView() {
                         {f.bio}
                       </Typography>
 
-                      <Box sx={{ mt: "auto", pt: 2, borderTop: `1px solid ${border}` }}>
-                        <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: primaryTxt, textAlign: "center" }}>
-                          Fun fact: <Box component="span" sx={{ fontWeight: 500, color: secondaryTxt }}>{f.funFact}</Box>
-                        </Typography>
-                      </Box>
+
 
                       <Box
                         onClick={() => router.push("/contact-us")}

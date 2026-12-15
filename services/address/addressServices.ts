@@ -1,7 +1,7 @@
 import { sanitizeData } from "@/helper/helper";
 import { DELETE, GET, POST, PUT } from "../api";
-import { Address } from "./addressInterface";
 import { APIENDPOINTS } from "./apiEndPoints";
+import type { Address } from "./addressInterface";
 
 class AddressServices {
 
@@ -14,7 +14,7 @@ class AddressServices {
     }
   }
 
-  async addAddress(addressData: any) {
+  async addAddress(addressData: Partial<Address>) {
     try {
       const sanitizedData = sanitizeData(addressData);
       const response = await POST(APIENDPOINTS.ADD_ADDRESS, sanitizedData);
@@ -25,7 +25,7 @@ class AddressServices {
     }
   }
 
-  async updateAddress(id: string, addressData: Address) {
+  async updateAddress(id: string, addressData: Partial<Address>) {
     try {
       const sanitizedData = sanitizeData(addressData);
       const response = await PUT(

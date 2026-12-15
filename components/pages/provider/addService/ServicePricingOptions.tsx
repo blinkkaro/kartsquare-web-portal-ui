@@ -9,7 +9,6 @@ import {
   IconButton,
   Paper,
   useTheme,
-  Radio,
   RadioGroup,
   FormControlLabel,
   FormControl,
@@ -20,9 +19,7 @@ import CloudUploadIcon from "@mui/icons-material/CloudUpload";
 import DeleteIcon from "@mui/icons-material/Delete";
 import AddIcon from "@mui/icons-material/Add";
 import DescriptionIcon from "@mui/icons-material/Description";
-import AttachMoneyIcon from "@mui/icons-material/AttachMoney";
 import PictureAsPdfIcon from "@mui/icons-material/PictureAsPdf";
-import FormatListBulletedIcon from "@mui/icons-material/FormatListBulleted";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import { COLORS } from "@/constants/colors";
 import { english } from "@/features/i18n/en";
@@ -82,11 +79,7 @@ const ServicePricingOptions: React.FC<ServicePricingOptionsProps> = ({
     p: 2,
     borderRadius: 2,
     border: `2px solid ${active ? COLORS.PRIMARY_PURPLE : isDark ? COLORS.BORDER.DEFAULT_DARK : COLORS.BORDER.DEFAULT_LIGHT}`,
-    bgcolor: active
-      ? isDark
-        ? COLORS.PURPLE_ALPHA_10
-        : COLORS.PURPLE_ALPHA_04
-      : "transparent",
+    bgcolor: active ? (isDark ? COLORS.PURPLE_ALPHA_10 : COLORS.PURPLE_ALPHA_04) : "transparent",
     cursor: "pointer",
     transition: "all 0.2s ease",
     "&:hover": {
@@ -106,22 +99,13 @@ const ServicePricingOptions: React.FC<ServicePricingOptionsProps> = ({
           mb: 2,
           p: 1.5,
           borderRadius: 1.5,
-          bgcolor: isDark
-            ? alpha(COLORS.PRIMARY_PURPLE, 0.08)
-            : alpha(COLORS.PRIMARY_PURPLE, 0.06),
+          bgcolor: isDark ? alpha(COLORS.PRIMARY_PURPLE, 0.08) : alpha(COLORS.PRIMARY_PURPLE, 0.06),
           border: `1px solid ${isDark ? alpha(COLORS.PRIMARY_PURPLE, 0.2) : alpha(COLORS.PRIMARY_PURPLE, 0.15)}`,
         }}
       >
-        <InfoOutlinedIcon
-          sx={{ color: COLORS.PRIMARY_PURPLE, fontSize: 20, mt: 0.25 }}
-        />
-        <Typography
-          variant="body2"
-          color="text.secondary"
-          sx={{ lineHeight: 1.5 }}
-        >
-          Choose how you want to set your service price(s). You can change this
-          anytime.
+        <InfoOutlinedIcon sx={{ color: COLORS.PRIMARY_PURPLE, fontSize: 20, mt: 0.25 }} />
+        <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.5 }}>
+          Choose how you want to set your service price(s). You can change this anytime.
         </Typography>
       </Box>
 
@@ -159,9 +143,7 @@ const ServicePricingOptions: React.FC<ServicePricingOptionsProps> = ({
             <RadioGroup
               row
               value={pricingType}
-              onChange={(e) =>
-                onPricingTypeChange(e.target.value as PricingType)
-              }
+              onChange={(e) => onPricingTypeChange(e.target.value as PricingType)}
               sx={{ gap: 1.5, flexWrap: "wrap" }}
             >
               <Paper
@@ -254,9 +236,7 @@ const ServicePricingOptions: React.FC<ServicePricingOptionsProps> = ({
               sx={{
                 p: 2,
                 borderRadius: 2,
-                bgcolor: isDark
-                  ? COLORS.BACKGROUND.PAPER_DARK
-                  : COLORS.BACKGROUND.SECONDARY_LIGHT,
+                bgcolor: isDark ? COLORS.BACKGROUND.PAPER_DARK : COLORS.BACKGROUND.SECONDARY_LIGHT,
               }}
             >
               <Box sx={{ mt: 1 }}>
@@ -269,8 +249,7 @@ const ServicePricingOptions: React.FC<ServicePricingOptionsProps> = ({
                   color="text.secondary"
                   sx={{ mb: 1.5, display: "block" }}
                 >
-                  Enter the price in INR. Customers will see this on your
-                  service listing.
+                  Enter the price in INR. Customers will see this on your service listing.
                 </Typography>
                 <TextField
                   fullWidth
@@ -278,14 +257,11 @@ const ServicePricingOptions: React.FC<ServicePricingOptionsProps> = ({
                   value={price}
                   error={!!errors?.price}
                   helperText={errors?.price}
+                  inputProps={{ inputMode: "numeric" }}
                   onChange={(e) => {
-                    const val = e.target.value.replace(/[^0-9.]/g, "");
-                    if (
-                      val === "" ||
-                      (parseFloat(val) <= 10000 &&
-                        (val.match(/\./g) || []).length <= 1)
-                    )
-                      onPriceChange(val);
+                    // Whole rupees only: the price is stored as an integer.
+                    const val = e.target.value.replace(/[^0-9]/g, "");
+                    if (val === "" || parseInt(val, 10) <= 10000) onPriceChange(val);
                   }}
                   placeholder={english.enter_price}
                 />
@@ -299,9 +275,7 @@ const ServicePricingOptions: React.FC<ServicePricingOptionsProps> = ({
               sx={{
                 p: 2,
                 borderRadius: 2,
-                bgcolor: isDark
-                  ? COLORS.BACKGROUND.PAPER_DARK
-                  : COLORS.BACKGROUND.SECONDARY_LIGHT,
+                bgcolor: isDark ? COLORS.BACKGROUND.PAPER_DARK : COLORS.BACKGROUND.SECONDARY_LIGHT,
                 borderColor: errors?.catalog ? "error.main" : undefined,
               }}
             >
@@ -321,9 +295,8 @@ const ServicePricingOptions: React.FC<ServicePricingOptionsProps> = ({
                 color="text.secondary"
                 sx={{ mb: 1.5, display: "block", lineHeight: 1.5 }}
               >
-                Upload your price list as PDF or image. Customers can view it
-                when they open your service.{" "}
-                {english.upload_price_catalog_helper}
+                Upload your price list as PDF or image. Customers can view it when they open your
+                service. {english.upload_price_catalog_helper}
               </Typography>
               <Box
                 component="label"
@@ -377,16 +350,11 @@ const ServicePricingOptions: React.FC<ServicePricingOptionsProps> = ({
                 />
               </Box>
               {errors?.catalog && (
-                <Typography
-                  variant="caption"
-                  color="error"
-                  sx={{ mt: 1, display: "block" }}
-                >
+                <Typography variant="caption" color="error" sx={{ mt: 1, display: "block" }}>
                   {errors.catalog}
                 </Typography>
               )}
-              {(priceCatalogFileNames.length > 0 ||
-                existingCatalogUrls.length > 0) && (
+              {(priceCatalogFileNames.length > 0 || existingCatalogUrls.length > 0) && (
                 <Box sx={{ mt: 2 }}>
                   <Typography
                     variant="caption"
@@ -406,9 +374,7 @@ const ServicePricingOptions: React.FC<ServicePricingOptionsProps> = ({
                           px: 1.5,
                           py: 0.75,
                           borderRadius: 1,
-                          bgcolor: isDark
-                            ? COLORS.BACKGROUND.PRIMARY_DARK
-                            : "white",
+                          bgcolor: isDark ? COLORS.BACKGROUND.PRIMARY_DARK : "white",
                           border: `1px solid ${isDark ? COLORS.BORDER.DEFAULT_DARK : COLORS.BORDER.DEFAULT_LIGHT}`,
                         }}
                       >
@@ -445,9 +411,7 @@ const ServicePricingOptions: React.FC<ServicePricingOptionsProps> = ({
                           px: 1.5,
                           py: 0.75,
                           borderRadius: 1,
-                          bgcolor: isDark
-                            ? COLORS.BACKGROUND.PRIMARY_DARK
-                            : "white",
+                          bgcolor: isDark ? COLORS.BACKGROUND.PRIMARY_DARK : "white",
                           border: `1px solid ${isDark ? COLORS.BORDER.DEFAULT_DARK : COLORS.BORDER.DEFAULT_LIGHT}`,
                         }}
                       >
@@ -499,9 +463,7 @@ const ServicePricingOptions: React.FC<ServicePricingOptionsProps> = ({
               sx={{
                 p: 2,
                 borderRadius: 2,
-                bgcolor: isDark
-                  ? COLORS.BACKGROUND.PAPER_DARK
-                  : COLORS.BACKGROUND.SECONDARY_LIGHT,
+                bgcolor: isDark ? COLORS.BACKGROUND.PAPER_DARK : COLORS.BACKGROUND.SECONDARY_LIGHT,
               }}
             >
               <Typography variant="body2" sx={{ mb: 0.5, fontWeight: 500 }}>
@@ -512,15 +474,11 @@ const ServicePricingOptions: React.FC<ServicePricingOptionsProps> = ({
                 color="text.secondary"
                 sx={{ mb: 2, display: "block", lineHeight: 1.5 }}
               >
-                Enter name, price (INR), and an optional description for each item.
-                You can add as many as you need.
+                Enter name, price (INR), and an optional description for each item. You can add as
+                many as you need.
               </Typography>
               {errors?.multiple && (
-                <Typography
-                  variant="caption"
-                  color="error"
-                  sx={{ mb: 1, display: "block" }}
-                >
+                <Typography variant="caption" color="error" sx={{ mb: 1, display: "block" }}>
                   {errors.multiple}
                 </Typography>
               )}
@@ -533,9 +491,7 @@ const ServicePricingOptions: React.FC<ServicePricingOptionsProps> = ({
                       p: 2,
                       borderRadius: 2,
                       borderLeft: `4px solid ${COLORS.PRIMARY_PURPLE}`,
-                      bgcolor: isDark
-                        ? COLORS.BACKGROUND.PRIMARY_DARK
-                        : "white",
+                      bgcolor: isDark ? COLORS.BACKGROUND.PRIMARY_DARK : "white",
                     }}
                   >
                     <Box
@@ -546,11 +502,7 @@ const ServicePricingOptions: React.FC<ServicePricingOptionsProps> = ({
                         mb: 1.5,
                       }}
                     >
-                      <Typography
-                        variant="caption"
-                        fontWeight={600}
-                        color="text.secondary"
-                      >
+                      <Typography variant="caption" fontWeight={600} color="text.secondary">
                         Service #{index + 1}
                       </Typography>
                       {priceItems.length > 1 && (
@@ -576,9 +528,7 @@ const ServicePricingOptions: React.FC<ServicePricingOptionsProps> = ({
                         fullWidth
                         size="small"
                         value={item.name}
-                        onChange={(e) =>
-                          onUpdatePriceItem(index, "name", e.target.value)
-                        }
+                        onChange={(e) => onUpdatePriceItem(index, "name", e.target.value)}
                         placeholder={english.enter_service_name}
                       />
                     </Box>
@@ -600,8 +550,7 @@ const ServicePricingOptions: React.FC<ServicePricingOptionsProps> = ({
                           const val = e.target.value.replace(/[^0-9.]/g, "");
                           if (
                             val === "" ||
-                            (parseFloat(val) <= 100000 &&
-                              (val.match(/\./g) || []).length <= 1)
+                            (parseFloat(val) <= 100000 && (val.match(/\./g) || []).length <= 1)
                           )
                             onUpdatePriceItem(index, "price", val);
                         }}
@@ -622,13 +571,7 @@ const ServicePricingOptions: React.FC<ServicePricingOptionsProps> = ({
                         multiline
                         rows={2}
                         value={item.description}
-                        onChange={(e) =>
-                          onUpdatePriceItem(
-                            index,
-                            "description",
-                            e.target.value,
-                          )
-                        }
+                        onChange={(e) => onUpdatePriceItem(index, "description", e.target.value)}
                         placeholder={english.write_here}
                       />
                     </Box>

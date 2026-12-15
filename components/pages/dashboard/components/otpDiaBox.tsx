@@ -10,16 +10,16 @@ import {
   Slide,
   useTheme,
 } from "@mui/material";
-import LogoLoader from "@/components/common/Loader/LogoLoader";
 import { LockOutlined } from "@mui/icons-material";
-import type { TransitionProps } from "@mui/material/transitions";
+import LogoLoader from "@/components/common/Loader/LogoLoader";
 import { COLORS } from "@/constants/colors";
 import { useTranslate } from "@/hooks/useTranslate";
 import { BookingStatus } from "@/services/booking/bookingInterface";
+import type { TransitionProps } from "@mui/material/transitions";
 
 const Transition = React.forwardRef(function Transition(
   props: TransitionProps & {
-    children: React.ReactElement<any, any>;
+    children: React.ReactElement;
   },
   ref: React.Ref<unknown>,
 ) {
@@ -94,14 +94,14 @@ function OtpDiaBox({
           variant="h5"
           sx={{ fontWeight: 700, color: "text.primary" }}
         >
-          {t("otp_verification")}
+          {t("start_job_otp_title")}
         </Typography>
 
         <Typography
           variant="body2"
           sx={{ color: "text.secondary", mb: 2, px: 2 }}
         >
-          {t("enter_otp_description")}
+          {t("start_job_otp_description")}
         </Typography>
 
         <TextField

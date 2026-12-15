@@ -3,12 +3,12 @@
 import React from "react";
 import { alpha, Avatar, Box, ButtonBase, Chip, Typography } from "@mui/material";
 import { CallRounded, WhatsApp } from "@mui/icons-material";
-import dayjs from "dayjs";
 import Button from "@/components/common/Button";
 import { COLORS } from "@/constants/colors";
 import { useTranslate } from "@/hooks/useTranslate";
 import { getLeadContact, isNewLead } from "@/lib/leadContact";
 import type { Lead } from "@/services/leads/lead.interface";
+import { inIst } from "@/lib/istTime";
 import { DASHBOARD_BUTTON_SX } from "./buttonSx";
 
 // Spread in: the shared Button forwards these to its link, but its prop type does not list them.
@@ -99,7 +99,7 @@ const LeadRow: React.FC<LeadRowProps> = ({ lead, onOpen }) => {
               variant="caption"
               sx={{ color: COLORS.TEXT.SECONDARY_LIGHT }}
             >
-              {dayjs(lead.created_at).format("D MMM YYYY")}
+              {inIst(lead.created_at).format("D MMM YYYY")}
             </Typography>
           </Box>
           {lead.message && (

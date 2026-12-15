@@ -3,7 +3,7 @@ import React from "react";
 import { Box, Typography, IconButton } from "@mui/material";
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
-import { Address } from "@/services/address/addressInterface";
+import { type Address } from "@/services/address/addressInterface";
 import { useTranslationContext } from "@/features/i18n/TranslationContext";
 import Button from "@/components/common/Button";
 import { COLORS } from "@/constants/colors";
@@ -58,6 +58,7 @@ const AddressCard: React.FC<AddressCardProps> = ({
           {onEdit && (
             <IconButton
               size="small"
+              aria-label={`Edit address ${address.address_name}`}
               onClick={() => onEdit(address)}
               sx={{
                 color: (theme) => theme.palette.text.secondary,
@@ -72,6 +73,7 @@ const AddressCard: React.FC<AddressCardProps> = ({
           {onDelete && (
             <IconButton
               size="small"
+              aria-label={`Delete address ${address.address_name}`}
               onClick={() => onDelete(address.id)}
               sx={{
                 color: "#FF5252",

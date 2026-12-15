@@ -11,7 +11,13 @@ import {
   getPathForScreen,
 } from "@/types/resgistrationFlow";
 import { AppUserType } from "@/services/auth/auth.interface";
-import { isAccountOnlyPath, loginHref, safeNextPath } from "@/constants/authRoutes";
+import {
+  isAccountOnlyPath,
+  isBusinessOnlyPath,
+  loginHref,
+  safeNextPath,
+} from "@/constants/authRoutes";
+import { SETUP_DONE_KEY } from "@/lib/providerSetup";
 import { secureStorage } from "./SecureStorage";
 
 // Only rendered by this guard on auth/onboarding routes; the app-wide instance lives in app/providers.tsx.
@@ -88,6 +94,9 @@ export default function RegistrationGuard({ children }: { children: React.ReactN
         return;
       }
 
+      // The setup hand-off flag only matters while the provider is still on /businessInfo.
+      if (!pathname.startsWith("/businessInfo")) sessionStorage.removeItem(SETUP_DONE_KEY);
+
       // --- AUTHENTICATED: resolve registration state ---
       const registerStepFromStorage = secureStorage.getItem("register_step");
       const roleFromStorage = secureStorage.getItem("role");
@@ -126,6 +135,12 @@ export default function RegistrationGuard({ children }: { children: React.ReactN
         return;
       }
 
+      // Provider and supplier tools are not for customers.
+      if (currentRole === AppUserType.CUSTOMER && isBusinessOnlyPath(pathname)) {
+        router.replace("/");
+        return;
+      }
+
       // If data is missing, assume still loading — let them pass
       if (currentRegisterStep === null || !currentRole) {
         setIsChecking(false);
@@ -134,6 +149,9 @@ export default function RegistrationGuard({ children }: { children: React.ReactN
 
       // If already completed but on onboarding paths, redirect to home
       if (isCompleted && isOnboardingPath) {
+        // The one-page setup has just finished and is already moving the provider to the dashboard:
+        // leave that navigation alone instead of sending them home.
+        if (pathname.startsWith("/businessInfo") && sessionStorage.getItem(SETUP_DONE_KEY)) return;
         router.replace("/");
         return;
       }

@@ -1,3 +1,4 @@
+import { isProductionSite } from "@/lib/seo/siteEnv";
 import MainLayout from "@/app/mainLayout";
 import ProductDetailsView from "@/components/pages/store/ProductDetailsView";
 import type { Metadata } from "next";
@@ -66,7 +67,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         description: productDesc.slice(0, 200),
         ...(mainImage ? { images: [String(mainImage)] } : {}),
       },
-      robots: { index: true, follow: true },
+      robots: { index: isProductionSite(), follow: isProductionSite() },
     };
   } catch {
     return {

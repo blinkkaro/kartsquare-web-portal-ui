@@ -1,3 +1,4 @@
+import { isProductionSite } from "@/lib/seo/siteEnv";
 import { ViewTransition } from "react";
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans, Mukta } from "next/font/google";
@@ -76,11 +77,11 @@ export const metadata: Metadata = {
   creator: "kartsquare",
   publisher: "kartsquare",
   robots: {
-    index: true,
-    follow: true,
+    index: isProductionSite(),
+    follow: isProductionSite(),
     googleBot: {
-      index: true,
-      follow: true,
+      index: isProductionSite(),
+      follow: isProductionSite(),
       "max-image-preview": "large",
       "max-snippet": -1,
     },

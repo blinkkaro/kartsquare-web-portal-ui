@@ -1,3 +1,4 @@
+import { isProductionSite } from "@/lib/seo/siteEnv";
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { seoPublic, SITE_URL } from "@/lib/seo/buildMetadata";
@@ -183,7 +184,7 @@ export async function buildLocationListingMetadata(
   // disagree about which pages exist.
   return {
     ...metadata,
-    robots: listing.indexable
+    robots: listing.indexable && isProductionSite()
       ? { index: true, follow: true }
       : { index: false, follow: true },
   };

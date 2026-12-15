@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { Box, Avatar, Typography, Stack, useTheme, Skeleton, Badge } from "@mui/material";
 import { Add } from "@mui/icons-material";
 import { type InfiniteData } from "@tanstack/react-query";
+import { useHydrated } from "@/hooks/useHydrated";
 import { COLORS } from "@/constants/colors";
 import { type StoriesListResponse, type StoryItem } from "@/services/stories/stories.interface";
 import { useAddStory } from "@/hooks/useStories";
@@ -27,7 +28,8 @@ const StoriesSection = ({
   isLoading: boolean;
 }) => {
   const theme = useTheme();
-  const profile = secureStorage.getItem("user_details");
+  const hydrated = useHydrated();
+  const profile = hydrated ? secureStorage.getItem("user_details") : null;
   const { t } = useTranslationContext();
   const isCustomer = !canCreatePosts(profile?.role); // only providers add stories, for now
 

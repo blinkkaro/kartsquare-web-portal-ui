@@ -142,6 +142,10 @@ describe("in/[username]/page.tsx — profile 404 handling", () => {
     const source = fs.readFileSync(profilePath, "utf-8");
     // Check that notFound() is called in the page component (not just imported)
     // A missing profile ends in notFound(); a retired handle may first redirect to the current one.
-    expect(source).toMatch(/if\s*\(!seoPayload\)\s*\{[\s\S]{0,400}?notFound\(\)/);
+    // Both generateMetadata and the page hand a missing payload to redirectOrNotFound, which decides
+    // before anything streams (so the status is a real 404 / 308).
+    expect(source).toMatch(/if\s*\(!seoPayload\)\s*return redirectOrNotFound\(username\)/);
+    expect(source).toMatch(/if\s*\(!payload\)\s*return redirectOrNotFound\(username\)/);
+    expect(source).toMatch(/async function redirectOrNotFound[\s\S]{0,300}?permanentRedirect\([\s\S]{0,120}?notFound\(\)/);
   });
 });

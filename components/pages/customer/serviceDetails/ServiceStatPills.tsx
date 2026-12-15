@@ -6,13 +6,23 @@ import GpsFixedRoundedIcon from "@mui/icons-material/GpsFixedRounded";
 import AccessTimeRoundedIcon from "@mui/icons-material/AccessTimeRounded";
 import PlaceRoundedIcon from "@mui/icons-material/PlaceRounded";
 import type { VisitingChargeTier } from "@/services/serviceList/listInteraface";
+import { type ServiceMode } from "@/lib/serviceLocation";
 import { COLORS } from "../../../../constants/colors";
 
 /** "₹150–₹250" across distance rows; one value when every row costs the same. */
 const formatChargeRange = (symbol: string, charges: number[]) => {
   const low = Math.min(...charges);
   const high = Math.max(...charges);
+  if (high === 0) return "No charge";
+  // Free nearby, charged further away.
+  if (low === 0) return `No charge – ${symbol}${high}`;
   return low === high ? `${symbol}${low}` : `${symbol}${low}–${symbol}${high}`;
+};
+
+const MODE_LABELS: Record<ServiceMode, string> = {
+  at_customer: "At your place",
+  at_provider: "At shop",
+  virtual_call: "Online",
 };
 
 interface StatPill {
@@ -28,7 +38,8 @@ interface ServiceStatPillsProps {
   serviceRadius?: number;
   serviceDuration?: number | null;
   hasServiceDuration?: boolean;
-  serviceAtLocation?: string;
+  /** Every work mode the service offers, in the stored order. */
+  serviceModes: ServiceMode[];
 }
 
 const formatDuration = (totalMinutes: number) => {
@@ -46,33 +57,34 @@ const ServiceStatPills = ({
   serviceRadius,
   serviceDuration,
   hasServiceDuration,
-  serviceAtLocation,
+  serviceModes,
 }: ServiceStatPillsProps) => {
   const theme = useTheme();
   const dark = theme.palette.mode === "dark";
   const currencySymbol = currency === "INR" ? "₹" : currency;
 
-  const locationLabel =
-    serviceAtLocation === "at_customer"
-      ? "At your place"
-      : serviceAtLocation === "virtual_call"
-        ? "Online"
-        : "At shop";
+  // "At your place · Online" when the provider works in several ways.
+  const locationLabel = serviceModes.length
+    ? serviceModes.map((m) => MODE_LABELS[m]).join(" · ")
+    : "At shop";
 
   const pills: StatPill[] = [
     {
       icon: <AccountBalanceWalletRoundedIcon sx={{ fontSize: 18 }} />,
       label: "Visiting charge",
-      value: visitingChargeTiers?.length
-        ? formatChargeRange(
-            currencySymbol,
-            visitingChargeTiers.map((t) => t.charge),
-          )
-        : visitingCharge != null && visitingCharge > 0
-          ? `${currencySymbol}${visitingCharge}`
-          : visitingCharge === 0
-            ? "Free"
-            : "Ask provider", // not set by the provider: do not promise "Free"
+      // Only a provider who comes to the customer has a visiting charge.
+      value: !serviceModes.includes("at_customer")
+        ? "Not applicable"
+        : visitingChargeTiers?.length
+          ? formatChargeRange(
+              currencySymbol,
+              visitingChargeTiers.map((t) => t.charge),
+            )
+          : visitingCharge != null && visitingCharge > 0
+            ? `${currencySymbol}${visitingCharge}`
+            : visitingCharge === 0
+              ? "No charge" // the provider does not charge to visit
+              : "Ask provider", // not set by the provider: do not promise "Free"
     },
     {
       icon: <GpsFixedRoundedIcon sx={{ fontSize: 18 }} />,

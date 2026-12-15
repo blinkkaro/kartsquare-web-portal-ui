@@ -30,9 +30,12 @@ import {
   isBookingPlace,
   offersAtCustomer,
   offersAtProvider,
+  offersOnline,
+  serviceModes,
 } from "@/lib/serviceLocation";
 import type { BookingPlace } from "@/lib/serviceLocation";
 import type { BookingResponse } from "@/services/booking/bookingInterface";
+import { inIst } from "@/lib/istTime";
 import { COLORS } from "../../../../constants/colors";
 import ImageUpload from "../../../ImageUpload";
 import { english } from "../../../../features/i18n/en";
@@ -97,7 +100,7 @@ const CustomerServiceBooking = () => {
 
   // Set initial location based on service availability
   React.useEffect(() => {
-    const place = defaultBookingPlace(service?.service_at_location);
+    const place = service ? defaultBookingPlace(serviceModes(service)) : undefined;
     if (place) setLocation(place);
   }, [service, setLocation]);
 
@@ -448,7 +451,7 @@ const CustomerServiceBooking = () => {
                       </Typography>
                     ) : (
                       timeSlots.map((slot) => {
-                        const slotTime = dayjs(slot.slot_time);
+                        const slotTime = inIst(slot.slot_time);
                         const displayTime = slotTime.format("h:mma");
                         const isSelected = selectedTime === slot.slot_time;
 
@@ -551,7 +554,7 @@ const CustomerServiceBooking = () => {
                       if (isBookingPlace(e.target.value)) setLocation(e.target.value);
                     }}
                   >
-                    {offersAtCustomer(service.service_at_location) && (
+                    {offersAtCustomer(serviceModes(service)) && (
                       <>
                         <FormControlLabel
                           value="at_customer"
@@ -732,7 +735,7 @@ const CustomerServiceBooking = () => {
                         )}
                       </>
                     )}
-                    {offersAtProvider(service.service_at_location) && (
+                    {offersAtProvider(serviceModes(service)) && (
                       <>
                         <FormControlLabel
                           value="at_provider"
@@ -825,6 +828,22 @@ const CustomerServiceBooking = () => {
                           </Box>
                         )}
                       </>
+                    )}
+                    {offersOnline(serviceModes(service)) && (
+                      <FormControlLabel
+                        value="virtual"
+                        control={<Radio sx={{ color: COLORS.PRIMARY_PURPLE }} />}
+                        label={
+                          <Box>
+                            <Typography variant="body1" fontWeight={600}>
+                              {english.work_mode_online}
+                            </Typography>
+                            <Typography variant="caption" color="text.secondary">
+                              {english.service_online_description}
+                            </Typography>
+                          </Box>
+                        }
+                      />
                     )}
                   </RadioGroup>
                 </FormControl>
@@ -970,7 +989,7 @@ const CustomerServiceBooking = () => {
                 </Typography>
                 <Typography variant="body2" sx={{ fontWeight: 600, color: "#1E1E1E" }}>
                   {selectedDate?.format("MMM DD, YYYY")}{" "}
-                  {selectedTime && `${english.at_time} ${dayjs(selectedTime).format("h:mma")}`}
+                  {selectedTime && `${english.at_time} ${inIst(selectedTime).format("h:mma")}`}
                 </Typography>
               </Box>
             </Box>

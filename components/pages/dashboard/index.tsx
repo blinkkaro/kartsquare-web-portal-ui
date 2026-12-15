@@ -1,17 +1,21 @@
 "use client";
 
 import React, { useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Box, Grid, Typography, useTheme } from "@mui/material";
 import { Campaign } from "@mui/icons-material";
 import toast from "react-hot-toast";
+import { useUserRole } from "@/hooks/useUserRole";
 import { useTranslate } from "@/hooks/useTranslate";
 import { COLORS } from "@/constants/colors";
 import { secureStorage } from "@/helper/SecureStorage";
 import { getUserRole } from "@/utils/auth";
 import { useLeads } from "@/hooks/useLeads";
 import { useProviderDashboard, useSetAvailability } from "@/hooks/useProviderDashboard";
-import type { ProviderDashboardChartResponse, stats as ProviderStats } from "@/services/providerDashboard/providerDashboard.interface";
+import type {
+  ProviderDashboardChartResponse,
+  stats as ProviderStats,
+} from "@/services/providerDashboard/providerDashboard.interface";
 import { useSupplierDashboard } from "@/hooks/useSupplierDashboard";
 import CenteredLoader from "@/components/common/Loader/CenteredLoader";
 import ErrorMessage from "@/components/common/ErrorMessage";
@@ -27,7 +31,9 @@ function DashboardView() {
   const router = useRouter();
   const { t } = useTranslate();
   const isDark = theme.palette.mode === "dark";
-  const role = getUserRole();
+  const role = useUserRole();
+  // Arriving from the setup (?welcome=1): the business is saved and waits for review.
+  const justSetUp = useSearchParams().get("welcome") === "1";
 
   const {
     providerDashboardData,
@@ -68,23 +74,13 @@ function DashboardView() {
     }
   }, [router]);
 
-  if (isLoading) {
-    return (
-      <CenteredLoader
-        minHeight="400px"
-        showText={true}
-      />
-    );
+  // role is null until after hydration; show the loader rather than an empty dashboard.
+  if (!role || isLoading) {
+    return <CenteredLoader minHeight="400px" showText={true} />;
   }
 
-  const stats =
-    role === "SUPPLIER"
-      ? supplierDashboardData?.stats
-      : providerDashboardData?.stats;
-  const chartData =
-    role === "SUPPLIER"
-      ? supplierDashboardChartData
-      : providerDashboardChartData;
+  const stats = role === "SUPPLIER" ? supplierDashboardData?.stats : providerDashboardData?.stats;
+  const chartData = role === "SUPPLIER" ? supplierDashboardChartData : providerDashboardChartData;
   const upcomingData =
     role === "SUPPLIER"
       ? supplierDashboardData?.pending_enquiries
@@ -112,6 +108,7 @@ function DashboardView() {
           })
         }
         isTogglingAvailability={setAvailability.isPending}
+        justSetUp={justSetUp}
       />
     );
   }
@@ -159,11 +156,7 @@ function DashboardView() {
           {/* Marketing Tools Chip */}
           <Box
             onClick={() =>
-              router.push(
-                role === "SUPPLIER"
-                  ? "/spr/marketing-tools"
-                  : "/spr/marketing-tools"
-              )
+              router.push(role === "SUPPLIER" ? "/spr/marketing-tools" : "/spr/marketing-tools")
             }
             sx={{
               display: "flex",
@@ -261,7 +254,10 @@ function DashboardView() {
             />
 
             {/* Latest Review */}
-            <LatestReviews reviews={latestReviews || []} role={role as "SERVICE_PROVIDER" | "SUPPLIER"} />
+            <LatestReviews
+              reviews={latestReviews || []}
+              role={role as "SERVICE_PROVIDER" | "SUPPLIER"}
+            />
 
             {/* Upcoming Events
             <UpcomingEvents /> */}
@@ -271,7 +267,6 @@ function DashboardView() {
           </Box>
         </Grid>
       </Grid>
-
     </Box>
   );
 }

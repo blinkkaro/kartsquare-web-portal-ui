@@ -5,12 +5,13 @@ import { formatAddress } from "@/helper/helper";
 import { type service_address } from "@/services/providerDashboard/providerDashboard.interface";
 import type { VisitingChargeTier } from "@/services/serviceList/listInteraface";
 import { useTranslate } from "@/hooks/useTranslate";
-import { english } from "../../../../features/i18n/en";
+import { type ServiceMode } from "@/lib/serviceLocation";
 import { COLORS } from "../../../../constants/colors";
 
 interface ServiceLocationProps {
   address: service_address;
-  serviceAtLocation?: string;
+  /** Every work mode the service offers. */
+  serviceModes: ServiceMode[];
   serviceRadius?: number;
   visitingCharge?: number | null;
   visitingChargeTiers?: VisitingChargeTier[] | null;
@@ -18,7 +19,7 @@ interface ServiceLocationProps {
 
 const ServiceLocation = ({
   address,
-  serviceAtLocation,
+  serviceModes,
   serviceRadius,
   visitingCharge,
   visitingChargeTiers,
@@ -30,15 +31,21 @@ const ServiceLocation = ({
   const tierText = visitingChargeTiers?.length
     ? visitingChargeTiers
         .map((tier, i) =>
-          tier.upto_km === null
-            ? t("visiting_charge_tier_beyond", {
-                charge: tier.charge,
-                km: visitingChargeTiers[i - 1]?.upto_km ?? 0,
-              })
-            : t("visiting_charge_tier_upto", {
-                charge: tier.charge,
-                km: tier.upto_km as number,
-              }),
+          tier.charge === 0
+            ? tier.upto_km === null
+              ? t("visiting_charge_tier_beyond_free", {
+                  km: visitingChargeTiers[i - 1]?.upto_km ?? 0,
+                })
+              : t("visiting_charge_tier_upto_free", { km: tier.upto_km })
+            : tier.upto_km === null
+              ? t("visiting_charge_tier_beyond", {
+                  charge: tier.charge,
+                  km: visitingChargeTiers[i - 1]?.upto_km ?? 0,
+                })
+              : t("visiting_charge_tier_upto", {
+                  charge: tier.charge,
+                  km: tier.upto_km as number,
+                }),
         )
         .join(" · ")
     : null;
@@ -70,7 +77,7 @@ const ServiceLocation = ({
         {formatAddress(address, t)}
       </Typography>
 
-      {serviceAtLocation === "at_customer" && (
+      {serviceModes.includes("at_customer") && (
         <Box sx={{ mt: 2, display: "flex", flexWrap: "wrap", gap: 2 }}>
           {/* Visiting Charge */}
           <Box sx={{ flex: "1 1 auto", minWidth: "120px" }}>
@@ -93,7 +100,12 @@ const ServiceLocation = ({
                 color: isDark ? COLORS.TEXT.PRIMARY_DARK : COLORS.TEXT.PRIMARY_LIGHT,
               }}
             >
-              {tierText ?? (visitingCharge ? `₹${visitingCharge}` : "₹0")}
+              {tierText ??
+                (visitingCharge == null
+                  ? "—"
+                  : visitingCharge === 0
+                    ? t("no_visiting_charge")
+                    : `₹${visitingCharge}`)}
             </Typography>
           </Box>
 

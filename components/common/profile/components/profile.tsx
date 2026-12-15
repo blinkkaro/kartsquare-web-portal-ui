@@ -1,5 +1,5 @@
-import { COLORS } from "@/constants/colors";
-import { profileInterface } from "@/services/profile/profileInterface";
+import React, { useState } from "react";
+import Image from "next/image";
 import {
   Avatar,
   Box,
@@ -10,15 +10,15 @@ import {
   Switch,
   FormControlLabel,
 } from "@mui/material";
-import React, { useState } from "react";
-import Image from "next/image";
+import { useUserRole } from "@/hooks/useUserRole";
+import { type profileInterface } from "@/services/profile/profileInterface";
+import { COLORS } from "@/constants/colors";
 import Button from "@/components/common/Button";
 import { useTranslate } from "@/hooks/useTranslate";
 import { formatCount } from "@/helper/helper";
 import { useUpdateShowNumber } from "@/hooks/useProfile";
-import FollowListDrawer from "./followListDreawer";
-import { secureStorage } from "@/helper/SecureStorage";
 import { AppUserType } from "@/services/auth/auth.interface";
+import FollowListDrawer from "./followListDreawer";
 
 function Profile({ profile }: { profile: profileInterface }) {
   const theme = useTheme();
@@ -27,7 +27,7 @@ function Profile({ profile }: { profile: profileInterface }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const { t } = useTranslate();
   const handleOpen = () => setOpen((prev) => !prev);
-  const role = secureStorage.getItem("role");
+  const role = useUserRole();
   const [copied, setCopied] = useState(false);
   const { mutate: updateShowNumber } = useUpdateShowNumber();
 
@@ -35,9 +35,7 @@ function Profile({ profile }: { profile: profileInterface }) {
     setDrawerOpen((prev) => !prev);
   };
   const handleCopy = () => {
-    navigator.clipboard.writeText(
-      `${window.location.origin}/in/${profile?.username}`,
-    );
+    navigator.clipboard.writeText(`${window.location.origin}/in/${profile?.username}`);
     setCopied(true);
     setTimeout(() => {
       setCopied(false);
@@ -50,12 +48,8 @@ function Profile({ profile }: { profile: profileInterface }) {
       sx={{
         borderRadius: 4,
         overflow: "hidden",
-        border: `1px solid ${
-          isDark ? COLORS.BORDER.DEFAULT_DARK : COLORS.BORDER.DEFAULT_LIGHT
-        }`,
-        bgcolor: isDark
-          ? COLORS.BACKGROUND.PRIMARY_DARK
-          : COLORS.BACKGROUND.PRIMARY_LIGHT,
+        border: `1px solid ${isDark ? COLORS.BORDER.DEFAULT_DARK : COLORS.BORDER.DEFAULT_LIGHT}`,
+        bgcolor: isDark ? COLORS.BACKGROUND.PRIMARY_DARK : COLORS.BACKGROUND.PRIMARY_LIGHT,
         textAlign: "center",
         width: "100%",
         maxWidth: { md: "100%", lg: "40rem" },
@@ -66,9 +60,7 @@ function Profile({ profile }: { profile: profileInterface }) {
       <Box
         sx={{
           background:
-            theme.palette.mode === "dark"
-              ? COLORS.DARK_GRADIENT
-              : COLORS.PROFILE_GRADIENT,
+            theme.palette.mode === "dark" ? COLORS.DARK_GRADIENT : COLORS.PROFILE_GRADIENT,
           m: 2,
           borderTopLeftRadius: 4,
           borderTopRightRadius: 4,
@@ -81,9 +73,7 @@ function Profile({ profile }: { profile: profileInterface }) {
         sx={{
           mt: -20,
           background: `linear-gradient(to bottom, transparent, ${
-            isDark
-              ? COLORS.BACKGROUND.PRIMARY_DARK
-              : COLORS.BACKGROUND.PRIMARY_LIGHT
+            isDark ? COLORS.BACKGROUND.PRIMARY_DARK : COLORS.BACKGROUND.PRIMARY_LIGHT
           })`,
           height: 150,
         }}
@@ -170,23 +160,21 @@ function Profile({ profile }: { profile: profileInterface }) {
                 />
               </Box>
             )}
-            {(role === AppUserType.SERVICE_PROVIDER ||
-              role === AppUserType.SUPPLIER) && (
+            {(role === AppUserType.SERVICE_PROVIDER || role === AppUserType.SUPPLIER) && (
               <IconButton
                 sx={{
                   bgcolor: isDark ? "rgba(255,255,255,0.05)" : "#F5F5F7",
                 }}
                 onClick={handleCopy}
+                aria-label="Copy my public page link"
               >
                 <Image
                   src={
-                    theme.palette.mode === "dark"
-                      ? `/icons/darkThemeShare.svg`
-                      : `/icons/share.svg`
+                    theme.palette.mode === "dark" ? `/icons/darkThemeShare.svg` : `/icons/share.svg`
                   }
                   width={24}
                   height={24}
-                  alt="share"
+                  alt=""
                 />
               </IconButton>
             )}

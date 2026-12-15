@@ -1,10 +1,11 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   Box,
   Typography,
   IconButton,
   Avatar,
+  Button as MuiButton,
   Grid,
   TextField,
   useTheme,
@@ -12,6 +13,8 @@ import {
   CardMedia,
 } from "@mui/material";
 import { CameraAlt, CheckCircle, Error as ErrorIcon } from "@mui/icons-material";
+import { MAX_IMAGE_BYTES, checkImageFiles } from "@/lib/media/imageFile";
+import { useUserRole } from "@/hooks/useUserRole";
 import LogoLoader from "@/components/common/Loader/LogoLoader";
 import Button from "@/components/common/Button";
 import { COLORS } from "@/constants/colors";
@@ -19,7 +22,7 @@ import { useTranslate } from "@/hooks/useTranslate";
 import ErrorMessage from "@/components/common/ErrorMessage";
 import { useProfile, useUpdateProfile } from "@/hooks/useProfile";
 import { secureStorage } from "@/helper/SecureStorage";
-import { getUserRole, UserRole } from "@/utils/auth";
+import { UserRole } from "@/utils/auth";
 import { usernameValidationService } from "@/services/profile/usernameValidationService";
 import SuccessModel from "@/components/common/SuccessModel";
 import RightDrawer from "@/components/common/RightDrawer";
@@ -35,13 +38,16 @@ const EditProfileModal: React.FC<EditProfileModalProps> = ({ open, onClose }) =>
   const { t } = useTranslate();
   const profile = useProfile();
   const { mutate: updateProfile, isPending, error, reset: resetSaveState } = useUpdateProfile();
+  // isPending only disables Save after a re-render; a double click lands before that.
+  const savingRef = useRef(false);
   const role = secureStorage.getItem("role") as UserRole;
 
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [bio, setBio] = useState("");
   const [username, setUsername] = useState("");
-  const [profilePicFile, setProfilePicFile] = useState<File | string>("");
+  // null = the person removed the photo.
+  const [profilePicFile, setProfilePicFile] = useState<File | string | null>("");
   const [previewUrl, setPreviewUrl] = useState<string>("");
   const [successmodelOpen, setSuccessmodelOpen] = useState(false);
   const [, setBannerImage] = useState<string>("");
@@ -64,7 +70,7 @@ const EditProfileModal: React.FC<EditProfileModalProps> = ({ open, onClose }) =>
 
   const [imageError, setImageError] = useState<string | null>(null);
 
-  const userRole = getUserRole();
+  const userRole = useUserRole();
   const isServiceProvider = userRole === UserRole.SERVICE_PROVIDER;
 
   // Initialize form with profile data when modal opens
@@ -140,11 +146,19 @@ const EditProfileModal: React.FC<EditProfileModalProps> = ({ open, onClose }) =>
     return () => clearTimeout(timeoutId);
   }, [username, isServiceProvider, originalUsername]);
 
-  const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
+    // Let the same file be picked again after a refusal.
+    event.target.value = "";
     if (file) {
-      if (file.size > 5 * 1024 * 1024) {
+      if (file.size > MAX_IMAGE_BYTES) {
         setImageError(t("imageSizeTooLarge"));
+        return;
+      }
+      // Check the file's first bytes: a renamed non-image must not be uploaded as a photo.
+      const [problem] = (await checkImageFiles([file])).problems;
+      if (problem) {
+        setImageError(problem);
         return;
       }
       setImageError(null);
@@ -158,11 +172,19 @@ const EditProfileModal: React.FC<EditProfileModalProps> = ({ open, onClose }) =>
     }
   };
 
-  const handleBannerChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleBannerChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
+    // Let the same file be picked again after a refusal.
+    event.target.value = "";
     if (file) {
-      if (file.size > 5 * 1024 * 1024) {
+      if (file.size > MAX_IMAGE_BYTES) {
         setImageError(t("imageSizeTooLarge"));
+        return;
+      }
+      // Check the file's first bytes: a renamed non-image must not be uploaded as a photo.
+      const [problem] = (await checkImageFiles([file])).problems;
+      if (problem) {
+        setImageError(problem);
         return;
       }
       setImageError(null);
@@ -177,6 +199,7 @@ const EditProfileModal: React.FC<EditProfileModalProps> = ({ open, onClose }) =>
   };
 
   const handleSave = () => {
+    if (savingRef.current) return;
     // Validate username if service provider and username has changed
     if (isServiceProvider && username !== originalUsername) {
       if (usernameValidation.isValidating) {
@@ -187,18 +210,22 @@ const EditProfileModal: React.FC<EditProfileModalProps> = ({ open, onClose }) =>
       }
     }
 
+    savingRef.current = true;
     updateProfile(
       {
         banner_image: bannerFile || "",
         first_name: firstName.trim(),
         last_name: lastName.trim(),
         bio: bio,
-        profile_pic: profilePicFile || "",
+        profile_pic: profilePicFile === null ? null : profilePicFile || "",
         ...(isServiceProvider && username ? { username } : {}),
       },
       {
         onSuccess: () => {
           setSuccessmodelOpen(true);
+        },
+        onSettled: () => {
+          savingRef.current = false;
         },
       },
     );
@@ -211,7 +238,9 @@ const EditProfileModal: React.FC<EditProfileModalProps> = ({ open, onClose }) =>
       <RightDrawer open={open} onClose={onClose} title={t("editPersonalInfo")} width={500}>
         <Box sx={{ padding: "1rem" }}>
           <ErrorMessage
-            error={error?.response?.data?.message || error?.message || imageError}
+            error={
+              error ? apiErrorMessage(error, "Could not save your profile.") : (imageError ?? "")
+            }
             isVisible={!!error || !!imageError}
           />
           {/* Banner Image - Editable */}
@@ -354,6 +383,20 @@ const EditProfileModal: React.FC<EditProfileModalProps> = ({ open, onClose }) =>
               </IconButton>
             </Box>
           </Box>
+          {previewUrl && (
+            <Box sx={{ display: "flex", justifyContent: "center", mt: -2, mb: 2 }}>
+              <MuiButton
+                size="small"
+                color="error"
+                onClick={() => {
+                  setProfilePicFile(null);
+                  setPreviewUrl("");
+                }}
+              >
+                {t("removePhoto")}
+              </MuiButton>
+            </Box>
+          )}
 
           {/* Form Fields */}
           <Box sx={{ display: "flex", flexDirection: "column", gap: 2.5 }}>

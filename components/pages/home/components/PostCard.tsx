@@ -1,27 +1,34 @@
 import React, { useState, useEffect } from "react";
+import Image from "next/image";
 import { useDispatch, useSelector } from "react-redux";
-import { openDrawer } from "@/features/ui/profileDrawerSlice";
 import {
   Avatar,
   Box,
+  Button,
   Card,
   CardMedia,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  IconButton,
   Typography,
   useTheme,
 } from "@mui/material";
-import { Posts } from "@/services/post/postInterfaces";
-import {
-  BookmarkBorder,
-  FavoriteBorderOutlined,
-  Favorite,
-} from "@mui/icons-material";
+import { DeleteOutline, FavoriteBorderOutlined, Favorite } from "@mui/icons-material";
+import toast from "react-hot-toast";
+import { openDrawer } from "@/features/ui/profileDrawerSlice";
+import type { Posts } from "@/services/post/postInterfaces";
 import { COLORS } from "@/constants/colors";
-import Image from "next/image";
 import { useTranslate } from "@/hooks/useTranslate";
 import { useLikePost } from "@/hooks/usePosts";
-import PostComment from "./PostComment";
 import { selectIsAuthenticated } from "@/features/ui/authSlice";
 import { openLoginModal } from "@/features/ui/loginModalSlice";
+import { useDeletePost } from "@/hooks/useDeletePost";
+import { useHydrated } from "@/hooks/useHydrated";
+import { errorMessage } from "@/lib/http/errorMessage";
+import { getUserId } from "@/utils/auth";
+import PostComment from "./PostComment";
 
 const PostCard = ({ post }: { post: Posts }) => {
   const theme = useTheme();
@@ -30,11 +37,26 @@ const PostCard = ({ post }: { post: Posts }) => {
   const { t } = useTranslate();
   const dispatch = useDispatch();
   const isAuthenticated = useSelector(selectIsAuthenticated);
-  const [pendingAction, setPendingAction] = useState<"like" | "comment" | null>(
-    null
-  );
+  const [pendingAction, setPendingAction] = useState<"like" | "comment" | null>(null);
 
   const likeMutation = useLikePost(post.id);
+  const { mutate: like } = likeMutation;
+  const deleteMutation = useDeletePost();
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  // Read the signed-in user after hydration so the server and first client render match.
+  const hydrated = useHydrated();
+  const isOwnPost = hydrated && !!post.user_id && getUserId() === post.user_id;
+
+  const handleDelete = () => {
+    deleteMutation.mutate(post.id, {
+      onSuccess: () => {
+        setConfirmDelete(false);
+        toast.success("Post deleted");
+      },
+      onError: (error) =>
+        toast.error(errorMessage(error, "Could not delete the post. Please try again.")),
+    });
+  };
 
   const handleLike = () => {
     if (!isAuthenticated) {
@@ -54,16 +76,15 @@ const PostCard = ({ post }: { post: Posts }) => {
     setIsCommentModalOpen(true);
   };
 
+  // After signing in from the login modal, finish the like or comment the user started, once.
   useEffect(() => {
-    if (isAuthenticated && pendingAction) {
-      if (pendingAction === "like") {
-        handleLike();
-      } else if (pendingAction === "comment") {
-        handleOpenComments();
-      }
-      setPendingAction(null);
-    }
-  }, [isAuthenticated, pendingAction]);
+    if (!isAuthenticated || !pendingAction) return;
+    /* eslint-disable react-hooks/set-state-in-effect -- one-shot follow-up to a sign-in, not derived state */
+    if (pendingAction === "like") like();
+    else setIsCommentModalOpen(true);
+    setPendingAction(null);
+    /* eslint-enable react-hooks/set-state-in-effect */
+  }, [isAuthenticated, pendingAction, like]);
 
   return (
     <Card sx={{ boxShadow: "none", background: "transparent" }}>
@@ -85,7 +106,15 @@ const PostCard = ({ post }: { post: Posts }) => {
         >
           <Box
             sx={{ display: "flex", alignItems: "center", gap: 1, cursor: "pointer" }}
-            onClick={() => dispatch(openDrawer({ userId: post.user_id, role: post.upload_user_type, username: post.user.username }))}
+            onClick={() =>
+              dispatch(
+                openDrawer({
+                  userId: post.user_id,
+                  role: post.upload_user_type,
+                  username: post.user.username,
+                }),
+              )
+            }
           >
             <Avatar
               sx={{
@@ -93,7 +122,7 @@ const PostCard = ({ post }: { post: Posts }) => {
                 width: 40,
                 height: 40,
                 border: "2px solid white",
-                mb: 1
+                mb: 1,
               }}
               src={post.user.profile_pic || ""}
               alt={post.user.business_name}
@@ -102,6 +131,11 @@ const PostCard = ({ post }: { post: Posts }) => {
               {post.user.business_name}
             </Typography>
           </Box>
+          {isOwnPost && (
+            <IconButton aria-label="Delete post" onClick={() => setConfirmDelete(true)}>
+              <DeleteOutline />
+            </IconButton>
+          )}
           {/* <Box
             sx={{
               backgroundColor: "rgba(0, 0, 0, 0.5)",
@@ -190,10 +224,7 @@ const PostCard = ({ post }: { post: Posts }) => {
           px: 2,
         }}
       >
-        <Box
-          onClick={handleLike}
-          sx={{ cursor: "pointer", position: "relative" }}
-        >
+        <Box onClick={handleLike} sx={{ cursor: "pointer", position: "relative" }}>
           {post.is_liked ? (
             <Favorite
               sx={{
@@ -234,16 +265,9 @@ const PostCard = ({ post }: { post: Posts }) => {
             </Typography>
           )}
         </Box>
-        <Box
-          onClick={handleOpenComments}
-          sx={{ cursor: "pointer", position: "relative" }}
-        >
+        <Box onClick={handleOpenComments} sx={{ cursor: "pointer", position: "relative" }}>
           <Image
-            src={
-              theme.palette.mode === "dark"
-                ? "/icons/darkThemeChat.svg"
-                : "/icons/chat.svg"
-            }
+            src={theme.palette.mode === "dark" ? "/icons/darkThemeChat.svg" : "/icons/chat.svg"}
             alt="comment"
             width={25}
             height={25}
@@ -338,6 +362,20 @@ const PostCard = ({ post }: { post: Posts }) => {
         onClose={() => setIsCommentModalOpen(false)}
         post={post}
       />
+      <Dialog open={confirmDelete} onClose={() => setConfirmDelete(false)}>
+        <DialogTitle>Delete this post?</DialogTitle>
+        <DialogContent>
+          <Typography variant="body2">
+            It will be removed from your profile and the feed. This cannot be undone.
+          </Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setConfirmDelete(false)}>Cancel</Button>
+          <Button color="error" onClick={handleDelete} disabled={deleteMutation.isPending}>
+            Delete
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Card>
   );
 };

@@ -24,7 +24,8 @@ class ProfileService {
     first_name: string,
     last_name: string,
     bio?: string,
-    profile_pic?: File | string,
+    /** null removes the photo; "" or undefined keeps it. */
+    profile_pic?: File | string | null,
     username?: string,
     banner_image?: File | string,
   ): Promise<profileInterface> {
@@ -58,6 +59,7 @@ class ProfileService {
         // Only send a picture when there is one: the backend rejects "" as an invalid URL, which blocked every
         // profile edit for people without a photo.
         ...(pic && { profile_pic: pic }),
+        ...(profile_pic === null && { profile_pic: null }),
         ...(username && { username }),
         ...(bannerUrl && { banner_image: bannerUrl }),
       });

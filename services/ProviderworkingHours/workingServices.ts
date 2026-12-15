@@ -1,74 +1,36 @@
-import { DELETE, GET, POST, PUT } from '../api';
-import { API_ENDPOINTS } from './apiEndPoints';
-import {
-  IUpdateWorkingHour,
-  IWorkingHour,
-  getWorkingHour,
-} from './workingHoursInterfaces';
+import { GET, PUT } from "@/services/api";
+import type { WorkingHourRow } from "@/lib/schedule/weeklyHours";
+import { API_ENDPOINTS } from "./apiEndPoints";
+
+interface ApiErrorShape {
+  response?: { data?: { message?: string } };
+  message?: string;
+}
+
+const messageOf = (error: unknown, fallback: string): string => {
+  const e = error as ApiErrorShape;
+  return e?.response?.data?.message || e?.message || fallback;
+};
 
 class ProviderWorkingHours {
-  async getWorkingHours(): Promise<getWorkingHour[]> {
+  /** Every row, closed days included, so the screen can show a day off as closed. */
+  async getWorkingHours(): Promise<WorkingHourRow[]> {
     try {
-      const response = await GET<getWorkingHour[]>(
-        API_ENDPOINTS.GET_WORKING_HOURS,
-      );
-      if (response.status === 'success') {
-        return response.data;
-      } else {
-        throw new Error(response.message || 'Failed to get working hours.');
-      }
-    } catch (error: any) {
-      const errorMessage =
-        error.response?.data?.message ||
-        error.message ||
-        'Failed to get working hours. Please try again.';
-      throw new Error(errorMessage);
-    }
-  }
-  async addWorkingHours(data: IWorkingHour): Promise<void> {
-    try {
-      const response = await POST(API_ENDPOINTS.ADD_WORKING_HOURS, {
-        working_hours: data,
+      const response = await GET<WorkingHourRow[]>(API_ENDPOINTS.GET_WORKING_HOURS, {
+        include_inactive: "true",
       });
-      if (response.status !== 'success') {
-        throw new Error(response.message || 'Failed to add working hours.');
-      }
-    } catch (error: any) {
-      const errorMessage =
-        error.response?.data?.message ||
-        error.message ||
-        'Failed to add working hours. Please try again.';
-      throw new Error(errorMessage);
+      return response.data ?? [];
+    } catch (error) {
+      throw new Error(messageOf(error, "Could not load your working hours."));
     }
   }
-  async bulkUpdateWorkingHours(data: IWorkingHour[]): Promise<void> {
+
+  /** Saves all seven days in one call (the server upserts one row per weekday). */
+  async bulkUpdateWorkingHours(rows: WorkingHourRow[]): Promise<void> {
     try {
-      const response = await PUT(API_ENDPOINTS.UPDATE_WORKING_HOURS, {
-        working_hours: data,
-      });
-      if (response.status !== 'success') {
-        throw new Error(response.message || 'Failed to update working hours.');
-      }
-    } catch (error: any) {
-      const errorMessage =
-        error.response?.data?.message ||
-        error.message ||
-        'Failed to update working hours. Please try again.';
-      throw new Error(errorMessage);
-    }
-  }
-  async deleteAllWorkingHours(): Promise<void> {
-    try {
-      const response = await DELETE(API_ENDPOINTS.DELETE_ALL_WORKING_HOURS);
-      if (response.status !== 'success') {
-        throw new Error(response.message || 'Failed to delete working hours.');
-      }
-    } catch (error: any) {
-      const errorMessage =
-        error.response?.data?.message ||
-        error.message ||
-        'Failed to delete working hours. Please try again.';
-      throw new Error(errorMessage);
+      await PUT(API_ENDPOINTS.UPDATE_WORKING_HOURS, { working_hours: rows });
+    } catch (error) {
+      throw new Error(messageOf(error, "Could not save your working hours. Please try again."));
     }
   }
 }

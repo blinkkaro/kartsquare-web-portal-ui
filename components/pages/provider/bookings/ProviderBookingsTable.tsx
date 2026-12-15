@@ -10,9 +10,9 @@ import {
   TableRow,
   Paper,
 } from "@mui/material";
-import dayjs from "dayjs";
 import { useTranslate } from "@/hooks/useTranslate";
 import { SERVICE_FALLBACK_IMAGE } from "@/constants/media";
+import { bookingTimeRange, inIst } from "@/lib/istTime";
 import { type UserBooking } from "../../../../services/booking/bookingInterface";
 import { COLORS } from "../../../../constants/colors";
 import { english } from "../../../../features/i18n/en";
@@ -112,11 +112,14 @@ const ProviderBookingsTable: React.FC<ProviderBookingsTableProps> = ({
               <TableCell sx={{ ...cellStyle, whiteSpace: "nowrap" }}>
                 <Box>
                   <Typography variant="body2" fontWeight={500}>
-                    {dayjs(booking.booking_at).format("MMM DD, YYYY")}
+                    {inIst(booking.booking_at).format("MMM DD, YYYY")}
                   </Typography>
                   <Typography variant="caption" color="text.secondary">
-                    {dayjs(booking.booking_at).format("h:mm a")} -{" "}
-                    {dayjs(booking.booking_at).add(2, "hour").format("h:mm a")}
+                    {bookingTimeRange(
+                      booking.booking_at,
+                      booking.service_duration,
+                      booking.has_service_duration,
+                    )}
                   </Typography>
                 </Box>
               </TableCell>

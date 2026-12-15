@@ -1,4 +1,9 @@
-import { isAccountOnlyPath, loginHref, safeNextPath } from "@/constants/authRoutes";
+import {
+  isAccountOnlyPath,
+  isBusinessOnlyPath,
+  loginHref,
+  safeNextPath,
+} from "@/constants/authRoutes";
 
 describe("isAccountOnlyPath", () => {
   it.each([
@@ -8,18 +13,24 @@ describe("isAccountOnlyPath", () => {
     "/spr/dashboard",
     "/chat",
     "/chat/abc",
+    "/schedule",
     "/cus/bookings",
     "/services/ac-repair/book",
   ])("treats %s as account-only", (path) => {
     expect(isAccountOnlyPath(path)).toBe(true);
   });
 
-  it.each(["/", "/services/ac-repair", "/search", "/myAccount/FAQ", "/sprinklers", "/chatbot"])(
-    "leaves %s public",
-    (path) => {
-      expect(isAccountOnlyPath(path)).toBe(false);
-    },
-  );
+  it.each([
+    "/",
+    "/services/ac-repair",
+    "/search",
+    "/myAccount/FAQ",
+    "/sprinklers",
+    "/chatbot",
+    "/scheduler",
+  ])("leaves %s public", (path) => {
+    expect(isAccountOnlyPath(path)).toBe(false);
+  });
 });
 
 describe("safeNextPath", () => {
@@ -62,5 +73,37 @@ describe("loginHref", () => {
 
   it("drops an unsafe next", () => {
     expect(loginHref({ next: "//evil.example" })).toBe("/login");
+  });
+});
+
+describe("isBusinessOnlyPath", () => {
+  it("covers provider tools", () => {
+    for (const p of [
+      "/dashboard",
+      "/spr/bookings",
+      "/spr/marketing-tools/email-marketing",
+      "/myAccount/advertise",
+      "/myAccount/myDocuments",
+      "/myAccount/mySchedule",
+      "/myAccount/myBusinessInfo",
+      "/myAccount/blog",
+    ]) {
+      expect(isBusinessOnlyPath(p)).toBe(true);
+    }
+  });
+
+  it("leaves shared and public pages alone", () => {
+    for (const p of [
+      "/",
+      "/myAccount",
+      "/myAccount/address",
+      "/myAccount/myReviews",
+      "/myAccount/saved",
+      "/dashboards",
+      "/sprout",
+      "/in/raja",
+    ]) {
+      expect(isBusinessOnlyPath(p)).toBe(false);
+    }
   });
 });

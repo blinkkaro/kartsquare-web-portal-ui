@@ -5,13 +5,23 @@
  * Single source for this list: `services/api.ts` (refresh failure), `useSessionSync` (sign-out in another
  * tab) and `RegistrationGuard` (a signed-out visitor opening one) all read it.
  */
-const ACCOUNT_ONLY_PATH = /^\/(myAccount|spr|chat|cus\/bookings|services\/[^/]+\/book)(\/|$)/;
+const ACCOUNT_ONLY_PATH =
+  /^\/(myAccount|spr|chat|schedule|cus\/bookings|services\/[^/]+\/book)(\/|$)/;
 
 /** Pages under an account-only prefix that anyone may read. */
 const PUBLIC_EXCEPTIONS = /^\/myAccount\/FAQ(\/|$)/;
 
 export const isAccountOnlyPath = (pathname: string): boolean =>
   ACCOUNT_ONLY_PATH.test(pathname) && !PUBLIC_EXCEPTIONS.test(pathname);
+
+/**
+ * Pages for service providers and suppliers only. A signed-in customer who opens one is sent home; the API
+ * refuses their data anyway, but the empty tools should not be shown to them.
+ */
+const BUSINESS_ONLY_PATH =
+  /^\/(dashboard|spr|myAccount\/(advertise|myDocuments|mySchedule|myBusinessInfo|blog|storeInfo))(\/|$)/;
+
+export const isBusinessOnlyPath = (pathname: string): boolean => BUSINESS_ONLY_PATH.test(pathname);
 
 export const LOGIN_PATH = "/login";
 

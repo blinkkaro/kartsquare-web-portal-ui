@@ -19,7 +19,7 @@ Last updated: 2026-11-14. No credentials in docs.
 - `app/sitemap.xml/route.ts`: static + `/services/sitemap` + `/locations/sitemap` (only when `enabled`) + `/profile/sitemap`;
   cached 1 h. NOTE: it hard-codes `https://api.kartsquare.com/api/v1`. Service entries use `serviceSitemapPath`
   (`lib/seo/sitemapPaths.ts`, canonical path only).
-- `lib/seo/*`: `upstream.ts` (404/410/400 = not found; network/5xx/429 = throw), `serviceSeo.ts` (lookup, redirect target
+- `lib/seo/*`: `upstream.ts` (404/410/400 = not found; network/5xx/429 = throw; results, not-found included, cached 300 s with `unstable_cache` because Next's fetch cache keeps a stale 200 forever once a URL starts answering 404), `serviceSeo.ts` (lookup, redirect target
   keeps only `?action=`, JSON-LD from real fields only, no aggregateRating), `jsonLd.ts` (escape `<>&`, U+2028/9),
   `publicProfile.ts`, `servicePage.tsx`.
 

@@ -34,8 +34,9 @@ describe("serviceLocation", () => {
     expect(defaultBookingPlace("at_provider")).toBe("at_provider");
   });
 
-  it("leaves the form's own default when both (or neither) are offered", () => {
-    expect(defaultBookingPlace("BOTH")).toBeUndefined();
+  it("starts on the first place offered when there are several, and leaves the default when none", () => {
+    expect(defaultBookingPlace("BOTH")).toBe("at_customer");
+    expect(defaultBookingPlace(["virtual_call", "at_provider"])).toBe("at_provider");
     expect(defaultBookingPlace(undefined)).toBeUndefined();
   });
 
@@ -52,5 +53,37 @@ describe("online-only services", () => {
     expect(defaultBookingPlace("virtual_call")).toBe("virtual");
     expect(defaultBookingPlace("VIRTUAL")).toBe("virtual");
     expect(isBookingPlace("virtual")).toBe(true);
+  });
+});
+
+describe("several work modes", () => {
+  const { serviceModes, primaryServiceMode, offersOnline, isOnlineOnly, offersAtCustomer } =
+    jest.requireActual("@/lib/serviceLocation");
+
+  it("reads the list, in the stored order", () => {
+    expect(
+      serviceModes({
+        service_modes: ["virtual_call", "at_customer"],
+        service_at_location: "at_customer",
+      }),
+    ).toEqual(["at_customer", "virtual_call"]);
+  });
+
+  it("falls back to the single mode of an older service", () => {
+    expect(serviceModes({ service_modes: null, service_at_location: "AT_PROVIDER" })).toEqual([
+      "at_provider",
+    ]);
+  });
+
+  it("names the main mode the way the API does", () => {
+    expect(primaryServiceMode(["at_provider", "virtual_call"])).toBe("at_provider");
+    expect(primaryServiceMode(["virtual_call"])).toBe("virtual_call");
+  });
+
+  it("tells online-only apart from online among others", () => {
+    expect(offersOnline(["at_customer", "virtual_call"])).toBe(true);
+    expect(isOnlineOnly(["at_customer", "virtual_call"])).toBe(false);
+    expect(isOnlineOnly(["virtual_call"])).toBe(true);
+    expect(offersAtCustomer(["at_customer", "virtual_call"])).toBe(true);
   });
 });

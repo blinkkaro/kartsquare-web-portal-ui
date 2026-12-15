@@ -9,6 +9,11 @@ import { isCanonicalServicePath, isSlugShape, serviceSitemapPath } from "@/lib/s
 import { fetchPublicJson, UpstreamError } from "@/lib/seo/upstream";
 import { buildProfileJsonLd, fetchPublicProfileForSeo } from "@/lib/seo/publicProfile";
 
+// Outside a Next request there is no incremental cache: run the cached function directly.
+jest.mock("next/cache", () => ({
+  unstable_cache: <A extends unknown[], R>(fn: (...a: A) => R) => fn,
+}));
+
 const UUID = "c243316e-8613-48a4-b111-1df3a406f13e";
 const ck: ServiceSeo = {
   service_id: UUID,
@@ -24,7 +29,15 @@ const ck: ServiceSeo = {
   pricing_type: "noPrice",
   price: 0,
   currency: "INR",
-  service_address: { address: "B - Scheme", city_town: "Jaipur", state: "Rajasthan", pincode: "302012", country: "India", latitude: 26.93, longitude: 75.73 },
+  service_address: {
+    address: "B - Scheme",
+    city_town: "Jaipur",
+    state: "Rajasthan",
+    pincode: "302012",
+    country: "India",
+    latitude: 26.93,
+    longitude: 75.73,
+  },
 };
 
 function mockFetch(impl: (url: string) => Promise<Partial<Response>> | Partial<Response>) {
@@ -45,18 +58,31 @@ describe("fetchPublicJson classification", () => {
     mockFetch(() => json(status));
     await expect(fetchPublicJson("http://x/a")).resolves.toEqual({ status: "not-found" });
   });
-  it.each([500, 502, 503, 429, 401, 403])("%s => UpstreamError (never not-found)", async (status) => {
-    mockFetch(() => json(status));
-    await expect(fetchPublicJson("http://x/a")).rejects.toBeInstanceOf(UpstreamError);
-  });
+  it.each([500, 502, 503, 429, 401, 403])(
+    "%s => UpstreamError (never not-found)",
+    async (status) => {
+      mockFetch(() => json(status));
+      await expect(fetchPublicJson("http://x/a")).rejects.toBeInstanceOf(UpstreamError);
+    },
+  );
   it("network failure and timeout => UpstreamError", async () => {
-    mockFetch(() => { throw new TypeError("fetch failed"); });
+    mockFetch(() => {
+      throw new TypeError("fetch failed");
+    });
     await expect(fetchPublicJson("http://x/a")).rejects.toBeInstanceOf(UpstreamError);
-    mockFetch(() => { throw new DOMException("timed out", "TimeoutError"); });
+    mockFetch(() => {
+      throw new DOMException("timed out", "TimeoutError");
+    });
     await expect(fetchPublicJson("http://x/a")).rejects.toBeInstanceOf(UpstreamError);
   });
   it("unparsable body => UpstreamError", async () => {
-    mockFetch(() => ({ ok: true, status: 200, json: async () => { throw new SyntaxError("bad"); } }));
+    mockFetch(() => ({
+      ok: true,
+      status: 200,
+      json: async () => {
+        throw new SyntaxError("bad");
+      },
+    }));
     await expect(fetchPublicJson("http://x/a")).rejects.toBeInstanceOf(UpstreamError);
   });
 });
@@ -107,15 +133,32 @@ describe("serviceRedirectTarget", () => {
     expect(serviceRedirectTarget(`/services/${UUID}`, {})).toBeNull();
   });
   it("never follows an unsafe or legacy-shaped canonical_path from the payload", () => {
-    for (const bad of ["//evil.com", "https://evil.com", "/in/x", "/services/ck-solar", "/services/a/b/c", "/services/../x", "/services/Jaipur/ck", "/services/jaipur/" + UUID, "/services/jaipur/in", "javascript:1"]) {
+    for (const bad of [
+      "//evil.com",
+      "https://evil.com",
+      "/in/x",
+      "/services/ck-solar",
+      "/services/a/b/c",
+      "/services/../x",
+      "/services/Jaipur/ck",
+      "/services/jaipur/" + UUID,
+      "/services/jaipur/in",
+      "javascript:1",
+    ]) {
       expect(serviceRedirectTarget(`/services/${UUID}`, { canonical_path: bad })).toBeNull();
     }
   });
   it("preserves enquiry context (?action=) and drops everything else", () => {
-    expect(serviceRedirectTarget(`/services/${UUID}`, ck, { action: "review", utm_source: "x", next: "//evil.com" })).toBe(
-      `${CANON}?action=review`,
+    expect(
+      serviceRedirectTarget(`/services/${UUID}`, ck, {
+        action: "review",
+        utm_source: "x",
+        next: "//evil.com",
+      }),
+    ).toBe(`${CANON}?action=review`);
+    expect(serviceRedirectTarget(`/services/${UUID}`, ck, { action: ["a", "b"] })).toBe(
+      `${CANON}?action=a`,
     );
-    expect(serviceRedirectTarget(`/services/${UUID}`, ck, { action: ["a", "b"] })).toBe(`${CANON}?action=a`);
   });
   it("encodes preserved values so they cannot alter the path", () => {
     expect(serviceRedirectTarget(`/services/${UUID}`, ck, { action: "a&b=c/../d" })).toBe(
@@ -127,7 +170,20 @@ describe("serviceRedirectTarget", () => {
 describe("path shape guards", () => {
   it("isSlugShape rejects anything that is not a lowercase slug (checked before the API)", () => {
     for (const ok of ["jaipur", "ck-solar", "11-11-the-cafe"]) expect(isSlugShape(ok)).toBe(true);
-    for (const bad of ["", "Jaipur", "a b", "a/b", "..", "a--b", "-a", "a_", "x".repeat(81), null, 3]) expect(isSlugShape(bad)).toBe(false);
+    for (const bad of [
+      "",
+      "Jaipur",
+      "a b",
+      "a/b",
+      "..",
+      "a--b",
+      "-a",
+      "a_",
+      "x".repeat(81),
+      null,
+      3,
+    ])
+      expect(isSlugShape(bad)).toBe(false);
   });
   it("isCanonicalServicePath requires city AND slug", () => {
     expect(isCanonicalServicePath("/services/jaipur/ck-solar")).toBe(true);
@@ -152,7 +208,10 @@ describe("buildServiceJsonLd (real fields only)", () => {
   });
 
   it("has no aggregateRating and no fabricated review/price/availability", () => {
-    const s = JSON.stringify({ ...node, ...buildServiceJsonLd({ ...ck, price: 0 }, "/services/jaipur/ck-solar") });
+    const s = JSON.stringify({
+      ...node,
+      ...buildServiceJsonLd({ ...ck, price: 0 }, "/services/jaipur/ck-solar"),
+    });
     expect(s).not.toMatch(/aggregateRating|ratingValue|reviewCount|availability|"price"/);
   });
 
@@ -163,21 +222,39 @@ describe("buildServiceJsonLd (real fields only)", () => {
   });
 
   it("includes address/geo only from real fields when the service is at the provider", () => {
-    const n = buildServiceJsonLd({ ...ck, service_at_location: "at_provider" }, "/services/jaipur/ck-solar") as Record<string, any>;
+    const n = buildServiceJsonLd(
+      { ...ck, service_at_location: "at_provider" },
+      "/services/jaipur/ck-solar",
+    ) as Record<string, any>;
     expect(n.provider.address).toMatchObject({ addressLocality: "Jaipur", postalCode: "302012" });
     expect(n.provider.geo.latitude).toBe(26.93);
   });
 
   it("emits offers only for real positive prices", () => {
     const n = buildServiceJsonLd(
-      { ...ck, pricing_type: "multiple", price_items: [{ service_name: "Install", price: 1200 }, { service_name: "Free quote", price: 0 }] },
+      {
+        ...ck,
+        pricing_type: "multiple",
+        price_items: [
+          { service_name: "Install", price: 1200 },
+          { service_name: "Free quote", price: 0 },
+        ],
+      },
       "/services/ck-solar",
     ) as Record<string, any>;
-    expect(n.offers).toEqual({ "@type": "Offer", name: "Install", price: 1200, priceCurrency: "INR" });
+    expect(n.offers).toEqual({
+      "@type": "Offer",
+      name: "Install",
+      price: 1200,
+      priceCurrency: "INR",
+    });
   });
 
   it("omits properties that have no data instead of inventing them", () => {
-    const n = buildServiceJsonLd({ service_id: UUID }, "/services/jaipur/x") as Record<string, unknown>;
+    const n = buildServiceJsonLd({ service_id: UUID }, "/services/jaipur/x") as Record<
+      string,
+      unknown
+    >;
     expect(Object.keys(n).sort()).toEqual(["@context", "@id", "@type", "url"]);
   });
 });
@@ -217,7 +294,14 @@ describe("canonical, sitemap and JSON-LD agree", () => {
 });
 
 describe("provider profile", () => {
-  const payload = { variant: "provider" as const, profile: { username: "cksolar", business_name: "CK Solar", structured_data: { "@type": "Service", url: "https://www.kartsquare.com/in/ck-solar-jaipur" } } };
+  const payload = {
+    variant: "provider" as const,
+    profile: {
+      username: "cksolar",
+      business_name: "CK Solar",
+      structured_data: { "@type": "Service", url: "https://www.kartsquare.com/in/ck-solar-jaipur" },
+    },
+  };
 
   it("JSON-LD ignores AI-stored structured_data and uses /in/{username}", () => {
     const ld = buildProfileJsonLd(payload, "cksolar") as Record<string, string>;
@@ -226,7 +310,10 @@ describe("provider profile", () => {
     expect(ld["@id"]).toBe(`${ld.url}#profile`);
   });
   it("description fallback does not claim 'verified'", () => {
-    const ld = buildProfileJsonLd({ variant: "provider", profile: { username: "x" } }, "x") as Record<string, string>;
+    const ld = buildProfileJsonLd(
+      { variant: "provider", profile: { username: "x" } },
+      "x",
+    ) as Record<string, string>;
     expect(ld.description).not.toMatch(/verified/i);
   });
   it("unknown profile (404 on both lookups) => null; outage => throws", async () => {
@@ -236,5 +323,19 @@ describe("provider profile", () => {
     await expect(fetchPublicProfileForSeo("nobody")).rejects.toBeInstanceOf(UpstreamError);
     mockFetch(() => json(500));
     await expect(fetchPublicProfileForSeo("nobody")).rejects.toBeInstanceOf(UpstreamError);
+  });
+});
+
+describe("fetchPublicJson caching", () => {
+  it("fetches with no-store: the result (not-found included) is cached by unstable_cache instead", async () => {
+    const calls: RequestInit[] = [];
+    global.fetch = jest.fn((_u: string, init: RequestInit) => {
+      calls.push(init);
+      return Promise.resolve({ ok: false, status: 404, json: async () => ({}) } as Response);
+    }) as unknown as typeof fetch;
+    await expect(fetchPublicJson("https://api.example.test/x")).resolves.toEqual({
+      status: "not-found",
+    });
+    expect(calls[0]?.cache).toBe("no-store");
   });
 });
