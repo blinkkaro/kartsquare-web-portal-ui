@@ -5,6 +5,7 @@ import { clearSession, persistSession, SESSION_KEYS } from "@/utils/auth";
 import type {
   AuthResponse,
   LoginCredentials,
+  PhoneLoginVerifyParams,
   RegisterData,
   User,
 } from "@/services/auth/auth.interface";
@@ -48,6 +49,19 @@ export const loginUser = createAsyncThunk(
   async (credentials: LoginCredentials, { rejectWithValue }) => {
     try {
       const response = await authService.login(credentials);
+      return response.data as AuthResponse;
+    } catch (error: unknown) {
+      return rejectWithValue(apiErrorMessage(error, "Login failed"));
+    }
+  },
+);
+
+/** Phone login step 2. Same session path as the password login. */
+export const loginWithPhoneOtp = createAsyncThunk(
+  "auth/loginWithPhoneOtp",
+  async (params: PhoneLoginVerifyParams, { rejectWithValue }) => {
+    try {
+      const response = await authService.verifyLoginOtp(params);
       return response.data as AuthResponse;
     } catch (error: unknown) {
       return rejectWithValue(apiErrorMessage(error, "Login failed"));
@@ -151,6 +165,17 @@ export const authSlice = createSlice({
         signIn(state, action.payload);
       })
       .addCase(loginUser.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload as string;
+      })
+      .addCase(loginWithPhoneOtp.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(loginWithPhoneOtp.fulfilled, (state, action) => {
+        signIn(state, action.payload);
+      })
+      .addCase(loginWithPhoneOtp.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload as string;
       })

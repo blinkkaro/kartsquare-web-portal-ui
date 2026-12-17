@@ -14,12 +14,8 @@ import {
 import { useForm } from "react-hook-form";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import { yupResolver } from "@hookform/resolvers/yup";
-import Visibility from "@mui/icons-material/Visibility";
-import VisibilityOff from "@mui/icons-material/VisibilityOff";
 import PersonIcon from "@mui/icons-material/PersonOutline";
 import EmailIcon from "@mui/icons-material/EmailOutlined";
-import LockIcon from "@mui/icons-material/LockOutlined";
-import IconButton from "@mui/material/IconButton";
 import { COLORS } from "@/constants/colors";
 import { AppUserType } from "@/services/auth/auth.interface";
 import { useTranslate } from "@/hooks/useTranslate";
@@ -53,7 +49,6 @@ const RegistrationForm: React.FC<RegistrationFormProps> = ({
   initialData,
 }) => {
   const { t } = useTranslate();
-  const [showPassword, setShowPassword] = useState(false);
   const [agreedToTerms, setAgreedToTerms] = useState(false);
   const [agreeError, setAgreeError] = useState(false);
   const birthDateRef = useRef<HTMLInputElement>(null);
@@ -185,37 +180,6 @@ const RegistrationForm: React.FC<RegistrationFormProps> = ({
             placeholder="arjun.sharma@mail.in"
             startIcon={<EmailIcon sx={{ color: COLORS.PRIMARY_PURPLE }} />}
             sx={{ "& .MuiOutlinedInput-root": { borderRadius: "12px" } }}
-          />
-        </Grid>
-
-        <Grid size={{ xs: 12 }}>
-          <Typography variant="caption" sx={{ mb: 1, fontWeight: 600, color: "#374151" }}>
-            {t("password")}*
-          </Typography>
-          <Input
-            name="password"
-            control={control}
-            type={showPassword ? "text" : "password"}
-            placeholder="********"
-            startIcon={<LockIcon sx={{ color: COLORS.PRIMARY_PURPLE }} />}
-            sx={{ "& .MuiOutlinedInput-root": { borderRadius: "12px" } }}
-            InputProps={{
-              endAdornment: (
-                <InputAdornment position="end">
-                  <IconButton
-                    aria-label="toggle password visibility"
-                    onClick={() => setShowPassword(!showPassword)}
-                    edge="end"
-                  >
-                    {showPassword ? (
-                      <VisibilityOff sx={{ fontSize: 20 }} />
-                    ) : (
-                      <Visibility sx={{ fontSize: 20 }} />
-                    )}
-                  </IconButton>
-                </InputAdornment>
-              ),
-            }}
           />
         </Grid>
 

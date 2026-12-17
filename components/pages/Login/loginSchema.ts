@@ -1,22 +1,26 @@
 import * as yup from "yup";
+import { isPlausibleIndianMobile } from "@/utils/phone";
 import { TranslationKey } from "@/features/i18n/TranslationContext";
 
 type TFunction = (key: TranslationKey) => string;
 
-export const LoginSchema = (t: TFunction) =>
+export const PhoneSchema = (t: TFunction) =>
   yup.object({
-    email: yup
+    phone_number: yup
       .string()
       .trim()
-      .email(t("emailInvalid"))
-      .lowercase()
-      .max(255, t("valEmailMax"))
-      .required(t("emailRequired")),
-    password: yup
-      .string()
-      .trim()
-      .max(100, t("valNameMax"))
-      .required(t("passwordRequired")),
+      .required(t("phoneNumberRequired"))
+      .test("plausible-mobile", t("loginPhoneInvalid"), (v) => isPlausibleIndianMobile(v ?? "")),
   });
 
-export type LoginFormData = yup.InferType<ReturnType<typeof LoginSchema>>;
+export const OtpSchema = (t: TFunction) =>
+  yup.object({
+    otp: yup
+      .string()
+      .trim()
+      .required(t("otpRequired"))
+      .matches(/^\d{6}$/, t("otpInvalid")),
+  });
+
+export type PhoneFormData = yup.InferType<ReturnType<typeof PhoneSchema>>;
+export type OtpFormData = yup.InferType<ReturnType<typeof OtpSchema>>;

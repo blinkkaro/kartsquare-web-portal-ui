@@ -1,6 +1,8 @@
 export const API_ENDPOINTS = {
   LOGIN: "/auth/login",
   REGISTER: "/auth/register",
+  LOGIN_PHONE_SEND_OTP: "/auth/login/phone/send-otp",
+  LOGIN_PHONE_VERIFY_OTP: "/auth/login/phone/verify-otp",
   LOGOUT: "/auth/logout",
   REFRESH_TOKEN: "/auth/refresh-token",
   FORGOT_PASSWORD: "/auth/forgot-password",
@@ -24,7 +26,7 @@ export const API_ENDPOINTS = {
   VERIFY_OTP: "/otp/email_verify",
   RESEND_OTP: "/otp/resend",
   UPLOAD: "/upload/documents",
-  VERIFY_DOC:"/auth/upload-doc",
+  VERIFY_DOC: "/auth/upload-doc",
   PREFERENCES: "/auth/preferences",
   ADD_ACCOUNT: "/auth//upload-acc-details",
   ADD_BULK_WORKING_HOURS: "/sp_schedule/providers/working-hours/bulk",
