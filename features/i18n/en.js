@@ -140,7 +140,8 @@ export const english = {
   resend_otp: "Resend OTP",
   sendOtp: "Send OTP",
   loginHeroTitle: "Trusted local services, right here in Jaipur",
-  loginHeroSubtitle: "Find verified providers near you and book in a few taps.",
+  loginHeroSubtitle:
+    "Cleaners, electricians, plumbers and more. Verified, nearby and easy to book.",
   providerOrDivider: "Run a business?",
   otpRequired: "Enter the 6-digit code",
   otpInvalid: "The code is 6 digits",
