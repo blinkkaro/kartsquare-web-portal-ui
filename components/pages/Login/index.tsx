@@ -10,10 +10,9 @@ import { notifySessionEnded } from "@/lib/sessionNotice";
 import { UserRegisterSteps } from "@/types/resgistrationFlow";
 import { handleRegistrationStepNavigation } from "@/helper/registrationNavigation";
 import { useAppDispatch } from "@/store/hooks";
-import { loginUser } from "@/features/ui/authSlice";
+import { loginWithPhoneOtp } from "@/features/ui/authSlice";
 import { useTranslate } from "@/hooks/useTranslate";
 import Title from "@/components/auth/title";
-import { type LoginFormData } from "./loginSchema";
 import LoginForm from "./components/LoginForm";
 
 export default function LoginView() {
@@ -49,19 +48,11 @@ export default function LoginView() {
     },
   ];
 
-  const OnSubmit = async (data: LoginFormData) => {
+  const OnSubmit = async (phone_number: string, otp: string) => {
     try {
       setLoading(true);
       setError(null);
-      // if (!role) {
-      //   setError("Role is missing. Please try again.");
-      //   setLoading(false);
-      //   return;
-      // }
-      // const Role = role.toString().toUpperCase();
-
-      // Dispatch loginUser thunk
-      const result = await dispatch(loginUser({ ...data })).unwrap();
+      const result = await dispatch(loginWithPhoneOtp({ phone_number, otp })).unwrap();
 
       if (result) {
         const user = result.user;
@@ -125,7 +116,7 @@ export default function LoginView() {
           {t("skip")}
         </Link>
       </Box>
-      <LoginForm role={role || ""} onSubmit={OnSubmit} loading={loading} error={error} />
+      <LoginForm role={role || ""} onVerify={OnSubmit} loading={loading} error={error} />
     </AuthCarouselWrapper>
   );
 }
