@@ -3,8 +3,8 @@
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import NextLink from "next/link";
-import { Box, Link } from "@mui/material";
-import AuthCarouselWrapper, { type CarouselItem } from "@/components/auth/authCarouselWrapper";
+import { Box, Link, Typography } from "@mui/material";
+import AuthCarouselWrapper from "@/components/auth/authCarouselWrapper";
 import { LOGIN_REASON, safeNextPath } from "@/constants/authRoutes";
 import { notifySessionEnded } from "@/lib/sessionNotice";
 import { UserRegisterSteps } from "@/types/resgistrationFlow";
@@ -12,8 +12,8 @@ import { handleRegistrationStepNavigation } from "@/helper/registrationNavigatio
 import { useAppDispatch } from "@/store/hooks";
 import { loginWithPhoneOtp } from "@/features/ui/authSlice";
 import { useTranslate } from "@/hooks/useTranslate";
-import Title from "@/components/auth/title";
 import LoginForm from "./components/LoginForm";
+import LoginHero from "./components/LoginHero";
 
 export default function LoginView() {
   const router = useRouter();
@@ -29,24 +29,6 @@ export default function LoginView() {
   useEffect(() => {
     if (reason === LOGIN_REASON.expired) notifySessionEnded();
   }, [reason]);
-
-  const carouselData: CarouselItem[] = [
-    {
-      image: "/auth/VerifyPopup.svg",
-      title: t("verifyEmailTitle"),
-      subtitle: t("verifyEmailSubTitle"),
-    },
-    {
-      image: "/auth/VerifyDocuments.svg",
-      title: t("verifyDocumentTitle"),
-      subtitle: t("verifyDocumentSubTitle"),
-    },
-    {
-      image: "/auth/Preferences.svg",
-      title: t("preferencesTitle"),
-      subtitle: t("preferencesSubTitle"),
-    },
-  ];
 
   const OnSubmit = async (phone_number: string, otp: string) => {
     try {
@@ -84,11 +66,7 @@ export default function LoginView() {
   };
 
   return (
-    <AuthCarouselWrapper
-      carouselItems={carouselData}
-      showBackButton={true}
-      backButtonAction={handleBack}
-    >
+    <AuthCarouselWrapper hero={<LoginHero />} showBackButton={true} backButtonAction={handleBack}>
       <Box
         sx={{
           display: "flex",
@@ -97,20 +75,31 @@ export default function LoginView() {
           gap: 1,
         }}
       >
-        <Title title={t("welcome_back")} subtitle={t("login_subtitle")} />
+        <Box sx={{ mb: { xs: 2.5, lg: 4 } }}>
+          <Typography
+            component="h1"
+            variant="h3"
+            sx={{ color: "text.primary", lineHeight: 1.2, mb: 1 }}
+          >
+            {t("welcome_back")}
+          </Typography>
+          <Typography
+            color="text.secondary"
+            sx={{ fontSize: { xs: "0.9rem", lg: "1rem" }, lineHeight: 1.5, maxWidth: 380 }}
+          >
+            {t("login_subtitle")}
+          </Typography>
+        </Box>
         <Link
           component={NextLink}
           href="/"
-          style={{
-            textDecoration: "none",
-            color: "inherit",
-            fontWeight: 700,
-            borderBottom: "1px solid",
-            whiteSpace: "nowrap",
-          }}
+          style={{ textDecoration: "none", whiteSpace: "nowrap" }}
           sx={{
-            fontSize: { xs: "0.875rem", sm: "1rem" },
+            fontSize: "0.875rem",
+            fontWeight: 600,
+            color: "text.secondary",
             mt: 0.5,
+            "&:hover": { color: "text.primary" },
           }}
         >
           {t("skip")}

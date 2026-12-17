@@ -1,14 +1,7 @@
 "use client";
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
-import {
-  Grid,
-  Box,
-  Typography,
-  Select,
-  SelectChangeEvent,
-  MenuItem,
-} from "@mui/material";
+import { Grid, Box, Typography, Select, SelectChangeEvent, MenuItem } from "@mui/material";
 import { COLORS } from "@/constants/colors";
 import { useTranslate } from "@/hooks/useTranslate";
 import { useTheme } from "@mui/material/styles";
@@ -22,14 +15,18 @@ export interface CarouselItem {
 
 interface AuthCarouselWrapperProps {
   children: React.ReactNode;
-  carouselItems: CarouselItem[];
+  /** Slides for the left panel. Not needed when `hero` is given. */
+  carouselItems?: CarouselItem[];
+  /** A page's own left panel. When given, the logo and carousel are not shown. */
+  hero?: React.ReactNode;
   showBackButton?: boolean;
   backButtonAction?: () => void;
 }
 
 function AuthCarouselWrapper({
   children,
-  carouselItems,
+  carouselItems = [],
+  hero,
   showBackButton = false,
   backButtonAction,
 }: AuthCarouselWrapperProps) {
@@ -39,10 +36,9 @@ function AuthCarouselWrapper({
 
   // Auto-play carousel
   useEffect(() => {
+    if (carouselItems.length < 2) return;
     const interval = setInterval(() => {
-      setActiveIndex((prevIndex) =>
-        prevIndex === carouselItems.length - 1 ? 0 : prevIndex + 1
-      );
+      setActiveIndex((prevIndex) => (prevIndex === carouselItems.length - 1 ? 0 : prevIndex + 1));
     }, 4000); // Change slide every 4 seconds
 
     return () => clearInterval(interval);
@@ -52,7 +48,7 @@ function AuthCarouselWrapper({
     (event: SelectChangeEvent<string>) => {
       changeLanguage(event.target.value as any);
     },
-    [changeLanguage]
+    [changeLanguage],
   );
 
   return (
@@ -63,10 +59,7 @@ function AuthCarouselWrapper({
         width: "100%",
         position: "relative",
         background: {
-          xs:
-            theme.palette.mode === "light"
-              ? COLORS.PURPLECYAN
-              : COLORS.DARK_GRADIENT,
+          xs: theme.palette.mode === "light" ? COLORS.PURPLECYAN : COLORS.DARK_GRADIENT,
           lg:
             theme.palette.mode === "light"
               ? COLORS.BACKGROUND.PRIMARY_LIGHT
@@ -95,10 +88,7 @@ function AuthCarouselWrapper({
         sx={{
           background: {
             xs: "transparent",
-            lg:
-              theme.palette.mode === "light"
-                ? COLORS.PURPLECYAN
-                : COLORS.DARK_GRADIENT,
+            lg: theme.palette.mode === "light" ? COLORS.PURPLECYAN : COLORS.DARK_GRADIENT,
           },
           display: "flex",
           flexDirection: "column",
@@ -111,6 +101,7 @@ function AuthCarouselWrapper({
           transition: "background 0.3s ease-in-out",
         }}
       >
+        {hero}
         <Box
           sx={{
             display: "flex",
@@ -119,6 +110,7 @@ function AuthCarouselWrapper({
             gap: 3,
             width: "100%",
             maxWidth: "500px",
+            ...(hero ? { display: "none" } : {}),
           }}
         >
           {/* Logo with Brand Name — sized to match AuthHeader (mobile) / AuthWrapper (desktop) */}
@@ -270,15 +262,13 @@ function AuthCarouselWrapper({
                         ? COLORS.PRIMARY_PURPLE
                         : COLORS.WHITE
                       : theme.palette.mode === "light"
-                      ? COLORS.PURPLE_ALPHA_20
-                      : COLORS.PURPLE_ALPHA_30,
+                        ? COLORS.PURPLE_ALPHA_20
+                        : COLORS.PURPLE_ALPHA_30,
                   cursor: "pointer",
                   transition: "all 0.3s ease-in-out",
                   "&:hover": {
                     backgroundColor:
-                      theme.palette.mode === "light"
-                        ? COLORS.PRIMARY_PURPLE
-                        : COLORS.WHITE,
+                      theme.palette.mode === "light" ? COLORS.PRIMARY_PURPLE : COLORS.WHITE,
                   },
                 }}
               />

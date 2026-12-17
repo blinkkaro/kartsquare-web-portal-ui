@@ -139,6 +139,10 @@ export const english = {
   alreadyHaveAnAccount: "Already have an account?",
   resend_otp: "Resend OTP",
   sendOtp: "Send OTP",
+  loginHeroTitle: "Trusted local services, right here in Jaipur",
+  loginHeroSubtitle:
+    "Cleaners, electricians, plumbers and more. Verified, nearby and easy to book.",
+  providerOrDivider: "Run a business?",
   otpRequired: "Enter the 6-digit code",
   otpInvalid: "The code is 6 digits",
   loginPhoneInvalid: "Enter a valid 10-digit mobile number",

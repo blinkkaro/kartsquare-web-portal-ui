@@ -2,13 +2,8 @@
 
 import React, { useEffect, useRef } from "react";
 import Link from "next/link";
-import { Box, Typography, Stack, InputAdornment } from "@mui/material";
-import {
-  PhoneAndroidOutlined,
-  PasswordOutlined,
-  StorefrontOutlined,
-  ArrowForwardRounded,
-} from "@mui/icons-material";
+import { Box, Typography, Stack } from "@mui/material";
+import { PasswordOutlined, StorefrontOutlined, ArrowForwardRounded } from "@mui/icons-material";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { COLORS } from "@/constants/colors";
@@ -19,6 +14,12 @@ import ErrorMessage from "@/components/common/ErrorMessage";
 import Button from "@/components/common/Button";
 import Input from "@/components/common/Input";
 import { OtpSchema, PhoneSchema, type OtpFormData, type PhoneFormData } from "../loginSchema";
+
+/** Taller, larger fields than the app default, so the phone and code boxes match the 48px button. */
+const fieldSx = {
+  "& .MuiOutlinedInput-root": { borderRadius: "14px" },
+  "& .MuiOutlinedInput-root .MuiInputBase-input": { py: 1.75, fontSize: "1rem" },
+};
 
 const labelSx = { mb: 1, fontWeight: 600, fontSize: { lg: "0.875rem", xl: "1rem" } };
 
@@ -78,10 +79,22 @@ export default function LoginForm({
                 placeholder="98765 43210"
                 autoComplete="tel-national"
                 inputProps={{ inputMode: "numeric", maxLength: 10 }}
-                startIcon={<PhoneAndroidOutlined color="action" />}
-                InputProps={{
-                  startAdornment: <InputAdornment position="start">+91</InputAdornment>,
-                }}
+                sx={fieldSx}
+                startIcon={
+                  <Typography
+                    component="span"
+                    sx={{
+                      pr: 1.5,
+                      mr: 1.5,
+                      fontWeight: 600,
+                      color: "text.primary",
+                      borderRight: "1px solid",
+                      borderColor: "divider",
+                    }}
+                  >
+                    +91
+                  </Typography>
+                }
               />
             </Box>
             <Button isLoading={otp.sending} type="submit">
@@ -109,6 +122,7 @@ export default function LoginForm({
                   "aria-label": t("loginOtpLabel"),
                   style: { letterSpacing: "0.5em", fontWeight: 700 },
                 }}
+                sx={fieldSx}
                 startIcon={<PasswordOutlined color="action" />}
                 onChange={(e) => {
                   // Digits only: a pasted "123 456" still works.
@@ -194,49 +208,58 @@ export default function LoginForm({
         component="section"
         aria-labelledby="provider-signup-title"
         sx={{
-          mt: { xs: 2.5, sm: 3 },
-          p: 2,
+          mt: { xs: 3, sm: 4 },
+          pt: { xs: 2.5, sm: 3 },
+          borderTop: "1px solid",
+          borderColor: "divider",
           display: "flex",
-          alignItems: "flex-start",
+          alignItems: "center",
+          flexWrap: "wrap",
           gap: 1.5,
-          borderRadius: 2,
-          border: `1px solid ${COLORS.PURPLE_ALPHA_20}`,
-          bgcolor: COLORS.PURPLE_ALPHA_04,
         }}
       >
-        <StorefrontOutlined sx={{ color: COLORS.PRIMARY_PURPLE, mt: 0.25 }} aria-hidden />
-        <Box sx={{ minWidth: 0 }}>
+        <Box
+          sx={{
+            width: 40,
+            height: 40,
+            borderRadius: "50%",
+            display: "grid",
+            placeItems: "center",
+            flexShrink: 0,
+            color: COLORS.PRIMARY_PURPLE,
+            bgcolor: COLORS.PURPLE_ALPHA_10,
+          }}
+        >
+          <StorefrontOutlined sx={{ fontSize: 22 }} aria-hidden />
+        </Box>
+        <Box sx={{ flex: 1, minWidth: 200 }}>
           <Typography
             id="provider-signup-title"
-            sx={{ fontWeight: 700, fontSize: { xs: "0.8rem", lg: "0.875rem" } }}
+            sx={{ fontWeight: 600, fontSize: "0.9375rem", color: "text.primary" }}
           >
             {t("provider_signup_title")}
           </Typography>
-          <Typography
-            variant="body2"
-            color="text.secondary"
-            sx={{ mt: 0.5, fontSize: { xs: "0.8rem", lg: "0.875rem" } }}
-          >
+          <Typography variant="body2" color="text.secondary" sx={{ mt: 0.25 }}>
             {t("provider_signup_subtitle")}
           </Typography>
-          <Box
-            component={Link}
-            href="/business-listing"
-            sx={{
-              mt: 1,
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 0.5,
-              minHeight: 44,
-              color: COLORS.PRIMARY_PURPLE,
-              fontWeight: 700,
-              fontSize: { xs: "0.8rem", lg: "0.875rem" },
-              textDecoration: "underline",
-            }}
-          >
-            {t("listYourBusiness")}
-            <ArrowForwardRounded sx={{ fontSize: 18 }} aria-hidden />
-          </Box>
+        </Box>
+        <Box
+          component={Link}
+          href="/business-listing"
+          sx={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 0.5,
+            minHeight: 44,
+            color: COLORS.PRIMARY_PURPLE,
+            fontWeight: 600,
+            fontSize: "0.875rem",
+            textDecoration: "none",
+            "&:hover": { textDecoration: "underline" },
+          }}
+        >
+          {t("listYourBusiness")}
+          <ArrowForwardRounded sx={{ fontSize: 18 }} aria-hidden />
         </Box>
       </Box>
     </Box>
