@@ -12,6 +12,9 @@ import {
 import { COLORS } from "@/constants/colors";
 import { useTranslate } from "@/hooks/useTranslate";
 
+/** The wrapper puts a 40px back arrow at top 24; this centres the 36px lockup on the same row. */
+const LOCKUP_TOP = 26;
+
 const CARD_SHADOW = "0 18px 40px rgba(42, 13, 115, 0.14), 0 2px 6px rgba(42, 13, 115, 0.06)";
 
 /** The three float loops are slow and small; they only run when the visitor has not asked for less motion. */
@@ -378,10 +381,21 @@ export default function LoginHero() {
         alignItems: { xs: "center", lg: "flex-start" },
         textAlign: { xs: "center", lg: "left" },
         gap: { xs: 1, lg: 5 },
-        pt: { xs: 6, lg: 0 },
+        pt: { xs: 7, lg: 0 },
       }}
     >
-      <Box sx={{ display: "flex", alignItems: "center", gap: 1.25 }}>
+      {/* On phones the lockup sits in the top row, on the same row as the wrapper's back arrow, centred. */}
+      <Box
+        sx={{
+          display: "flex",
+          alignItems: "center",
+          gap: 1.25,
+          position: { xs: "absolute", lg: "static" },
+          top: { xs: LOCKUP_TOP, lg: "auto" },
+          left: { xs: "50%", lg: "auto" },
+          transform: { xs: "translateX(-50%)", lg: "none" },
+        }}
+      >
         <Image src="/logo.svg" alt="" width={36} height={36} priority />
         <Typography
           sx={{
@@ -407,7 +421,12 @@ export default function LoginHero() {
         </Typography>
         <Typography
           color="text.secondary"
-          sx={{ fontSize: { xs: "0.9rem", lg: "1.0625rem" }, maxWidth: 420, lineHeight: 1.5 }}
+          sx={{
+            fontSize: { xs: "0.9rem", lg: "1.0625rem" },
+            fontWeight: { xs: 600, lg: 400 },
+            maxWidth: 420,
+            lineHeight: 1.5,
+          }}
         >
           {t("loginHeroSubtitle")}
         </Typography>
