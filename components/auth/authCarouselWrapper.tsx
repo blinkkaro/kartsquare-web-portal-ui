@@ -15,14 +15,18 @@ export interface CarouselItem {
 
 interface AuthCarouselWrapperProps {
   children: React.ReactNode;
-  carouselItems: CarouselItem[];
+  /** Slides for the left panel. Not needed when `hero` is given. */
+  carouselItems?: CarouselItem[];
+  /** A page's own left panel. When given, the logo and carousel are not shown. */
+  hero?: React.ReactNode;
   showBackButton?: boolean;
   backButtonAction?: () => void;
 }
 
 function AuthCarouselWrapper({
   children,
-  carouselItems,
+  carouselItems = [],
+  hero,
   showBackButton = false,
   backButtonAction,
 }: AuthCarouselWrapperProps) {
@@ -32,6 +36,7 @@ function AuthCarouselWrapper({
 
   // Auto-play carousel
   useEffect(() => {
+    if (carouselItems.length < 2) return;
     const interval = setInterval(() => {
       setActiveIndex((prevIndex) => (prevIndex === carouselItems.length - 1 ? 0 : prevIndex + 1));
     }, 4000); // Change slide every 4 seconds
@@ -96,6 +101,7 @@ function AuthCarouselWrapper({
           transition: "background 0.3s ease-in-out",
         }}
       >
+        {hero}
         <Box
           sx={{
             display: "flex",
@@ -104,6 +110,7 @@ function AuthCarouselWrapper({
             gap: 3,
             width: "100%",
             maxWidth: "500px",
+            ...(hero ? { display: "none" } : {}),
           }}
         >
           {/* Logo with Brand Name — sized to match AuthHeader (mobile) / AuthWrapper (desktop) */}
