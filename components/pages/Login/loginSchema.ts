@@ -1,10 +1,8 @@
 import * as yup from "yup";
+import { isPlausibleIndianMobile } from "@/utils/phone";
 import { TranslationKey } from "@/features/i18n/TranslationContext";
 
 type TFunction = (key: TranslationKey) => string;
-
-/** An Indian mobile number: 10 digits starting 6-9 (what the SMS provider delivers to). */
-export const INDIAN_MOBILE = /^[6-9]\d{9}$/;
 
 export const PhoneSchema = (t: TFunction) =>
   yup.object({
@@ -12,7 +10,7 @@ export const PhoneSchema = (t: TFunction) =>
       .string()
       .trim()
       .required(t("phoneNumberRequired"))
-      .matches(INDIAN_MOBILE, t("loginPhoneInvalid")),
+      .test("plausible-mobile", t("loginPhoneInvalid"), (v) => isPlausibleIndianMobile(v ?? "")),
   });
 
 export const OtpSchema = (t: TFunction) =>
