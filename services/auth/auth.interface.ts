@@ -37,6 +37,16 @@ export interface AuthResponse {
   user: User;
 }
 
+/** Phone login: the code is asked for with the number, then sent back with it. */
+export interface PhoneLoginOtpResponse {
+  resend_in_seconds: number;
+}
+
+export interface PhoneLoginVerifyParams {
+  phone_number: string;
+  otp: string;
+}
+
 export interface LoginCredentials {
   email: string;
   password: string;
@@ -49,7 +59,6 @@ export interface RegisterData {
   email: string;
   phone_number: string;
   country_code: string;
-  password: string;
   gender: Gender;
   country: string;
   role: AppUserType;

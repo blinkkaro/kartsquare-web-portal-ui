@@ -5,6 +5,7 @@ import CheckIcon from "@mui/icons-material/Check";
 import BuildOutlinedIcon from "@mui/icons-material/BuildOutlined";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
+import { isPlausibleIndianMobile } from "@/utils/phone";
 import { yupResolver } from "@hookform/resolvers/yup";
 import ErrorMessage from "@/components/common/ErrorMessage";
 import Input from "@/components/common/Input";
@@ -31,7 +32,11 @@ const heroSchema = (t: TranslateFn) =>
       .transform((v: unknown) => (typeof v === "string" ? normalizeMobileInput(v) : v))
       .required(t("phoneNumberRequired"))
       .length(10, t("phoneNumberLength"))
-      .matches(/^[0-9]+$/, t("phoneNumberInvalid")),
+      .matches(/^[0-9]+$/, t("phoneNumberInvalid"))
+      .test("plausible-mobile", t("loginPhoneInvalid"), function (v) {
+        // The code goes out by SMS in India only: an Indian number must look real.
+        return this.parent.whatsapp_country_code !== "+91" || isPlausibleIndianMobile(v ?? "");
+      }),
     whatsapp_country_code: yup.string().required(t("countryCodeRequired")),
   });
 

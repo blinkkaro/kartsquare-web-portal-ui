@@ -4,6 +4,8 @@ import {
   type AuthResponse,
   type IGuestRegisterParams,
   type LoginCredentials,
+  type PhoneLoginOtpResponse,
+  type PhoneLoginVerifyParams,
   type RegisterData,
 } from "./auth.interface";
 import { API_ENDPOINTS } from "./apiEndPoint";
@@ -16,6 +18,21 @@ class AuthService {
     } catch (error) {
       throw error;
     }
+  }
+
+  /** Phone login step 1: SMS a code. The answer is the same whether or not the number has an account. */
+  async sendLoginOtp(phone_number: string) {
+    return POST<PhoneLoginOtpResponse>(
+      API_ENDPOINTS.LOGIN_PHONE_SEND_OTP,
+      { phone_number },
+      {},
+      false,
+    );
+  }
+
+  /** Phone login step 2: the code from the SMS opens a session. */
+  async verifyLoginOtp(data: PhoneLoginVerifyParams) {
+    return POST<AuthResponse>(API_ENDPOINTS.LOGIN_PHONE_VERIFY_OTP, data, {}, false);
   }
 
   async signUp(data: RegisterData) {
