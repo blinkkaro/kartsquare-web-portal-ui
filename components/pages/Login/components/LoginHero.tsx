@@ -252,6 +252,118 @@ function Collage() {
   );
 }
 
+/** Phone-sized echo of the collage: one provider and one confirmation, small enough to keep the form in view. */
+function MobileStrip() {
+  return (
+    <Box
+      aria-hidden
+      sx={{
+        display: { xs: "block", lg: "none" },
+        position: "relative",
+        width: "100%",
+        maxWidth: 320,
+        height: 118,
+        mt: 1,
+        "@keyframes loginHeroFloat": {
+          "0%, 100%": { transform: "translateY(0)" },
+          "50%": { transform: "translateY(-5px)" },
+        },
+      }}
+    >
+      <Box
+        sx={{
+          ...card,
+          top: 0,
+          left: 0,
+          width: "78%",
+          p: 1.5,
+          borderRadius: "16px",
+          display: "flex",
+          alignItems: "center",
+          gap: 1.25,
+        }}
+      >
+        <Box sx={{ position: "relative", flexShrink: 0 }}>
+          <Box
+            sx={{
+              width: 40,
+              height: 40,
+              borderRadius: "50%",
+              display: "grid",
+              placeItems: "center",
+              color: COLORS.WHITE,
+              fontWeight: 700,
+              fontSize: "0.9rem",
+              background: `linear-gradient(135deg, ${COLORS.PRIMARY_PURPLE} 0%, ${COLORS.PURPLE_DEEP} 100%)`,
+            }}
+          >
+            RH
+          </Box>
+          <VerifiedRounded
+            sx={{
+              position: "absolute",
+              right: -4,
+              bottom: -2,
+              fontSize: 18,
+              color: COLORS.SUCCESS_GREEN,
+              bgcolor: COLORS.WHITE,
+              borderRadius: "50%",
+            }}
+          />
+        </Box>
+        <Box sx={{ minWidth: 0, textAlign: "left" }}>
+          <Typography noWrap sx={{ fontWeight: 600, fontSize: "0.875rem", color: "text.primary" }}>
+            Ritu Home Services
+          </Typography>
+          <Typography variant="caption" color="text.secondary" noWrap>
+            Home cleaning · Jaipur
+          </Typography>
+        </Box>
+      </Box>
+
+      <Box
+        sx={{
+          ...card,
+          ...floatMotion(7),
+          bottom: 0,
+          right: 0,
+          px: 1.5,
+          py: 1,
+          borderRadius: "14px",
+          display: "flex",
+          alignItems: "center",
+          gap: 1,
+        }}
+      >
+        <Box
+          sx={{
+            width: 28,
+            height: 28,
+            borderRadius: "50%",
+            display: "grid",
+            placeItems: "center",
+            color: COLORS.WHITE,
+            bgcolor: COLORS.SUCCESS_GREEN,
+            flexShrink: 0,
+          }}
+        >
+          <CheckRounded sx={{ fontSize: 16 }} />
+        </Box>
+        <Box sx={{ textAlign: "left" }}>
+          <Typography
+            sx={{ fontWeight: 600, fontSize: "0.8125rem", color: "text.primary", lineHeight: 1.25 }}
+          >
+            Booking confirmed
+          </Typography>
+          <Typography variant="caption" color="text.secondary">
+            Tomorrow · 10:30 AM
+          </Typography>
+        </Box>
+      </Box>
+    </Box>
+  );
+}
+
 /** The left panel of the login page: brand, a product collage (large screens), one promise. */
 export default function LoginHero() {
   const { t } = useTranslate();
@@ -300,6 +412,8 @@ export default function LoginHero() {
           {t("loginHeroSubtitle")}
         </Typography>
       </Box>
+
+      <MobileStrip />
     </Box>
   );
 }
