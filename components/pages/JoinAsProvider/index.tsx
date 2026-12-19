@@ -603,7 +603,7 @@ export default function JoinAsProviderView() {
     document.getElementById("registration-form")?.scrollIntoView({ behavior: "smooth" });
 
   return (
-    <Box sx={{ bgcolor: pageBg, minHeight: "100vh", position: "relative" }}>
+    <Box sx={{ bgcolor: pageBg, minHeight: "var(--screen-min-h)", position: "relative" }}>
       {/* ══════════════════════ SECTION 1 — HERO ══════════════════════ */}
       <Box
         sx={{

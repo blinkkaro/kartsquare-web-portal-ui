@@ -1,9 +1,9 @@
-import { isProductionSite } from "@/lib/seo/siteEnv";
 import { ViewTransition } from "react";
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans, Mukta } from "next/font/google";
 import { preconnect } from "react-dom";
 import { SpeedInsights } from "@vercel/speed-insights/next";
+import { isProductionSite } from "@/lib/seo/siteEnv";
 import "./globals.css";
 import { Providers } from "./providers";
 
@@ -186,6 +186,14 @@ export default function RootLayout({
         <script
           dangerouslySetInnerHTML={{
             __html: `(function(){try{if(window.__KARTSQUARE_NATIVE_TABS__||/KartsquareApp/i.test(navigator.userAgent)){document.documentElement.setAttribute("data-native","1");}}catch(e){}})();`,
+          }}
+        />
+        {/* iPhone/iPad only: iOS zooms the page in when a text box under 16px is tapped. Capping
+            the viewport scale at 1 stops that automatic zoom; iOS still lets people pinch to zoom.
+            Android and desktop keep the viewport exactly as exported above. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var ua=navigator.userAgent;if(!(/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)))return;var m=document.querySelector('meta[name="viewport"]');if(m){m.setAttribute("content",m.getAttribute("content").replace(/,\\s*maximum-scale=[\\d.]+/,"")+", maximum-scale=1");}}catch(e){}})();`,
           }}
         />
         {/* Android app WebViews (the Play Store build) can draw the page behind the system

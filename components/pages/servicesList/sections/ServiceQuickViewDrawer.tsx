@@ -21,7 +21,6 @@ import CallRoundedIcon from "@mui/icons-material/CallRounded";
 import PlayArrowRoundedIcon from "@mui/icons-material/PlayArrowRounded";
 import { stripMarkdown } from "@/utils/plainText";
 import { COLORS } from "@/constants/colors";
-import { HOME_PHOTOS } from "@/components/pages/home/sections/homePhotos";
 import { type EnrichedServiceItem } from "../servicesSampleData";
 
 interface ServiceQuickViewDrawerProps {
@@ -46,8 +45,11 @@ export default function ServiceQuickViewDrawer({
 
   if (!service) return null;
 
-  const displayName = service.business_name || service.service_name || service.provider_name || "Service Expert";
-  const categoryLabel = Array.isArray(service.category_name) ? service.category_name[0] : (service.category_name || "Service");
+  const displayName =
+    service.business_name || service.service_name || service.provider_name || "Service Expert";
+  const categoryLabel = Array.isArray(service.category_name)
+    ? service.category_name[0]
+    : service.category_name || "Service";
   // avg_service_rating defaults to 4.00 in the DB: a rating only counts with reviews.
   const reviewCount = Number(service.review_count) || 0;
   const hasReviews = reviewCount > 0;
@@ -57,14 +59,16 @@ export default function ServiceQuickViewDrawer({
     Array.isArray(service.image_urls) && service.image_urls.length > 0
       ? service.image_urls[0]
       : typeof service.image_urls === "string"
-      ? (service.image_urls as string)
-      : service.provider_image_url ||
-        "https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=800&q=80";
+        ? (service.image_urls as string)
+        : service.provider_image_url ||
+          "https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=800&q=80";
 
   // Real data only — no placeholder city or phone number.
   const locCity = service.service_address?.city_town?.trim() || "";
   const locArea = service.area_name?.trim() || "";
-  const locText = [locArea, locCity && locCity !== locArea ? locCity : ""].filter(Boolean).join(", ");
+  const locText = [locArea, locCity && locCity !== locArea ? locCity : ""]
+    .filter(Boolean)
+    .join(", ");
   const phone = service.provider_phone_number?.trim() || "";
   const whatsappDigits = (
     service.provider_whatsapp_number
@@ -73,12 +77,15 @@ export default function ServiceQuickViewDrawer({
   ).replace(/\D/g, "");
   const whatsappUrl = whatsappDigits
     ? `https://wa.me/${whatsappDigits}?text=${encodeURIComponent(
-        `Hi ${displayName}, I found your listing on Kartsquare for ${categoryLabel} services and would like an enquiry.`
+        `Hi ${displayName}, I found your listing on Kartsquare for ${categoryLabel} services and would like an enquiry.`,
       )}`
     : "";
 
   const recentWorks = service.recent_works || [];
-  const subServices = service.sub_services || (Array.isArray(service.sub_category_name) ? service.sub_category_name : []) || [];
+  const subServices =
+    service.sub_services ||
+    (Array.isArray(service.sub_category_name) ? service.sub_category_name : []) ||
+    [];
 
   return (
     <Drawer
@@ -119,7 +126,8 @@ export default function ServiceQuickViewDrawer({
             sx={{
               position: "absolute",
               inset: 0,
-              background: "linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.2) 60%, rgba(0,0,0,0.4) 100%)",
+              background:
+                "linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.2) 60%, rgba(0,0,0,0.4) 100%)",
             }}
           />
 
@@ -128,7 +136,7 @@ export default function ServiceQuickViewDrawer({
             onClick={onClose}
             sx={{
               position: "absolute",
-              top: 12,
+              top: "calc(12px + var(--safe-top))",
               right: 12,
               bgcolor: "rgba(0,0,0,0.5)",
               color: "#fff",
@@ -183,7 +191,15 @@ export default function ServiceQuickViewDrawer({
             </Box>
 
             {service.price && (
-              <Box sx={{ textAlign: "right", bgcolor: "rgba(0,0,0,0.6)", px: 1.25, py: 0.5, borderRadius: "8px" }}>
+              <Box
+                sx={{
+                  textAlign: "right",
+                  bgcolor: "rgba(0,0,0,0.6)",
+                  px: 1.25,
+                  py: 0.5,
+                  borderRadius: "8px",
+                }}
+              >
                 <Typography sx={{ color: "rgba(255,255,255,0.8)", fontSize: "0.68rem" }}>
                   Starting from
                 </Typography>
@@ -211,13 +227,17 @@ export default function ServiceQuickViewDrawer({
                   </Typography>
                 </>
               ) : (
-                <Typography sx={{ fontSize: "0.84rem", color: "text.secondary" }}>New · No reviews yet</Typography>
+                <Typography sx={{ fontSize: "0.84rem", color: "text.secondary" }}>
+                  New · No reviews yet
+                </Typography>
               )}
             </Box>
             {locText && (
               <>
                 <Typography sx={{ color: "text.secondary" }}>·</Typography>
-                <Box sx={{ display: "flex", alignItems: "center", gap: 0.4, color: "text.secondary" }}>
+                <Box
+                  sx={{ display: "flex", alignItems: "center", gap: 0.4, color: "text.secondary" }}
+                >
                   <PlaceRoundedIcon sx={{ fontSize: 16 }} />
                   <Typography sx={{ fontSize: "0.84rem" }}>{locText}</Typography>
                 </Box>
@@ -314,20 +334,24 @@ export default function ServiceQuickViewDrawer({
 
           {/* About / Description */}
           {service.service_desc && (
-          <Box sx={{ mb: 3 }}>
-            <Typography sx={{ fontSize: "0.92rem", fontWeight: 700, color: "text.primary", mb: 0.75 }}>
-              About this professional
-            </Typography>
-            <Typography sx={{ fontSize: "0.86rem", color: "text.secondary", lineHeight: 1.6 }}>
-              {stripMarkdown(service.service_desc)}
-            </Typography>
-          </Box>
+            <Box sx={{ mb: 3 }}>
+              <Typography
+                sx={{ fontSize: "0.92rem", fontWeight: 700, color: "text.primary", mb: 0.75 }}
+              >
+                About this professional
+              </Typography>
+              <Typography sx={{ fontSize: "0.86rem", color: "text.secondary", lineHeight: 1.6 }}>
+                {stripMarkdown(service.service_desc)}
+              </Typography>
+            </Box>
           )}
 
           {/* Services & Specializations */}
           {subServices.length > 0 && (
             <Box sx={{ mb: 3 }}>
-              <Typography sx={{ fontSize: "0.92rem", fontWeight: 700, color: "text.primary", mb: 1.25 }}>
+              <Typography
+                sx={{ fontSize: "0.92rem", fontWeight: 700, color: "text.primary", mb: 1.25 }}
+              >
                 Specialized in
               </Typography>
               <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
@@ -353,7 +377,9 @@ export default function ServiceQuickViewDrawer({
           {/* Recent Work Portfolio */}
           {recentWorks.length > 0 && (
             <Box sx={{ mb: 2 }}>
-              <Typography sx={{ fontSize: "0.92rem", fontWeight: 700, color: "text.primary", mb: 1.25 }}>
+              <Typography
+                sx={{ fontSize: "0.92rem", fontWeight: 700, color: "text.primary", mb: 1.25 }}
+              >
                 Recent work & projects
               </Typography>
               <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5 }}>
@@ -402,7 +428,9 @@ export default function ServiceQuickViewDrawer({
                       )}
                     </Box>
                     <Box sx={{ flex: 1, minWidth: 0 }}>
-                      <Typography sx={{ fontSize: "0.84rem", fontWeight: 700, color: "text.primary" }}>
+                      <Typography
+                        sx={{ fontSize: "0.84rem", fontWeight: 700, color: "text.primary" }}
+                      >
                         {work.title}
                       </Typography>
                       {work.caption && (

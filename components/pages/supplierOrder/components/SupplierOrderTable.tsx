@@ -11,22 +11,18 @@ import {
   Typography,
   Avatar,
   useTheme,
-  Chip,
 } from "@mui/material";
+import dayjs from "dayjs";
 import { COLORS } from "@/constants/colors";
 import { useTranslate } from "@/hooks/useTranslate";
-import dayjs from "dayjs";
-import { SupplierQuotation } from "@/services/supplierDashboard/supplierDashoard.interface";
+import { type SupplierQuotation } from "@/services/supplierDashboard/supplierDashoard.interface";
 
 interface SupplierOrderTableProps {
   quotations: SupplierQuotation[];
   onRowClick: (quotation: SupplierQuotation) => void;
 }
 
-const SupplierOrderTable: React.FC<SupplierOrderTableProps> = ({
-  quotations,
-  onRowClick,
-}) => {
+const SupplierOrderTable: React.FC<SupplierOrderTableProps> = ({ quotations, onRowClick }) => {
   const { t } = useTranslate();
   const theme = useTheme();
   const isDark = theme.palette.mode === "dark";
@@ -35,7 +31,7 @@ const SupplierOrderTable: React.FC<SupplierOrderTableProps> = ({
     <TableContainer
       component={Paper}
       sx={{
-        maxHeight: "calc(100vh - 250px)",
+        maxHeight: "calc(var(--screen-h) - 250px)",
         boxShadow: "none",
         backgroundColor: "transparent",
         backgroundImage: "none",
@@ -105,9 +101,7 @@ const SupplierOrderTable: React.FC<SupplierOrderTableProps> = ({
                 mb: 1,
                 borderBottom:
                   "4px solid " +
-                  (isDark
-                    ? COLORS.BACKGROUND.SECONDARY_DARK
-                    : COLORS.BACKGROUND.SECONDARY_LIGHT),
+                  (isDark ? COLORS.BACKGROUND.SECONDARY_DARK : COLORS.BACKGROUND.SECONDARY_LIGHT),
               }}
             >
               <TableCell>
@@ -121,9 +115,7 @@ const SupplierOrderTable: React.FC<SupplierOrderTableProps> = ({
                     variant="body2"
                     fontWeight={600}
                     sx={{
-                      color: isDark
-                        ? COLORS.TEXT.PRIMARY_DARK
-                        : COLORS.TEXT.PRIMARY_LIGHT,
+                      color: isDark ? COLORS.TEXT.PRIMARY_DARK : COLORS.TEXT.PRIMARY_LIGHT,
                     }}
                   >
                     {quotation.product_name}
@@ -134,10 +126,7 @@ const SupplierOrderTable: React.FC<SupplierOrderTableProps> = ({
                 <Typography variant="body2" fontWeight={500}>
                   {quotation.customer_name}
                 </Typography>
-                <Typography
-                  variant="caption"
-                  color={COLORS.TEXT.SECONDARY_LIGHT}
-                >
+                <Typography variant="caption" color={COLORS.TEXT.SECONDARY_LIGHT}>
                   {quotation.country_code} {quotation.phone_number}
                 </Typography>
               </TableCell>
@@ -147,11 +136,7 @@ const SupplierOrderTable: React.FC<SupplierOrderTableProps> = ({
                 </Typography>
               </TableCell>
               <TableCell>
-                <Typography
-                  variant="body2"
-                  fontWeight={700}
-                  color={COLORS.PRIMARY_PURPLE}
-                >
+                <Typography variant="body2" fontWeight={700} color={COLORS.PRIMARY_PURPLE}>
                   {quotation.currency} {quotation.price}
                 </Typography>
               </TableCell>

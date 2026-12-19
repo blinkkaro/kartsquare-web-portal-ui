@@ -107,7 +107,7 @@ const CustomerServiceBooking = () => {
   if (loading) {
     return (
       <MainLayout>
-        <CenteredLoader minHeight="100vh" py={0} />
+        <CenteredLoader minHeight="var(--screen-min-h)" py={0} />
       </MainLayout>
     );
   }
@@ -120,7 +120,7 @@ const CustomerServiceBooking = () => {
             display: "flex",
             justifyContent: "center",
             alignItems: "center",
-            minHeight: "100vh",
+            minHeight: "var(--screen-min-h)",
             bgcolor: isDark ? COLORS.BACKGROUND.PRIMARY_DARK : COLORS.BACKGROUND.SECONDARY_LIGHT,
           }}
         >
@@ -135,7 +135,7 @@ const CustomerServiceBooking = () => {
       <Box
         sx={{
           bgcolor: isDark ? COLORS.BACKGROUND.PRIMARY_DARK : COLORS.BACKGROUND.SECONDARY_LIGHT,
-          minHeight: "100vh",
+          minHeight: "var(--screen-min-h)",
           pt: { xs: 8, md: 10 },
           pb: 4,
         }}

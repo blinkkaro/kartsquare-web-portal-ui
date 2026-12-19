@@ -210,7 +210,7 @@ const CustomerServiceDetails = ({ initialService }: { initialService?: ServiceDe
   if (loading) {
     return (
       <MainLayout>
-        <CenteredLoader minHeight="100vh" py={0} />
+        <CenteredLoader minHeight="var(--screen-min-h)" py={0} />
       </MainLayout>
     );
   }
@@ -221,7 +221,7 @@ const CustomerServiceDetails = ({ initialService }: { initialService?: ServiceDe
         <Box
           sx={{
             bgcolor: isDark ? "background.default" : COLORS.NEW_UI.PAGE_BG_LIGHT,
-            minHeight: "100vh",
+            minHeight: "var(--screen-min-h)",
           }}
         >
           <EmptyState titleKey="service_not_found" variant="notFound" minHeight="80vh" />
@@ -275,7 +275,7 @@ const CustomerServiceDetails = ({ initialService }: { initialService?: ServiceDe
       <Box
         sx={{
           bgcolor: isDark ? "background.default" : COLORS.NEW_UI.PAGE_BG_LIGHT,
-          minHeight: "100vh",
+          minHeight: "var(--screen-min-h)",
           pb: { xs: 12, md: 10 },
           width: "100%",
           maxWidth: "100%",

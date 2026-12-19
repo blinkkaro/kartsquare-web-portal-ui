@@ -2,8 +2,8 @@
 
 import React, { useState, lazy, Suspense } from "react";
 import { Box, useTheme } from "@mui/material";
+import { COLORS } from "@/constants/colors";
 import Hero from "./components/Hero";
-import TakeChargeSection from "./components/TakeChargeSection";
 import ConnectWithCustomersSection from "./components/ConnectWithCustomersSection";
 import ShowWhatYouOfferSection from "./components/ShowWhatYouOfferSection";
 import SuccessStories from "./components/SuccessStories";
@@ -12,7 +12,6 @@ import FAQ from "./components/FAQ";
 import ScrollReveal from "./components/ScrollReveal";
 // BenefitsSection import removed — JSX is commented out; dead import was adding ~24KB to bundle
 import BottomCTASection from "./components/BottomCTASection";
-import { COLORS } from "@/constants/colors";
 import { SECTION_IDS } from "./components/sectionIds";
 
 // Aibot is lazy-loaded and deferred — it's a floating widget that the user may
@@ -39,10 +38,9 @@ function ListingView() {
     }
   }, []);
 
-  const handleFaqChange =
-    (panel: string) => (_: React.SyntheticEvent, isExpanded: boolean) => {
-      setExpandedFaq(isExpanded ? panel : false);
-    };
+  const handleFaqChange = (panel: string) => (_: React.SyntheticEvent, isExpanded: boolean) => {
+    setExpandedFaq(isExpanded ? panel : false);
+  };
 
   const sectionBorder = isDark
     ? `1px solid ${COLORS.BORDER.DEFAULT_DARK}`
@@ -53,7 +51,7 @@ function ListingView() {
       component="main"
       sx={{
         bgcolor: isDark ? COLORS.BACKGROUND.PRIMARY_DARK : COLORS.BACKGROUND.PRIMARY_LIGHT,
-        minHeight: "100vh",
+        minHeight: "var(--screen-min-h)",
         pb: 0,
         overflowX: "hidden",
       }}
@@ -80,7 +78,11 @@ function ListingView() {
       {/* 4. Benefits - Value Proposition (commented out — BenefitsSection import removed) */}
 
       {/* 5. Show What You Offer - Feature deep dive */}
-      <Box component="section" id={SECTION_IDS.SHOW_WHAT_YOU_OFFER} sx={{ borderTop: sectionBorder }}>
+      <Box
+        component="section"
+        id={SECTION_IDS.SHOW_WHAT_YOU_OFFER}
+        sx={{ borderTop: sectionBorder }}
+      >
         <ScrollReveal variant="fadeLeft" delay={0}>
           <ShowWhatYouOfferSection />
         </ScrollReveal>
@@ -107,7 +109,14 @@ function ListingView() {
 
       {/* 9. Aibot — lazy-loaded after browser idle to avoid blocking critical render */}
       {showAibot && (
-        <Box sx={{ position: "fixed", bottom: { xs: 100, md: 30 }, left: { xs: 20, md: 30 }, zIndex: 1000 }}>
+        <Box
+          sx={{
+            position: "fixed",
+            bottom: { xs: 100, md: 30 },
+            left: { xs: 20, md: 30 },
+            zIndex: 1000,
+          }}
+        >
           <Suspense fallback={null}>
             <Aibot />
           </Suspense>

@@ -120,6 +120,8 @@ const AddStoryModal: React.FC<AddStoryModalProps> = ({
           gap: 1,
           p: 2,
           pl: 3,
+          // Full screen on phones: keep the header clear of the notch.
+          ...(isPhone && file ? { pt: "calc(16px + var(--safe-top))" } : {}),
         }}
       >
         <Box sx={{ display: "flex", alignItems: "center", gap: 1, minWidth: 0 }}>

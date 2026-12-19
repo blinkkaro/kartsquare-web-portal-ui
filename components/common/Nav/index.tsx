@@ -28,7 +28,10 @@ const NotificationList = dynamic(() => import("./components/NotificationList"), 
 
 // Styled Components
 /** The bar's rendered height before it is measured: 69px on phones and tablets, 65px from md up. */
-const APP_BAR_FIRST_PAINT_HEIGHT = { xs: 69, md: 65 };
+const APP_BAR_FIRST_PAINT_HEIGHT = {
+  xs: "calc(69px + var(--safe-top))",
+  md: "calc(65px + var(--safe-top))",
+};
 
 const StyledAppBar = styled(AppBar)(({ theme }) => ({
   backgroundColor:
@@ -39,6 +42,8 @@ const StyledAppBar = styled(AppBar)(({ theme }) => ({
     theme.palette.mode === "dark" ? COLORS.BORDER.DEFAULT_DARK : COLORS.BORDER.DEFAULT_LIGHT
   }`,
   zIndex: 1200,
+  // Clear of the notch / Dynamic Island; 0 where the device has none.
+  paddingTop: "var(--safe-top)",
 }));
 
 const StyledToolbar = styled(Toolbar)(({ theme }) => ({

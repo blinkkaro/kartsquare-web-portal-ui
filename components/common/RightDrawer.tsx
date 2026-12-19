@@ -2,10 +2,10 @@
 
 import React from "react";
 import { Drawer, IconButton, useTheme } from "@mui/material";
-import { COLORS } from "@/constants/colors";
 import { Box, Typography } from "@mui/material";
 import { Close } from "@mui/icons-material";
-import { SxProps, Theme } from "@mui/material/styles";
+import { type SxProps, type Theme } from "@mui/material/styles";
+import { COLORS } from "@/constants/colors";
 
 const RightDrawer = ({
   open,
@@ -53,7 +53,7 @@ const RightDrawer = ({
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
-          pt: { xs: 2, md: 3 },
+          pt: { xs: "calc(16px + var(--safe-top))", md: "calc(24px + var(--safe-top))" },
           position: "sticky",
           top: 0,
           zIndex: 1100,
@@ -94,9 +94,7 @@ const RightDrawer = ({
             flexShrink: 0,
             "&:hover": {
               backgroundColor:
-                theme.palette.mode === "dark"
-                  ? COLORS.BACKGROUND.PRIMARY_DARK
-                  : COLORS.LIGHT_GRAY,
+                theme.palette.mode === "dark" ? COLORS.BACKGROUND.PRIMARY_DARK : COLORS.LIGHT_GRAY,
             },
             ...closeButtonStyle,
           }}

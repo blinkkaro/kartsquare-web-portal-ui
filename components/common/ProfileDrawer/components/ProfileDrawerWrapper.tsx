@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Image from "next/image";
 import {
   Drawer,
   IconButton,
@@ -11,12 +12,10 @@ import {
   Avatar,
   Typography,
 } from "@mui/material";
+import { Close, Verified } from "@mui/icons-material";
 import { COLORS } from "@/constants/colors";
-import { Close, LocationOn, BookmarkBorder, Verified } from "@mui/icons-material";
 import { useTranslationContext } from "@/features/i18n/TranslationContext";
-import Image from "next/image";
-import ProfileHeader from "./ProfileHeader";
-import { providerProfileInterface } from "@/services/profile/profileInterface";
+import { type providerProfileInterface } from "@/services/profile/profileInterface";
 
 interface ProfileDrawerWrapperProps {
   open: boolean;
@@ -34,8 +33,6 @@ const ProfileDrawerWrapper: React.FC<ProfileDrawerWrapperProps> = ({
   profile,
   onClose,
   onChatClick,
-  onLocationClick,
-  onBookmarkClick,
   children,
   width = 700,
 }) => {
@@ -43,27 +40,19 @@ const ProfileDrawerWrapper: React.FC<ProfileDrawerWrapperProps> = ({
   const { t } = useTranslationContext();
 
   const iconButtonStyle = {
-    backgroundColor:
-      theme.palette.mode === "dark"
-        ? COLORS.BACKGROUND.PAPER_DARK
-        : COLORS.WHITE,
+    backgroundColor: theme.palette.mode === "dark" ? COLORS.BACKGROUND.PAPER_DARK : COLORS.WHITE,
     boxShadow: COLORS.SHADOW.DEFAULT,
     width: "40px",
     height: "40px",
     borderRadius: "50%",
     "&:hover": {
       backgroundColor:
-        theme.palette.mode === "dark"
-          ? COLORS.BACKGROUND.PRIMARY_DARK
-          : COLORS.LIGHT_GRAY,
+        theme.palette.mode === "dark" ? COLORS.BACKGROUND.PRIMARY_DARK : COLORS.LIGHT_GRAY,
     },
   };
 
   const iconStyle = {
-    color:
-      theme.palette.mode === "dark"
-        ? COLORS.TEXT.PRIMARY_DARK
-        : COLORS.TEXT.PRIMARY_LIGHT,
+    color: theme.palette.mode === "dark" ? COLORS.TEXT.PRIMARY_DARK : COLORS.TEXT.PRIMARY_LIGHT,
   };
 
   return (
@@ -88,6 +77,7 @@ const ProfileDrawerWrapper: React.FC<ProfileDrawerWrapperProps> = ({
       <Box
         sx={{
           p: { xs: 2, md: 3 },
+          pt: { xs: "calc(16px + var(--safe-top))", md: "calc(24px + var(--safe-top))" },
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
@@ -122,9 +112,7 @@ const ProfileDrawerWrapper: React.FC<ProfileDrawerWrapperProps> = ({
               @{profile.username}
             </Typography>
 
-            <Box
-              sx={{ color: COLORS.PRIMARY_PURPLE, display: "flex", alignItems: "center" }}
-            >
+            <Box sx={{ color: COLORS.PRIMARY_PURPLE, display: "flex", alignItems: "center" }}>
               <Verified sx={{ fontSize: "20px" }} />
             </Box>
           </Box>
@@ -138,9 +126,7 @@ const ProfileDrawerWrapper: React.FC<ProfileDrawerWrapperProps> = ({
                 <Badge badgeContent={0} color="error">
                   <Image
                     src={
-                      theme.palette.mode === "dark"
-                        ? "/icons/darkThemeChat.svg"
-                        : "/icons/chat.svg"
+                      theme.palette.mode === "dark" ? "/icons/darkThemeChat.svg" : "/icons/chat.svg"
                     }
                     alt="Chat"
                     width={20}
