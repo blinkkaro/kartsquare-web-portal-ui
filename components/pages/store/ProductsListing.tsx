@@ -1,15 +1,13 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   Box,
   Container,
   Typography,
   Grid,
   Card,
-  CardContent,
-  TextField,
-  InputAdornment,
   Chip,
   useTheme,
   Stack,
@@ -17,44 +15,23 @@ import {
   Menu,
   MenuItem,
   Fade,
-  Zoom,
-  Paper,
-  Avatar,
-  Tooltip,
-  Badge,
 } from "@mui/material";
-import {
-  Search,
-  Star,
-  Verified,
-  LocationOn,
-  Call,
-  WhatsApp,
-  ArrowBack,
-  Sort,
-  FavoriteBorder,
-  Favorite,
-  CheckCircle,
-  Business,
-  TrendingUp,
-  AccessTime,
-  LocalShipping,
-  Description,
-  Speed,
-  CorporateFare,
-} from "@mui/icons-material";
-import { useRouter, useSearchParams } from "next/navigation";
+import { ArrowBack } from "@mui/icons-material";
+import { keyframes } from "@mui/system";
 import { COLORS } from "@/constants/colors";
+import {
+  storeService,
+  type ProductFilters,
+  type StoreHomeData,
+} from "@/services/store/store.service";
+import CommonButton from "@/components/common/Button";
+import { type Product } from "@/hooks/useSearchSuggestions";
 import CategorySidebar from "./CategorySidebar";
 import InquiryModal from "./InquiryModal";
 import ProductCard from "./ProductCard";
-import { storeService, StoreHomeData } from "@/services/store/store.service";
-import CommonButton from "@/components/common/Button";
-import { keyframes } from "@mui/system";
-import { Product } from "@/hooks/useSearchSuggestions";
 
 // Animation keyframes
-const pulseGlow = keyframes`
+const _pulseGlow = keyframes`
   0%, 100% {
     box-shadow: 0 0 0 0 rgba(94, 24, 233, 0.4);
   }
@@ -63,7 +40,7 @@ const pulseGlow = keyframes`
   }
 `;
 
-const float = keyframes`
+const _float = keyframes`
   0%, 100% {
     transform: translateY(0px);
   }
@@ -81,7 +58,7 @@ const shimmer = keyframes`
   }
 `;
 
-const slideUp = keyframes`
+const _slideUp = keyframes`
   from {
     transform: translateY(20px);
     opacity: 0;
@@ -92,7 +69,7 @@ const slideUp = keyframes`
   }
 `;
 
-const scaleIn = keyframes`
+const _scaleIn = keyframes`
   from {
     transform: scale(0.9);
     opacity: 0;
@@ -110,18 +87,14 @@ const ProductsListingView: React.FC = () => {
   const searchParams = useSearchParams();
 
   // State
-  const [searchQuery, setSearchQuery] = useState(
-    searchParams.get("search") || "",
-  );
+  const [searchQuery, _setSearchQuery] = useState(searchParams.get("search") || "");
   const [selectedCategory, setSelectedCategory] = useState<string | null>(
     searchParams.get("category"),
   );
   const [selectedSubCategory, setSelectedSubCategory] = useState<string | null>(
     searchParams.get("sub_category"),
   );
-  const [selectedBrand, setSelectedBrand] = useState<string | null>(
-    searchParams.get("brand"),
-  );
+  const [selectedBrand, setSelectedBrand] = useState<string | null>(searchParams.get("brand"));
   const [selectedBusinessTypes, setSelectedBusinessTypes] = useState<string[]>(
     searchParams.get("business_types")?.split(",") || [],
   );
@@ -132,16 +105,16 @@ const ProductsListingView: React.FC = () => {
 
   const [homeData, setHomeData] = useState<StoreHomeData | null>(null);
   const [products, setProducts] = useState<Product[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [_loading, setLoading] = useState(true);
   const [productsLoading, setProductsLoading] = useState(false);
   const [favorites, setFavorites] = useState<Set<string>>(new Set());
-  const [hoveredProduct, setHoveredProduct] = useState<string | null>(null);
+  const [_hoveredProduct, _setHoveredProduct] = useState<string | null>(null);
   const [sortAnchor, setSortAnchor] = useState<null | HTMLElement>(null);
 
   // Inquiry State
   const [inquiryOpen, setInquiryOpen] = useState(false);
   const [activeProduct, setActiveProduct] = useState<Product | null>(null);
-  const [animatingContact, setAnimatingContact] = useState<string | null>(null);
+  const [_animatingContact, setAnimatingContact] = useState<string | null>(null);
 
   // Fetch Home Data (Categories/Brands)
   useEffect(() => {
@@ -164,7 +137,7 @@ const ProductsListingView: React.FC = () => {
   const fetchProducts = React.useCallback(async () => {
     try {
       setProductsLoading(true);
-      const filters: any = {
+      const filters: ProductFilters = {
         page: 1,
         limit: 50,
         sort: "price_asc",
@@ -194,57 +167,50 @@ const ProductsListingView: React.FC = () => {
 
       const response = await storeService.getProducts(filters);
       if (response.status === "success" && response.data) {
-        const mappedProducts: Product[] = response.data.products.map(
-          (apiProd: any) => ({
-            id: apiProd.product_id || apiProd.id,
-            name: apiProd.product_name,
-            price: `${apiProd.currency === "INR" ? "₹" : "$"} ${apiProd.price}`,
-            unit: "Piece",
-            image: apiProd.product_images?.[0] || "",
-            images: apiProd.product_images || [],
-            description: apiProd.product_description,
-            gst: "18%",
-            category: apiProd.category_name || "General",
-            categoryId: apiProd.product_category_id || selectedCategory || "",
-            supplier_id:
-              apiProd.supplier_id ||
-              apiProd.supplier?.store_id ||
-              apiProd.supplier?.id ||
-              "",
-            specs:
-              apiProd.specifications?.reduce((acc: any, spec: any) => {
-                acc[spec.name] = spec.value.join(", ");
-                return acc;
-              }, {}) || {},
-            supplier: {
-              name: apiProd.supplier?.store_name || "Verified Supplier",
-              location:
-                apiProd.supplier?.store_address?.city_town ||
-                apiProd.product_origin ||
-                "Multiple Locations",
-              rating: apiProd.supplier?.user_rating || 0,
-              reviews: Math.floor(Math.random() * 50) + 10, // Simulated review count since not in API
-              yearEstablished:
-                parseInt(apiProd.supplier?.establishment_year) || 2024,
-              gstVerified: !!apiProd.supplier?.gst_in,
-              trustSeal:
-                apiProd.supplier?.is_verified ||
-                apiProd.supplier?.verification_status === "APPROVED",
-              responseRate: "98%",
-              businessType: apiProd.supplier?.business_type || "Wholesaler",
-              address: apiProd.supplier?.store_address?.address || "India",
-              logo: apiProd.supplier?.logo_url,
-              mobile: apiProd.supplier?.primary_mobile,
-              id: apiProd.supplier?.store_id || apiProd.supplier?.id,
-            },
-            whatsapp_number:
-              apiProd.supplier?.whatsapp_number ||
-              apiProd.supplier?.primary_mobile ||
-              apiProd.supplier?.contact_phone ||
-              "",
-            whatsapp_country_code: apiProd.supplier?.country_code || "91",
-          }),
-        );
+        const mappedProducts: Product[] = response.data.products.map((apiProd) => ({
+          id: (apiProd.product_id || apiProd.id) as string,
+          name: apiProd.product_name,
+          price: `${apiProd.currency === "INR" ? "₹" : "$"} ${apiProd.price}`,
+          unit: "Piece",
+          image: apiProd.product_images?.[0] || "",
+          images: apiProd.product_images || [],
+          description: apiProd.product_description,
+          gst: "18%",
+          category: apiProd.category_name || "General",
+          categoryId: apiProd.product_category_id || selectedCategory || "",
+          supplier_id:
+            apiProd.supplier_id || apiProd.supplier?.store_id || apiProd.supplier?.id || "",
+          specs:
+            apiProd.specifications?.reduce<Record<string, string>>((acc, spec) => {
+              acc[spec.name] = spec.value.join(", ");
+              return acc;
+            }, {}) || {},
+          supplier: {
+            name: apiProd.supplier?.store_name || "Verified Supplier",
+            location:
+              apiProd.supplier?.store_address?.city_town ||
+              apiProd.product_origin ||
+              "Multiple Locations",
+            rating: apiProd.supplier?.user_rating || 0,
+            reviews: Math.floor(Math.random() * 50) + 10, // Simulated review count since not in API
+            yearEstablished: parseInt(apiProd.supplier?.establishment_year as string) || 2024,
+            gstVerified: !!apiProd.supplier?.gst_in,
+            trustSeal:
+              apiProd.supplier?.is_verified || apiProd.supplier?.verification_status === "APPROVED",
+            responseRate: "98%",
+            businessType: apiProd.supplier?.business_type || "Wholesaler",
+            address: apiProd.supplier?.store_address?.address || "India",
+            logo: apiProd.supplier?.logo_url,
+            mobile: apiProd.supplier?.primary_mobile,
+            id: apiProd.supplier?.store_id || apiProd.supplier?.id,
+          },
+          whatsapp_number:
+            apiProd.supplier?.whatsapp_number ||
+            apiProd.supplier?.primary_mobile ||
+            apiProd.supplier?.contact_phone ||
+            "",
+          whatsapp_country_code: apiProd.supplier?.country_code || "91",
+        }));
         setProducts(mappedProducts);
       }
     } catch (error) {
@@ -252,13 +218,7 @@ const ProductsListingView: React.FC = () => {
     } finally {
       setProductsLoading(false);
     }
-  }, [
-    selectedCategory,
-    selectedSubCategory,
-    selectedBrand,
-    selectedBusinessTypes,
-    priceRange,
-  ]);
+  }, [selectedCategory, selectedSubCategory, selectedBrand, selectedBusinessTypes, priceRange]);
 
   useEffect(() => {
     fetchProducts();
@@ -274,8 +234,7 @@ const ProductsListingView: React.FC = () => {
     if (selectedBusinessTypes.length > 0)
       params.set("business_types", selectedBusinessTypes.join(","));
     if (priceRange[0] > 0) params.set("min_price", priceRange[0].toString());
-    if (priceRange[1] < 1000000)
-      params.set("max_price", priceRange[1].toString());
+    if (priceRange[1] < 1000000) params.set("max_price", priceRange[1].toString());
 
     const queryString = params.toString();
     const url = `/store/products${queryString ? `?${queryString}` : ""}`;
@@ -305,7 +264,7 @@ const ProductsListingView: React.FC = () => {
     setSelectedSubCategory(id);
   };
 
-  const handleBrandChange = (id: string | null) => {
+  const _handleBrandChange = (id: string | null) => {
     setSelectedBrand(id);
   };
 
@@ -317,7 +276,7 @@ const ProductsListingView: React.FC = () => {
     return product.name.toLowerCase().includes(searchQuery.toLowerCase());
   });
 
-  const handleProductClick = (productId: string) => {
+  const _handleProductClick = (productId: string) => {
     router.push(`/store/product/${productId}`);
   };
 
@@ -325,7 +284,7 @@ const ProductsListingView: React.FC = () => {
     router.push("/store");
   };
 
-  const handleInquiry = (product: Product, e: React.MouseEvent) => {
+  const _handleInquiry = (product: Product, e: React.MouseEvent) => {
     e.stopPropagation();
     setAnimatingContact(product.id);
     setTimeout(() => {
@@ -335,15 +294,14 @@ const ProductsListingView: React.FC = () => {
     }, 600);
   };
 
-  const handleWhatsApp = (product: Product, e: React.MouseEvent) => {
+  const _handleWhatsApp = (product: Product, e: React.MouseEvent) => {
     e.stopPropagation();
     setAnimatingContact(`whatsapp-${product.id}`);
     setTimeout(() => {
-      const cleanPhone =
-        `${product.whatsapp_country_code}${product.whatsapp_number}`.replace(
-          /\D/g,
-          "",
-        );
+      const cleanPhone = `${product.whatsapp_country_code}${product.whatsapp_number}`.replace(
+        /\D/g,
+        "",
+      );
       const message = `Hi, I found your listing for ${product.name} on kartsquare. I am interested to know more.`;
       const whatsappUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
       window.open(whatsappUrl, "_blank");
@@ -369,41 +327,37 @@ const ProductsListingView: React.FC = () => {
       return (
         homeData?.categories
           .flatMap((c) => c.sub_categories)
-          .find((s) => s.product_sub_category_id === selectedSubCategory)
-          ?.sub_category_name || "Products"
+          .find((s) => s.product_sub_category_id === selectedSubCategory)?.sub_category_name ||
+        "Products"
       );
     } else if (selectedBrand) {
       return (
-        homeData?.brands.find((b) => b.product_brand_id === selectedBrand)
-          ?.brand_name || "Products"
+        homeData?.brands.find((b) => b.product_brand_id === selectedBrand)?.brand_name || "Products"
       );
     } else if (selectedCategory === "all" || !selectedCategory) {
       return "All Products";
     } else {
       return (
-        homeData?.categories.find(
-          (c) => c.product_category_id === selectedCategory,
-        )?.category_name || "Products"
+        homeData?.categories.find((c) => c.product_category_id === selectedCategory)
+          ?.category_name || "Products"
       );
     }
   };
 
-  const getKeySpecs = (specs: { [key: string]: string }) => {
+  const _getKeySpecs = (specs: { [key: string]: string }) => {
     const entries = Object.entries(specs);
     return entries.slice(0, 3);
   };
 
-  const getSupplierYears = (yearEstablished: number) => {
+  const _getSupplierYears = (yearEstablished: number) => {
     return new Date().getFullYear() - yearEstablished;
   };
 
   return (
     <Box
       sx={{
-        bgcolor: isDark
-          ? COLORS.BACKGROUND.PRIMARY_DARK
-          : COLORS.BACKGROUND.SECONDARY_LIGHT,
-        minHeight: "100vh",
+        bgcolor: isDark ? COLORS.BACKGROUND.PRIMARY_DARK : COLORS.BACKGROUND.SECONDARY_LIGHT,
+        minHeight: "var(--screen-min-h)",
       }}
     >
       {/* Premium Sticky Header */}
@@ -412,16 +366,10 @@ const ProductsListingView: React.FC = () => {
           position: "sticky",
           top: 0,
           zIndex: 100,
-          bgcolor: isDark
-            ? "rgba(10, 10, 10, 0.95)"
-            : "rgba(255, 255, 255, 0.95)",
+          bgcolor: isDark ? "rgba(10, 10, 10, 0.95)" : "rgba(255, 255, 255, 0.95)",
           backdropFilter: "blur(20px)",
-          borderBottom: `1px solid ${
-            isDark ? "rgba(255, 255, 255, 0.08)" : "rgba(0, 0, 0, 0.06)"
-          }`,
-          boxShadow: isDark
-            ? "0 4px 24px rgba(0,0,0,0.4)"
-            : "0 4px 24px rgba(0,0,0,0.06)",
+          borderBottom: `1px solid ${isDark ? "rgba(255, 255, 255, 0.08)" : "rgba(0, 0, 0, 0.06)"}`,
+          boxShadow: isDark ? "0 4px 24px rgba(0,0,0,0.4)" : "0 4px 24px rgba(0,0,0,0.06)",
         }}
       >
         <Container maxWidth="xl" sx={{ py: 2 }}>
@@ -430,9 +378,7 @@ const ProductsListingView: React.FC = () => {
               onClick={handleBackToStore}
               sx={{
                 bgcolor: isDark ? "rgba(255,255,255,0.05)" : "#f8f9fa",
-                border: `1px solid ${
-                  isDark ? "rgba(255,255,255,0.1)" : "#e0e4e8"
-                }`,
+                border: `1px solid ${isDark ? "rgba(255,255,255,0.1)" : "#e0e4e8"}`,
                 borderRadius: 3,
                 transition: "all 0.3s",
                 "&:hover": {
@@ -493,10 +439,7 @@ const ProductsListingView: React.FC = () => {
       <Container maxWidth="xl" sx={{ py: 4 }}>
         <Grid container spacing={3}>
           {/* Sidebar - Hidden on mobile */}
-          <Grid
-            size={{ xs: 12, md: 3.5, lg: 3 }}
-            sx={{ display: { xs: "none", md: "block" } }}
-          >
+          <Grid size={{ xs: 12, md: 3.5, lg: 3 }} sx={{ display: { xs: "none", md: "block" } }}>
             <CategorySidebar
               selectedCategory={selectedCategory}
               onSelectCategory={handleCategoryChange}
@@ -558,9 +501,7 @@ const ProductsListingView: React.FC = () => {
                       sx={{
                         borderRadius: "16px",
                         overflow: "hidden",
-                        border: `1px solid ${
-                          isDark ? "rgba(255,255,255,0.08)" : "#e0e4e8"
-                        }`,
+                        border: `1px solid ${isDark ? "rgba(255,255,255,0.08)" : "#e0e4e8"}`,
                       }}
                     >
                       <Box
@@ -569,9 +510,7 @@ const ProductsListingView: React.FC = () => {
                           height: 200,
                           background: `linear-gradient(90deg, ${
                             isDark ? "rgba(255,255,255,0.03)" : "#f0f0f0"
-                          } 0%, ${
-                            isDark ? "rgba(255,255,255,0.08)" : "#e0e0e0"
-                          } 50%, ${
+                          } 0%, ${isDark ? "rgba(255,255,255,0.08)" : "#e0e0e0"} 50%, ${
                             isDark ? "rgba(255,255,255,0.03)" : "#f0f0f0"
                           } 100%)`,
                           backgroundSize: "1000px 100%",
@@ -583,9 +522,7 @@ const ProductsListingView: React.FC = () => {
                           sx={{
                             height: 16,
                             width: "80%",
-                            bgcolor: isDark
-                              ? "rgba(255,255,255,0.05)"
-                              : "#f0f0f0",
+                            bgcolor: isDark ? "rgba(255,255,255,0.05)" : "#f0f0f0",
                             borderRadius: 1,
                             mb: 1,
                           }}
@@ -594,9 +531,7 @@ const ProductsListingView: React.FC = () => {
                           sx={{
                             height: 20,
                             width: "40%",
-                            bgcolor: isDark
-                              ? "rgba(255,255,255,0.08)"
-                              : "#e0e0e0",
+                            bgcolor: isDark ? "rgba(255,255,255,0.08)" : "#e0e0e0",
                             borderRadius: 1,
                             mb: 2,
                           }}
@@ -627,19 +562,10 @@ const ProductsListingView: React.FC = () => {
                   px: 3,
                 }}
               >
-                <Typography
-                  variant="h5"
-                  color="text.secondary"
-                  fontWeight={700}
-                  sx={{ mb: 2 }}
-                >
+                <Typography variant="h5" color="text.secondary" fontWeight={700} sx={{ mb: 2 }}>
                   No products found
                 </Typography>
-                <Typography
-                  variant="body1"
-                  color="text.secondary"
-                  sx={{ mb: 3 }}
-                >
+                <Typography variant="body1" color="text.secondary" sx={{ mb: 3 }}>
                   Try adjusting your filters or search terms
                 </Typography>
                 <CommonButton
@@ -662,12 +588,8 @@ const ProductsListingView: React.FC = () => {
         onClose={() => setSortAnchor(null)}
         TransitionComponent={Fade}
       >
-        <MenuItem onClick={() => setSortAnchor(null)}>
-          Price: Low to High
-        </MenuItem>
-        <MenuItem onClick={() => setSortAnchor(null)}>
-          Price: High to Low
-        </MenuItem>
+        <MenuItem onClick={() => setSortAnchor(null)}>Price: Low to High</MenuItem>
+        <MenuItem onClick={() => setSortAnchor(null)}>Price: High to Low</MenuItem>
         <MenuItem onClick={() => setSortAnchor(null)}>Newest First</MenuItem>
         <MenuItem onClick={() => setSortAnchor(null)}>Most Popular</MenuItem>
       </Menu>

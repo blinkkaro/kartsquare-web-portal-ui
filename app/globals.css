@@ -2,6 +2,15 @@
   /* Space the device keeps at the bottom (iPhone home indicator, Android nav bar).
        Use var(--safe-bottom) for anything pinned to the bottom of the screen, never env() directly. */
   --safe-bottom: env(safe-area-inset-bottom, 0px);
+  /* Space the device keeps at the top (iPhone notch / Dynamic Island; 0 on most Android phones).
+       Use var(--safe-top) for anything pinned to the top of the screen, never env() directly. */
+  --safe-top: env(safe-area-inset-top, 0px);
+  /* Screen heights. Use these, never 100vh: on phones (iPhone most of all) 100vh is taller than
+       what is visible, so bottoms hide under the browser bars. --screen-min-h (smallest visible
+       height) is for min-heights: it never overflows and never changes while scrolling.
+       --screen-h (current visible height) is for fixed full-height areas. 100vh where unsupported. */
+  --screen-min-h: 100vh;
+  --screen-h: 100vh;
 
   /* Gradient colors */
   --color-primary: #8800ff;
@@ -391,6 +400,13 @@ svg text,
 .recharts-tooltip-wrapper,
 .swiper {
   font-family: inherit;
+}
+
+@supports (height: 100svh) {
+  :root {
+    --screen-min-h: 100svh;
+    --screen-h: 100dvh;
+  }
 }
 
 /* Android app WebViews (Play Store build) that draw behind the system navigation bar

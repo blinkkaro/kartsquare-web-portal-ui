@@ -121,7 +121,7 @@ const ProviderServiceDetails = () => {
   if (loading) {
     return (
       <MainLayout>
-        <CenteredLoader minHeight="100vh" py={0} />
+        <CenteredLoader minHeight="var(--screen-min-h)" py={0} />
       </MainLayout>
     );
   }
@@ -132,7 +132,7 @@ const ProviderServiceDetails = () => {
         <Box
           sx={{
             bgcolor: isDark ? COLORS.BACKGROUND.PRIMARY_DARK : COLORS.BACKGROUND.SECONDARY_LIGHT,
-            minHeight: "100vh",
+            minHeight: "var(--screen-min-h)",
           }}
         >
           <EmptyState titleKey="service_not_found" variant="notFound" minHeight="80vh" />
@@ -151,7 +151,7 @@ const ProviderServiceDetails = () => {
       <Box
         sx={{
           bgcolor: isDark ? COLORS.BACKGROUND.PRIMARY_DARK : COLORS.BACKGROUND.SECONDARY_LIGHT,
-          minHeight: "100vh",
+          minHeight: "var(--screen-min-h)",
           pt: { xs: 2, sm: 4, md: 10 },
           pb: { xs: 2, sm: 3, md: 4 },
           px: { xs: 1, sm: 2 },

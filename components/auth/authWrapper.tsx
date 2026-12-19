@@ -1,22 +1,15 @@
 "use client";
-import React, { useCallback } from "react";
+import React from "react";
+import { useEffect } from "react";
 import Image from "next/image";
-import {
-  Grid,
-  Box,
-  Typography,
-  Select,
-  SelectChangeEvent,
-  MenuItem,
-} from "@mui/material";
-import { COLORS } from "@/constants/colors";
-import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { useRouter } from "next/navigation";
-import { UserRegisterSteps } from "@/types/resgistrationFlow";
-import { useEffect, useState } from "react";
-import { useTranslate } from "@/hooks/useTranslate";
+import { Grid, Box, Typography } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import { useMediaQuery } from "@mui/material";
+import { COLORS } from "@/constants/colors";
+import { useAppSelector } from "@/store/hooks";
+import { UserRegisterSteps } from "@/types/resgistrationFlow";
+import { useTranslate } from "@/hooks/useTranslate";
 
 interface AuthWrapperProps {
   children: React.ReactNode;
@@ -24,17 +17,14 @@ interface AuthWrapperProps {
 }
 
 function AuthWrapper({ children, align = "center" }: AuthWrapperProps) {
-  const { t, locale, changeLanguage } = useTranslate();
+  const { t: _t, locale: _locale, changeLanguage: _changeLanguage } = useTranslate();
   const { user, isAuthenticated } = useAppSelector((state) => state.auth);
   const router = useRouter();
   const theme = useTheme();
   const isLargeScreen = useMediaQuery(theme.breakpoints.up("xl"));
 
   useEffect(() => {
-    if (
-      isAuthenticated &&
-      user?.register_step === UserRegisterSteps.COMPLETED
-    ) {
+    if (isAuthenticated && user?.register_step === UserRegisterSteps.COMPLETED) {
       router.replace("/");
     }
   }, [isAuthenticated, user, router]);
@@ -43,7 +33,7 @@ function AuthWrapper({ children, align = "center" }: AuthWrapperProps) {
     <Grid
       container
       sx={{
-        minHeight: "100vh",
+        minHeight: "var(--screen-min-h)",
         width: "100%",
         bgcolor:
           theme.palette.mode === "light"
@@ -55,15 +45,12 @@ function AuthWrapper({ children, align = "center" }: AuthWrapperProps) {
       <Grid
         size={{ xs: 12, lg: 6 }}
         sx={{
-          background:
-            theme.palette.mode === "light"
-              ? COLORS.PURPLECYAN
-              : COLORS.DARK_GRADIENT,
+          background: theme.palette.mode === "light" ? COLORS.PURPLECYAN : COLORS.DARK_GRADIENT,
           display: { xs: "none", lg: "flex" },
           flexDirection: "column",
           justifyContent: "center",
           alignItems: "center",
-          minHeight: "100vh",
+          minHeight: "var(--screen-min-h)",
           // p: 1,
           position: "relative",
           transition: "background 0.3s ease-in-out",
@@ -87,8 +74,7 @@ function AuthWrapper({ children, align = "center" }: AuthWrapperProps) {
           <Typography
             sx={{
               fontWeight: "bold",
-              color:
-                theme.palette.mode === "light" ? "text.primary" : "#ffffff",
+              color: theme.palette.mode === "light" ? "text.primary" : "#ffffff",
               letterSpacing: "-0.01em",
               fontSize: isLargeScreen ? "4rem" : "3rem",
             }}
@@ -103,10 +89,7 @@ function AuthWrapper({ children, align = "center" }: AuthWrapperProps) {
         <Box
           sx={{
             background: {
-              xs:
-                theme.palette.mode === "light"
-                  ? COLORS.PURPLECYAN
-                  : COLORS.DARK_GRADIENT,
+              xs: theme.palette.mode === "light" ? COLORS.PURPLECYAN : COLORS.DARK_GRADIENT,
               lg:
                 theme.palette.mode === "light"
                   ? COLORS.BACKGROUND.PRIMARY_LIGHT
@@ -117,7 +100,7 @@ function AuthWrapper({ children, align = "center" }: AuthWrapperProps) {
             margin: "auto",
             justifyContent: align === "top" ? "flex-start" : "center",
             alignItems: "center",
-            minHeight: "100vh",
+            minHeight: "var(--screen-min-h)",
             px: { xs: 1.5, lg: 10 },
             py: { xs: 3, lg: 2 },
             pt: align === "top" ? { xs: 6, lg: 8 } : { xs: 3, lg: 2 },

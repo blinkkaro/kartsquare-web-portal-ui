@@ -2,11 +2,10 @@
 
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import ProductDetails from "./ProductDetails";
-import { storeService } from "@/services/store/store.service";
-import { Box, Container } from "@mui/material";
+import { storeService, type ApiProduct } from "@/services/store/store.service";
 import CenteredLoader from "@/components/common/Loader/CenteredLoader";
-import { Product } from "@/hooks/useSearchSuggestions";
+import { type Product } from "@/hooks/useSearchSuggestions";
+import ProductDetails from "./ProductDetails";
 
 interface ProductDetailsViewProps {
   productId: string;
@@ -27,7 +26,7 @@ const ProductDetailsView: React.FC<ProductDetailsViewProps> = ({ productId }) =>
         const response = await storeService.getProductDetails(productId);
 
         if (response.status === "success" && response.data) {
-          const apiProd = response.data as any;
+          const apiProd: ApiProduct = response.data;
           const mappedProduct: Product = {
             id: apiProd.product_id || productId,
             name: apiProd.product_name,
@@ -40,27 +39,32 @@ const ProductDetailsView: React.FC<ProductDetailsViewProps> = ({ productId }) =>
             category: apiProd.category_name || "General",
             categoryId: apiProd.supplier_id || apiProd.product_id || "",
             specs:
-              apiProd.specifications?.reduce((acc: any, spec: any) => {
+              apiProd.specifications?.reduce<Record<string, string>>((acc, spec) => {
                 acc[spec.name] = spec.value.join(", ");
                 return acc;
               }, {}) || {},
-            supplier_id: apiProd.supplier_id,
+            supplier_id: apiProd.supplier_id as string,
             supplier: {
               name: apiProd.supplier?.store_name || "Verified Supplier",
-              location: apiProd.supplier?.store_address?.city_town || apiProd.product_origin || "Multiple Locations",
+              location:
+                apiProd.supplier?.store_address?.city_town ||
+                apiProd.product_origin ||
+                "Multiple Locations",
               rating: apiProd.supplier?.user_rating || 0,
               reviews: Math.floor(Math.random() * 50) + 10,
-              yearEstablished: parseInt(apiProd.supplier?.establishment_year) || 2024,
+              yearEstablished: parseInt(apiProd.supplier?.establishment_year as string) || 2024,
               gstVerified: !!apiProd.supplier?.gst_in,
-              trustSeal: apiProd.supplier?.is_verified || apiProd.supplier?.verification_status === "APPROVED",
+              trustSeal:
+                apiProd.supplier?.is_verified ||
+                apiProd.supplier?.verification_status === "APPROVED",
               responseRate: "98%",
               businessType: apiProd.supplier?.business_type || "Wholesaler",
               address: apiProd.supplier?.store_address?.address || "India",
               logo: apiProd.supplier?.logo_url,
               mobile: apiProd.supplier?.primary_mobile,
               gstNumber: apiProd.supplier?.gst_in,
-              latitude: parseFloat(apiProd.supplier?.store_address?.lat) || 0,
-              longitude: parseFloat(apiProd.supplier?.store_address?.long) || 0,
+              latitude: parseFloat(apiProd.supplier?.store_address?.lat as string) || 0,
+              longitude: parseFloat(apiProd.supplier?.store_address?.long as string) || 0,
               id: apiProd.supplier_id,
               username: apiProd.supplier?.username,
             },
@@ -75,7 +79,7 @@ const ProductDetailsView: React.FC<ProductDetailsViewProps> = ({ productId }) =>
 
           // Map Similar Products
           if (apiProd.similar_products && Array.isArray(apiProd.similar_products)) {
-            const mappedSimilar: Product[] = apiProd.similar_products.map((sim: any) => ({
+            const mappedSimilar: Product[] = apiProd.similar_products.map((sim) => ({
               id: sim.product_id,
               name: sim.product_name,
               price: `${sim.currency === "INR" ? "₹" : "$"} ${sim.price}`,
@@ -127,7 +131,7 @@ const ProductDetailsView: React.FC<ProductDetailsViewProps> = ({ productId }) =>
   };
 
   if (loading) {
-    return <CenteredLoader size={60} minHeight="100vh" />;
+    return <CenteredLoader size={60} minHeight="var(--screen-min-h)" />;
   }
 
   return <ProductDetails product={product} onBack={handleBack} similarProducts={similarProducts} />;

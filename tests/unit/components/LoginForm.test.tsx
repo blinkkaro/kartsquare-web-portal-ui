@@ -8,7 +8,7 @@ import LoginForm from "@/components/pages/Login/components/LoginForm";
 jest.mock("@/hooks/useTranslate", () => ({ useTranslate: () => ({ t: (key: string) => key }) }));
 
 const renderForm = (role = "customer") =>
-  render(<LoginForm role={role} onSubmit={jest.fn()} loading={false} error={null} />);
+  render(<LoginForm role={role} onVerify={jest.fn()} loading={false} error={null} />);
 
 describe("login page: service provider sign-up option", () => {
   it("shows a highlighted option that sends providers to the business listing page", () => {

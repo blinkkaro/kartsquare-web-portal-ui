@@ -1,10 +1,10 @@
 "use client";
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
-import { Grid, Box, Typography, Select, SelectChangeEvent, MenuItem } from "@mui/material";
+import { Grid, Box, Typography, type SelectChangeEvent } from "@mui/material";
+import { useTheme } from "@mui/material/styles";
 import { COLORS } from "@/constants/colors";
 import { useTranslate } from "@/hooks/useTranslate";
-import { useTheme } from "@mui/material/styles";
 import BackButton from "@/components/common/BackButton";
 
 export interface CarouselItem {
@@ -30,7 +30,7 @@ function AuthCarouselWrapper({
   showBackButton = false,
   backButtonAction,
 }: AuthCarouselWrapperProps) {
-  const { t, locale, changeLanguage } = useTranslate();
+  const { t: _t, locale: _locale, changeLanguage } = useTranslate();
   const theme = useTheme();
   const [activeIndex, setActiveIndex] = useState(0);
 
@@ -44,9 +44,9 @@ function AuthCarouselWrapper({
     return () => clearInterval(interval);
   }, [carouselItems.length]);
 
-  const handleLanguageChange = React.useCallback(
+  const _handleLanguageChange = React.useCallback(
     (event: SelectChangeEvent<string>) => {
-      changeLanguage(event.target.value as any);
+      changeLanguage(event.target.value as Parameters<typeof changeLanguage>[0]);
     },
     [changeLanguage],
   );
@@ -55,7 +55,7 @@ function AuthCarouselWrapper({
     <Grid
       container
       sx={{
-        minHeight: "100vh",
+        minHeight: "var(--screen-min-h)",
         width: "100%",
         position: "relative",
         background: {
@@ -94,7 +94,7 @@ function AuthCarouselWrapper({
           flexDirection: "column",
           justifyContent: "center",
           alignItems: "center",
-          minHeight: { xs: "auto", lg: "100vh" },
+          minHeight: { xs: "auto", lg: "var(--screen-min-h)" },
           p: { xs: 2, lg: 4 },
           // py: { xs: 4, lg: 4 },
           position: "relative",
@@ -307,7 +307,7 @@ function AuthCarouselWrapper({
             alignItems: { xs: "center", lg: "stretch" },
             margin: "auto",
             justifyContent: "center",
-            minHeight: { xs: "auto", lg: "100vh" },
+            minHeight: { xs: "auto", lg: "var(--screen-min-h)" },
             px: { xs: 2, sm: 3, lg: 10 },
             py: { xs: 0, sm: 4, lg: 2 },
             transition: "background 0.3s ease-in-out",

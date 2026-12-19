@@ -1,6 +1,6 @@
 import React, { Suspense } from "react";
-import OTPVerification from "@/components/supplier/OTPVerification";
 import { Box, Container } from "@mui/material";
+import OTPVerification from "@/components/supplier/OTPVerification";
 import Nav from "@/components/common/Nav";
 import { seoAuth } from "@/lib/seo/buildMetadata";
 
@@ -16,7 +16,7 @@ export default function SupplierOTPPage() {
       <Nav />
       <Box
         sx={{
-          minHeight: "100vh",
+          minHeight: "var(--screen-min-h)",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",

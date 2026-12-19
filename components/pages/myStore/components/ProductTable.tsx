@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from "react";
+import { useRouter } from "next/navigation";
 import {
   Table,
   TableBody,
@@ -10,7 +11,6 @@ import {
   Box,
   Switch,
   IconButton,
-  Tooltip,
   Typography,
   Chip,
   Avatar,
@@ -18,13 +18,10 @@ import {
 } from "@mui/material";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
-import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
-import AddIcon from "@mui/icons-material/Add";
-import { ProductSummary } from "@/services/product/product.interface";
+import { type ProductSummary } from "@/services/product/product.interface";
 import { COLORS } from "@/constants/colors";
 import EmptyState from "@/components/common/EmptyState";
 import { useTranslate } from "@/hooks/useTranslate";
-import { useRouter } from "next/navigation";
 
 interface ProductTableProps {
   products: ProductSummary[];
@@ -69,13 +66,14 @@ const ProductTable: React.FC<ProductTableProps> = ({
 
     return () => {
       if (observerTarget.current) {
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- legacy, kept as is to avoid changing behaviour; fix in its own PR
         observer.unobserve(observerTarget.current);
       }
     };
   }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
   if (!isLoading && products.length === 0) {
-    return (  
+    return (
       <EmptyState
         titleKey={t("noProductsFound")}
         descriptionKey={t("noProductsFoundDescription")}
@@ -92,7 +90,7 @@ const ProductTable: React.FC<ProductTableProps> = ({
     <TableContainer
       component={Paper}
       sx={{
-        maxHeight: "calc(100vh - 250px)",
+        maxHeight: "calc(var(--screen-h) - 250px)",
         boxShadow: "none",
         backgroundColor: "transparent",
       }}
@@ -100,49 +98,31 @@ const ProductTable: React.FC<ProductTableProps> = ({
       <Table stickyHeader aria-label="product table">
         <TableHead>
           <TableRow>
-            <TableCell
-              sx={{ color: COLORS.TEXT.SECONDARY_LIGHT, fontWeight: 600 }}
-            >
+            <TableCell sx={{ color: COLORS.TEXT.SECONDARY_LIGHT, fontWeight: 600 }}>
               {t("skuId")}
             </TableCell>
-            <TableCell
-              sx={{ color: COLORS.TEXT.SECONDARY_LIGHT, fontWeight: 600 }}
-            >
+            <TableCell sx={{ color: COLORS.TEXT.SECONDARY_LIGHT, fontWeight: 600 }}>
               {t("productName")}
             </TableCell>
-            <TableCell
-              sx={{ color: COLORS.TEXT.SECONDARY_LIGHT, fontWeight: 600 }}
-            >
+            <TableCell sx={{ color: COLORS.TEXT.SECONDARY_LIGHT, fontWeight: 600 }}>
               {t("category")}
             </TableCell>
-            <TableCell
-              sx={{ color: COLORS.TEXT.SECONDARY_LIGHT, fontWeight: 600 }}
-            >
+            <TableCell sx={{ color: COLORS.TEXT.SECONDARY_LIGHT, fontWeight: 600 }}>
               {t("subCategory")}
             </TableCell>
-            <TableCell
-              sx={{ color: COLORS.TEXT.SECONDARY_LIGHT, fontWeight: 600 }}
-            >
+            <TableCell sx={{ color: COLORS.TEXT.SECONDARY_LIGHT, fontWeight: 600 }}>
               {t("stockAvailability")}
             </TableCell>
-            <TableCell
-              sx={{ color: COLORS.TEXT.SECONDARY_LIGHT, fontWeight: 600 }}
-            >
+            <TableCell sx={{ color: COLORS.TEXT.SECONDARY_LIGHT, fontWeight: 600 }}>
               {t("price")}
             </TableCell>
-            <TableCell
-              sx={{ color: COLORS.TEXT.SECONDARY_LIGHT, fontWeight: 600 }}
-            >
+            <TableCell sx={{ color: COLORS.TEXT.SECONDARY_LIGHT, fontWeight: 600 }}>
               {t("brand")}
             </TableCell>
-            <TableCell
-              sx={{ color: COLORS.TEXT.SECONDARY_LIGHT, fontWeight: 600 }}
-            >
+            <TableCell sx={{ color: COLORS.TEXT.SECONDARY_LIGHT, fontWeight: 600 }}>
               {t("status")}
             </TableCell>
-            <TableCell
-              sx={{ color: COLORS.TEXT.SECONDARY_LIGHT, fontWeight: 600 }}
-            >
+            <TableCell sx={{ color: COLORS.TEXT.SECONDARY_LIGHT, fontWeight: 600 }}>
               {t("action")}
             </TableCell>
           </TableRow>
@@ -153,9 +133,13 @@ const ProductTable: React.FC<ProductTableProps> = ({
               key={product.product_id}
               sx={{
                 "&:last-child td, &:last-child th": { border: 0 },
-                backgroundColor: isDark ? COLORS.BACKGROUND.PRIMARY_DARK : COLORS.BACKGROUND.PRIMARY_LIGHT,
+                backgroundColor: isDark
+                  ? COLORS.BACKGROUND.PRIMARY_DARK
+                  : COLORS.BACKGROUND.PRIMARY_LIGHT,
                 mb: 1,
-                borderBottom: "4px solid " + (isDark ? COLORS.BACKGROUND.SECONDARY_DARK : COLORS.BACKGROUND.SECONDARY_LIGHT),
+                borderBottom:
+                  "4px solid " +
+                  (isDark ? COLORS.BACKGROUND.SECONDARY_DARK : COLORS.BACKGROUND.SECONDARY_LIGHT),
               }}
             >
               <TableCell>{product.sku_number || "N/A"}</TableCell>
@@ -177,9 +161,7 @@ const ProductTable: React.FC<ProductTableProps> = ({
                 <Switch
                   size="small"
                   checked={product.is_available}
-                  onChange={(e) =>
-                    onUpdateAvailability(product.product_id, e.target.checked)
-                  }
+                  onChange={(e) => onUpdateAvailability(product.product_id, e.target.checked)}
                   sx={{
                     "& .MuiSwitch-switchBase.Mui-checked": {
                       color: "#4CAF50",
@@ -191,23 +173,17 @@ const ProductTable: React.FC<ProductTableProps> = ({
                 />
               </TableCell>
               <TableCell>{product.price}</TableCell>
-              <TableCell sx={{ color: COLORS.PRIMARY_BLUE }}>
-                {product.brand_name || "-"}
-              </TableCell>
+              <TableCell sx={{ color: COLORS.PRIMARY_BLUE }}>{product.brand_name || "-"}</TableCell>
               <TableCell>
                 <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
                   <Switch
                     size="small"
                     checked={product.product_status === "active"}
                     disabled={
-                      product.product_status !== "active" &&
-                      product.product_status !== "inactive"
+                      product.product_status !== "active" && product.product_status !== "inactive"
                     }
                     onChange={(e) =>
-                      onUpdateStatus(
-                        product.product_id,
-                        e.target.checked ? "active" : "inactive",
-                      )
+                      onUpdateStatus(product.product_id, e.target.checked ? "active" : "inactive")
                     }
                   />
                   <Chip
@@ -235,16 +211,10 @@ const ProductTable: React.FC<ProductTableProps> = ({
               <TableCell>
                 <Box sx={{ display: "flex", alignItems: "center" }}>
                   {/* <Switch size="small" checked={product.status === "active"} /> */}
-                  <IconButton
-                    size="small"
-                    onClick={() => handleViewProduct(product.product_id)}
-                  >
+                  <IconButton size="small" onClick={() => handleViewProduct(product.product_id)}>
                     <VisibilityIcon fontSize="small" />
                   </IconButton>
-                  <IconButton
-                    size="small"
-                    onClick={() => onDelete(product.product_id)}
-                  >
+                  <IconButton size="small" onClick={() => onDelete(product.product_id)}>
                     <DeleteOutlineIcon fontSize="small" />
                   </IconButton>
                 </Box>

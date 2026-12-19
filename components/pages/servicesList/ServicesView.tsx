@@ -677,7 +677,7 @@ export const ServicesView: React.FC<ServicesViewProps> = ({
     <Box
       sx={{
         bgcolor: dark ? "background.default" : COLORS.NEW_UI.PAGE_BG_LIGHT,
-        minHeight: "100vh",
+        minHeight: "var(--screen-min-h)",
         pb: 10,
       }}
     >

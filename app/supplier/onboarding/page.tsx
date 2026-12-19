@@ -61,7 +61,7 @@ export default function SupplierOnboardingPage() {
   };
 
   return (
-    <Grid container sx={{ minHeight: "100vh", width: "100%" }}>
+    <Grid container sx={{ minHeight: "var(--screen-min-h)", width: "100%" }}>
       {/* Left Side (Branding & Logo) */}
       <Grid
         size={{ xs: 12, lg: 6 }}
@@ -71,7 +71,7 @@ export default function SupplierOnboardingPage() {
           flexDirection: "column",
           justifyContent: "center",
           alignItems: "center",
-          minHeight: "100vh",
+          minHeight: "var(--screen-min-h)",
           width: { lg: "50%" },
           p: 4,
           position: { lg: "fixed" },
@@ -121,7 +121,7 @@ export default function SupplierOnboardingPage() {
         size={{ xs: 12, lg: 6 }}
         sx={{
           ml: { lg: "50%" },
-          minHeight: "100vh",
+          minHeight: "var(--screen-min-h)",
           display: "flex",
           flexDirection: "column",
           bgcolor: theme.palette.mode === "dark" ? "background.default" : "grey.50",

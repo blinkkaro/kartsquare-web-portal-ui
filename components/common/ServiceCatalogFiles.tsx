@@ -6,13 +6,15 @@ import PictureAsPdfRoundedIcon from "@mui/icons-material/PictureAsPdfRounded";
 import OpenInNewRoundedIcon from "@mui/icons-material/OpenInNewRounded";
 import FileDownloadRoundedIcon from "@mui/icons-material/FileDownloadRounded";
 import { COLORS } from "@/constants/colors";
+import { isIOSDevice } from "@/utils/nativeApp";
 
 /** A catalogue file is a PDF when its URL ends in .pdf (uploads keep their extension). */
 export const isPdfUrl = (url: string): boolean => /\.pdf(\?|#|$)/i.test(url);
 
 /** price_catalog_url arrives as a string[]; tolerate a JSON string or a single url from older rows. */
 export function catalogUrls(raw: unknown): string[] {
-  if (Array.isArray(raw)) return raw.filter((u): u is string => typeof u === "string" && !!u.trim());
+  if (Array.isArray(raw))
+    return raw.filter((u): u is string => typeof u === "string" && !!u.trim());
   if (typeof raw === "string" && raw.trim()) {
     const value = raw.trim();
     if (value.startsWith("[")) {
@@ -39,6 +41,12 @@ function fileName(url: string, index: number): string {
 
 /** Saves the file; when the host refuses a cross-origin fetch, opens it so the browser's viewer can save it. */
 async function downloadFile(url: string, name: string) {
+  // iPhone/iPad: blob downloads do nothing in the app's web view (and new windows are blocked), so
+  // open the file itself; iOS shows its own viewer with Share / Save to Files.
+  if (isIOSDevice()) {
+    window.location.assign(url);
+    return;
+  }
   try {
     const response = await fetch(url, { mode: "cors" });
     if (!response.ok) throw new Error(String(response.status));
@@ -75,7 +83,9 @@ export default function ServiceCatalogFiles({ urls, thumbSize = 160 }: ServiceCa
   if (urls.length === 0) return null;
 
   const step = (delta: number) =>
-    setLightboxIndex((prev) => (prev === null ? prev : (prev + delta + images.length) % images.length));
+    setLightboxIndex((prev) =>
+      prev === null ? prev : (prev + delta + images.length) % images.length,
+    );
 
   const lightboxNavSx = {
     position: "absolute",
@@ -109,7 +119,10 @@ export default function ServiceCatalogFiles({ urls, thumbSize = 160 }: ServiceCa
           >
             <PictureAsPdfRoundedIcon sx={{ fontSize: 32, color: accent, flexShrink: 0 }} />
             <Box sx={{ flex: 1, minWidth: 120 }}>
-              <Typography sx={{ fontSize: "0.88rem", fontWeight: 600, color: "text.primary" }} noWrap>
+              <Typography
+                sx={{ fontSize: "0.88rem", fontWeight: 600, color: "text.primary" }}
+                noWrap
+              >
                 {pdfs.length > 1 ? `Price catalogue ${index + 1}` : "Price catalogue"}
               </Typography>
               <Typography sx={{ fontSize: "0.75rem", color: "text.secondary" }} noWrap title={name}>
@@ -126,7 +139,13 @@ export default function ServiceCatalogFiles({ urls, thumbSize = 160 }: ServiceCa
                 variant="outlined"
                 startIcon={<OpenInNewRoundedIcon sx={{ fontSize: 16 }} />}
                 aria-label={`View ${name}`}
-                sx={{ textTransform: "none", fontWeight: 700, borderRadius: "10px", color: accent, borderColor: accent }}
+                sx={{
+                  textTransform: "none",
+                  fontWeight: 700,
+                  borderRadius: "10px",
+                  color: accent,
+                  borderColor: accent,
+                }}
               >
                 View
               </Button>
@@ -178,7 +197,13 @@ export default function ServiceCatalogFiles({ urls, thumbSize = 160 }: ServiceCa
                 },
               }}
             >
-              <Box component="img" src={url} alt={`Price catalogue ${index + 1}`} loading="lazy" sx={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+              <Box
+                component="img"
+                src={url}
+                alt={`Price catalogue ${index + 1}`}
+                loading="lazy"
+                sx={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+              />
             </Box>
           ))}
         </Box>
@@ -190,12 +215,29 @@ export default function ServiceCatalogFiles({ urls, thumbSize = 160 }: ServiceCa
         fullWidth
         slotProps={{
           paper: {
-            sx: { bgcolor: "transparent", boxShadow: "none", overflow: "hidden", width: "100%", height: "100%", maxWidth: "none", margin: 0 },
+            sx: {
+              bgcolor: "transparent",
+              boxShadow: "none",
+              overflow: "hidden",
+              width: "100%",
+              height: "100%",
+              maxWidth: "none",
+              margin: 0,
+            },
           },
         }}
       >
         {lightboxIndex !== null && images[lightboxIndex] && (
-          <Box sx={{ position: "relative", display: "flex", alignItems: "center", justifyContent: "center", height: "100%", width: "100%" }}>
+          <Box
+            sx={{
+              position: "relative",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              height: "100%",
+              width: "100%",
+            }}
+          >
             <Box
               component="img"
               src={images[lightboxIndex]}
@@ -204,10 +246,18 @@ export default function ServiceCatalogFiles({ urls, thumbSize = 160 }: ServiceCa
             />
             {images.length > 1 && (
               <>
-                <IconButton onClick={() => step(-1)} aria-label="Previous image" sx={{ ...lightboxNavSx, left: { xs: 10, md: 40 } }}>
+                <IconButton
+                  onClick={() => step(-1)}
+                  aria-label="Previous image"
+                  sx={{ ...lightboxNavSx, left: { xs: 10, md: 40 } }}
+                >
                   <ArrowBackIosNew />
                 </IconButton>
-                <IconButton onClick={() => step(1)} aria-label="Next image" sx={{ ...lightboxNavSx, right: { xs: 10, md: 40 } }}>
+                <IconButton
+                  onClick={() => step(1)}
+                  aria-label="Next image"
+                  sx={{ ...lightboxNavSx, right: { xs: 10, md: 40 } }}
+                >
                   <ArrowForwardIos />
                 </IconButton>
               </>
@@ -215,7 +265,15 @@ export default function ServiceCatalogFiles({ urls, thumbSize = 160 }: ServiceCa
             <IconButton
               onClick={() => setLightboxIndex(null)}
               aria-label="Close"
-              sx={{ position: "absolute", top: 20, right: 20, color: COLORS.WHITE, bgcolor: "rgba(255,255,255,0.1)", "&:hover": { bgcolor: "rgba(255,255,255,0.2)" }, zIndex: 10 }}
+              sx={{
+                position: "absolute",
+                top: 20,
+                right: 20,
+                color: COLORS.WHITE,
+                bgcolor: "rgba(255,255,255,0.1)",
+                "&:hover": { bgcolor: "rgba(255,255,255,0.2)" },
+                zIndex: 10,
+              }}
             >
               <Close />
             </IconButton>

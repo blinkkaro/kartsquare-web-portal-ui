@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   CircularProgress,
   Box,
@@ -9,36 +10,20 @@ import {
   Grid,
   Card,
   CardContent,
-  Button,
   TextField,
   InputAdornment,
-  Divider,
   Chip,
   useTheme,
   Paper,
   Stack,
   Rating,
-  IconButton,
 } from "@mui/material";
 import {
   Search,
-  Star,
   Verified,
-  LocationOn,
-  Call,
-  WhatsApp,
-  Business,
-  CheckCircle,
-  MoreVert,
   ArrowForward,
   KeyboardArrowRight,
-  ArrowBack,
-  Inventory,
-  Engineering,
-  Handyman,
-  ElectricBolt,
   ThumbsUpDown,
-  Circle,
   FormatQuote,
   TrendingUp,
   Public,
@@ -46,24 +31,14 @@ import {
   LocalShipping,
   Message,
 } from "@mui/icons-material";
-import { useRouter, useSearchParams } from "next/navigation";
-import { COLORS } from "@/constants/colors";
-import CategorySidebar from "./CategorySidebar";
-import InquiryModal from "./InquiryModal";
-import ProductDetails from "./ProductDetails";
-import {
-  Category,
-  Brand,
-  storeService,
-  StoreHomeData,
-  ApiProduct,
-} from "@/services/store/store.service";
-import CommonButton from "@/components/common/Button";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay, Pagination } from "swiper/modules";
-import { useSearchSuggestions, Product } from "@/hooks/useSearchSuggestions";
-import SearchSuggestions from "./SearchSuggestions";
+import { COLORS } from "@/constants/colors";
+import { storeService, type ApiProduct, type StoreHomeData } from "@/services/store/store.service";
+import CommonButton from "@/components/common/Button";
+import { useSearchSuggestions, type Product } from "@/hooks/useSearchSuggestions";
 import { useGetAllBrands } from "@/hooks/useProducts";
+import SearchSuggestions from "./SearchSuggestions";
 
 // Import Swiper styles
 import "swiper/css";
@@ -72,7 +47,7 @@ import "swiper/css/pagination";
 const StoreView: React.FC = () => {
   const theme = useTheme();
   const router = useRouter();
-  const searchParams = useSearchParams();
+  const _searchParams = useSearchParams();
   const isDark = theme.palette.mode === "dark";
   const [searchQuery, setSearchQuery] = useState("");
   const searchRef = useRef<HTMLDivElement>(null);
@@ -90,12 +65,14 @@ const StoreView: React.FC = () => {
     isFetchingNextPage,
     isLoading: brandsLoading,
   } = useGetAllBrands("", 15); // Use a fixed limit for stability
-  
-  const allBrands = brandsData?.pages.flatMap((page: any) => {
-    if (Array.isArray(page)) return page;
-    return page?.brands || [];
-  }).filter(Boolean) || [];
-  
+  const allBrands =
+    brandsData?.pages
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- brand page shape differs by API version; type it with the store clean-up
+      .flatMap((page: any) => {
+        if (Array.isArray(page)) return page;
+        return page?.brands || [];
+      })
+      .filter(Boolean) || [];
   const observerRef = useRef<IntersectionObserver | null>(null);
   const lastBrandElementRef = useCallback(
     (node: HTMLDivElement | null) => {
@@ -108,22 +85,21 @@ const StoreView: React.FC = () => {
       });
       if (node) observerRef.current.observe(node);
     },
-    [brandsLoading, isFetchingNextPage, hasNextPage, fetchNextPage]
+    [brandsLoading, isFetchingNextPage, hasNextPage, fetchNextPage],
   );
 
   // Use TanStack Query based search suggestions hook
-  const { categories, products, isSearching, isEmpty } = useSearchSuggestions(
-    searchQuery,
-    homeData,
-  );
+  const {
+    categories,
+    products,
+    isSearching,
+    isEmpty: _isEmpty,
+  } = useSearchSuggestions(searchQuery, homeData);
 
   // Handle click away to close suggestions
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (
-        searchRef.current &&
-        !searchRef.current.contains(event.target as Node)
-      ) {
+      if (searchRef.current && !searchRef.current.contains(event.target as Node)) {
         setShowSuggestions(false);
       }
     };
@@ -133,8 +109,8 @@ const StoreView: React.FC = () => {
   }, []);
 
   // Inquiry State
-  const [inquiryOpen, setInquiryOpen] = useState(false);
-  const [activeProduct, setActiveProduct] = useState<Product | null>(null);
+  const [_inquiryOpen, _setInquiryOpen] = useState(false);
+  const [_activeProduct, _setActiveProduct] = useState<Product | null>(null);
 
   // Fetch Home Data
   React.useEffect(() => {
@@ -158,13 +134,12 @@ const StoreView: React.FC = () => {
         const response = await storeService.getProducts({ limit: 8 });
         // Corrected path for products in the response
         const products =
-          response.data?.products ||
-          (Array.isArray(response.data) ? response.data : []);
+          response.data?.products || (Array.isArray(response.data) ? response.data : []);
 
-        let mapped: Product[] = [];
+        const _mapped: Product[] = [];
 
         if (products && products.length > 0) {
-          const mapped: Product[] = products.map((p: any) => ({
+          const mapped: Product[] = products.map((p: ApiProduct) => ({
             id: p.product_id,
             name: p.product_name,
             price: `${p.currency === "INR" ? "₹" : "$"} ${p.price}`,
@@ -175,8 +150,7 @@ const StoreView: React.FC = () => {
             gst: "18%",
             category: "General",
             categoryId: p.product_category_id || "",
-            supplier_id:
-              p.supplier_id || p.supplier?.store_id || p.supplier?.id || "",
+            supplier_id: p.supplier_id || p.supplier?.store_id || p.supplier?.id || "",
             specs: {},
             supplier: {
               name: p.supplier?.store_name || "Verified Supplier",
@@ -191,7 +165,11 @@ const StoreView: React.FC = () => {
               address: p.supplier?.store_address?.address || "",
               id: p.supplier?.store_id || p.supplier?.id || "",
             },
-            whatsapp_number: p.supplier?.whatsapp_number || p.supplier?.primary_mobile || p.supplier?.contact_phone || "",
+            whatsapp_number:
+              p.supplier?.whatsapp_number ||
+              p.supplier?.primary_mobile ||
+              p.supplier?.contact_phone ||
+              "",
             whatsapp_country_code: p.supplier?.country_code || "91",
           }));
           setFeaturedProducts(mapped);
@@ -253,10 +231,8 @@ const StoreView: React.FC = () => {
   return (
     <Box
       sx={{
-        bgcolor: isDark
-          ? COLORS.BACKGROUND.PRIMARY_DARK
-          : COLORS.BACKGROUND.SECONDARY_LIGHT,
-        minHeight: "100vh",
+        bgcolor: isDark ? COLORS.BACKGROUND.PRIMARY_DARK : COLORS.BACKGROUND.SECONDARY_LIGHT,
+        minHeight: "var(--screen-min-h)",
         pb: 8,
       }}
     >
@@ -416,8 +392,7 @@ const StoreView: React.FC = () => {
               letterSpacing: -1,
             }}
           >
-            Search Across{" "}
-            <span style={{ color: COLORS.PRIMARY_PURPLE }}>Global Markets</span>
+            Search Across <span style={{ color: COLORS.PRIMARY_PURPLE }}>Global Markets</span>
           </Typography>
           <Typography
             variant="h6"
@@ -425,8 +400,7 @@ const StoreView: React.FC = () => {
             fontWeight={500}
             sx={{ mb: 5, opacity: 0.7, maxWidth: 600, mx: "auto" }}
           >
-            Connect with trusted sellers for raw materials, machinery, and
-            finished goods instantly.
+            Connect with trusted sellers for raw materials, machinery, and finished goods instantly.
           </Typography>
 
           <Box
@@ -446,9 +420,7 @@ const StoreView: React.FC = () => {
               InputProps={{
                 startAdornment: (
                   <InputAdornment position="start">
-                    <Search
-                      sx={{ color: COLORS.PRIMARY_PURPLE, fontSize: 32, ml: 1 }}
-                    />
+                    <Search sx={{ color: COLORS.PRIMARY_PURPLE, fontSize: 32, ml: 1 }} />
                   </InputAdornment>
                 ),
                 sx: {
@@ -515,17 +487,10 @@ const StoreView: React.FC = () => {
           </Box>
           <Grid container spacing={{ xs: 1.5, sm: 2 }}>
             {(homeData?.categories || []).slice(0, 5).map((cat) => (
-              <Grid
-                size={{ xs: 6, sm: 6, md: 4, lg: 2.4 }}
-                key={cat.product_category_id}
-              >
+              <Grid size={{ xs: 6, sm: 6, md: 4, lg: 2.4 }} key={cat.product_category_id}>
                 <Paper
                   elevation={0}
-                  onClick={() =>
-                    router.push(
-                      `/store/products?category=${cat.product_category_id}`,
-                    )
-                  }
+                  onClick={() => router.push(`/store/products?category=${cat.product_category_id}`)}
                   sx={{
                     p: 3,
                     borderRadius: 5,
@@ -586,10 +551,7 @@ const StoreView: React.FC = () => {
                   >
                     {cat.category_name}
                   </Typography>
-                  <Typography
-                    variant="caption"
-                    sx={{ color: "text.secondary", fontWeight: 600 }}
-                  >
+                  <Typography variant="caption" sx={{ color: "text.secondary", fontWeight: 600 }}>
                     {cat.sub_categories?.length || 0} Departments
                   </Typography>
                 </Paper>
@@ -602,9 +564,7 @@ const StoreView: React.FC = () => {
         <Box
           sx={{
             mb: { xs: 8, md: 12 },
-            bgcolor: isDark
-              ? "rgba(94, 24, 233, 0.15)"
-              : "rgba(94, 24, 233, 0.07)",
+            bgcolor: isDark ? "rgba(94, 24, 233, 0.15)" : "rgba(94, 24, 233, 0.07)",
             p: { xs: 2, md: 8 },
             borderRadius: { xs: 4, md: 8 },
             border: `1px solid ${isDark ? "rgba(94, 24, 233, 0.25)" : "rgba(94, 24, 233, 0.12)"}`,
@@ -632,11 +592,7 @@ const StoreView: React.FC = () => {
               >
                 Handpicked Products
               </Typography>
-              <Typography
-                variant="body2"
-                color="text.secondary"
-                fontWeight={500}
-              >
+              <Typography variant="body2" color="text.secondary" fontWeight={500}>
                 Quality items from our most trusted partners
               </Typography>
             </Box>
@@ -723,11 +679,7 @@ const StoreView: React.FC = () => {
                           <Typography
                             variant="h6"
                             fontWeight={900}
-                            color={
-                              isDark
-                                ? COLORS.ACCENT_BLUE_DARK
-                                : COLORS.PRIMARY_PURPLE
-                            }
+                            color={isDark ? COLORS.ACCENT_BLUE_DARK : COLORS.PRIMARY_PURPLE}
                           >
                             {product.price}
                           </Typography>
@@ -781,11 +733,7 @@ const StoreView: React.FC = () => {
               >
                 All Categories
               </Typography>
-              <Typography
-                variant="body2"
-                color="text.secondary"
-                fontWeight={500}
-              >
+              <Typography variant="body2" color="text.secondary" fontWeight={500}>
                 Browse our complete inventory by department
               </Typography>
             </Box>
@@ -813,10 +761,7 @@ const StoreView: React.FC = () => {
                   </Grid>
                 ))
               : homeData?.categories.map((cat) => (
-                  <Grid
-                    size={{ xs: 12, sm: 6, md: 4, lg: 3 }}
-                    key={cat.product_category_id}
-                  >
+                  <Grid size={{ xs: 12, sm: 6, md: 4, lg: 3 }} key={cat.product_category_id}>
                     <Card
                       elevation={0}
                       sx={{
@@ -840,9 +785,7 @@ const StoreView: React.FC = () => {
                           },
                         },
                       }}
-                      onClick={() =>
-                        handleCategoryClick(cat.product_category_id)
-                      }
+                      onClick={() => handleCategoryClick(cat.product_category_id)}
                     >
                       <Box
                         sx={{
@@ -851,12 +794,11 @@ const StoreView: React.FC = () => {
                           display: "flex",
                           alignItems: "center",
                           justifyContent: "center",
-                          bgcolor: isDark
-                            ? "rgba(255, 255, 255, 0.02)"
-                            : "#f8f9fa",
+                          bgcolor: isDark ? "rgba(255, 255, 255, 0.02)" : "#f8f9fa",
                           overflow: "hidden",
                         }}
                       >
+                        {/* eslint-disable-next-line @next/next/no-img-element -- legacy, kept as is to avoid changing behaviour; fix in its own PR */}
                         <img
                           src={cat.category_image}
                           alt={cat.category_name}
@@ -919,16 +861,12 @@ const StoreView: React.FC = () => {
                               size="small"
                               onClick={(e) => {
                                 e.stopPropagation();
-                                handleSubCategoryClick(
-                                  sub.product_sub_category_id,
-                                );
+                                handleSubCategoryClick(sub.product_sub_category_id);
                               }}
                               sx={{
                                 height: 24,
                                 fontSize: "0.7rem",
-                                bgcolor: isDark
-                                  ? "rgba(255,255,255,0.05)"
-                                  : "rgba(0,0,0,0.03)",
+                                bgcolor: isDark ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.03)",
                                 fontWeight: 500,
                                 "&:hover": {
                                   bgcolor: COLORS.PRIMARY_PURPLE,
@@ -958,7 +896,11 @@ const StoreView: React.FC = () => {
         </Box>
 
         {/* Recent Activity & Reviews Section - Premium UI Refresh */}
-        <Grid container spacing={{ xs: 4, md: 6 }} sx={{ mt: { xs: 8, md: 15 }, mb: { xs: 6, md: 10 } }}>
+        <Grid
+          container
+          spacing={{ xs: 4, md: 6 }}
+          sx={{ mt: { xs: 8, md: 15 }, mb: { xs: 6, md: 10 } }}
+        >
           {/* Recent Activity */}
           <Grid size={{ xs: 12, md: 6 }}>
             <Box sx={{ display: "flex", alignItems: "center", gap: 2, mb: 5 }}>
@@ -984,11 +926,7 @@ const StoreView: React.FC = () => {
                 >
                   Live Business Activity
                 </Typography>
-                <Typography
-                  variant="body2"
-                  color="text.secondary"
-                  fontWeight={500}
-                >
+                <Typography variant="body2" color="text.secondary" fontWeight={500}>
                   Real-time updates from our marketplace
                 </Typography>
               </Box>
@@ -1079,9 +1017,7 @@ const StoreView: React.FC = () => {
                         borderRadius: "20px",
                         bgcolor: isDark ? "rgba(255,255,255,0.02)" : "white",
                         border: `1px solid ${isDark ? "rgba(255,255,255,0.05)" : "#f1f5f9"}`,
-                        boxShadow: isDark
-                          ? "none"
-                          : "0 10px 30px rgba(0,0,0,0.02)",
+                        boxShadow: isDark ? "none" : "0 10px 30px rgba(0,0,0,0.02)",
                       }}
                     >
                       <Box
@@ -1148,11 +1084,7 @@ const StoreView: React.FC = () => {
                 >
                   Success Stories
                 </Typography>
-                <Typography
-                  variant="body2"
-                  color="text.secondary"
-                  fontWeight={500}
-                >
+                <Typography variant="body2" color="text.secondary" fontWeight={500}>
                   What our global partners say about us
                 </Typography>
               </Box>
@@ -1239,12 +1171,7 @@ const StoreView: React.FC = () => {
                         >
                           {review.name}
                         </Typography>
-                        <Rating
-                          value={review.rating}
-                          precision={0.5}
-                          readOnly
-                          size="small"
-                        />
+                        <Rating value={review.rating} precision={0.5} readOnly size="small" />
                       </Box>
                       <Typography
                         variant="caption"
@@ -1267,7 +1194,7 @@ const StoreView: React.FC = () => {
                       position: "relative",
                     }}
                   >
-                    "{review.text}"
+                    &quot;{review.text}&quot;
                   </Typography>
                 </Card>
               ))}
@@ -1314,51 +1241,62 @@ const StoreView: React.FC = () => {
                     ref={showAllBrands && isLast ? lastBrandElementRef : null}
                   >
                     <Paper
-                    elevation={0}
-                    onClick={() => handleBrandClick(brand.product_brand_id)}
-                    sx={{
-                      p: 4,
-                      height: 160,
-                      display: "flex",
-                      flexDirection: "column",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      borderRadius: 4,
-                      border: `1px solid ${isDark ? "rgba(255, 255, 255, 0.08)" : "#eef2f6"}`,
-                      transition: "all 0.3s",
-                      cursor: "pointer",
-                      "&:hover": {
-                        transform: "translateY(-5px)",
-                        boxShadow: "0 10px 20px rgba(0,0,0,0.1)",
-                        borderColor: COLORS.PRIMARY_PURPLE,
-                        bgcolor: isDark
-                          ? "rgba(255, 255, 255, 0.05)"
-                          : "rgba(94, 24, 233, 0.02)",
-                      },
-                    }}
-                  >
-                    <img
-                      src={brand.brand_image}
-                      alt={brand.brand_name}
-                      style={{
-                        width: "100%",
-                        height: 80,
-                        objectFit: "contain",
-                        marginBottom: 16,
+                      elevation={0}
+                      onClick={() => handleBrandClick(brand.product_brand_id)}
+                      sx={{
+                        p: 4,
+                        height: 160,
+                        display: "flex",
+                        flexDirection: "column",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        borderRadius: 4,
+                        border: `1px solid ${isDark ? "rgba(255, 255, 255, 0.08)" : "#eef2f6"}`,
+                        transition: "all 0.3s",
+                        cursor: "pointer",
+                        "&:hover": {
+                          transform: "translateY(-5px)",
+                          boxShadow: "0 10px 20px rgba(0,0,0,0.1)",
+                          borderColor: COLORS.PRIMARY_PURPLE,
+                          bgcolor: isDark ? "rgba(255, 255, 255, 0.05)" : "rgba(94, 24, 233, 0.02)",
+                        },
                       }}
-                    />
-                    <Typography variant="subtitle2" fontWeight={700}>
-                      {brand.brand_name}
-                    </Typography>
-                  </Paper>
-                </Grid>
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element -- legacy, kept as is to avoid changing behaviour; fix in its own PR */}
+                      <img
+                        src={brand.brand_image}
+                        alt={brand.brand_name}
+                        style={{
+                          width: "100%",
+                          height: 80,
+                          objectFit: "contain",
+                          marginBottom: 16,
+                        }}
+                      />
+                      <Typography variant="subtitle2" fontWeight={700}>
+                        {brand.brand_name}
+                      </Typography>
+                    </Paper>
+                  </Grid>
                 );
               })}
               {isFetchingNextPage && (
                 <Grid size={{ xs: 12 }}>
-                  <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', py: 6, gap: 2 }}>
-                    <CircularProgress size={48} sx={{ color: isDark ? 'primary.main' : COLORS.PRIMARY_PURPLE }} />
-                    <Typography variant="body2" sx={{ color: 'text.secondary', fontWeight: 600 }}>
+                  <Box
+                    sx={{
+                      display: "flex",
+                      flexDirection: "column",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      py: 6,
+                      gap: 2,
+                    }}
+                  >
+                    <CircularProgress
+                      size={48}
+                      sx={{ color: isDark ? "primary.main" : COLORS.PRIMARY_PURPLE }}
+                    />
+                    <Typography variant="body2" sx={{ color: "text.secondary", fontWeight: 600 }}>
                       Loading more brands...
                     </Typography>
                   </Box>

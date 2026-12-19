@@ -68,7 +68,7 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({ product, similarProduct
     <Box
       sx={{
         bgcolor: isDark ? COLORS.BACKGROUND.PRIMARY_DARK : COLORS.BACKGROUND.SECONDARY_LIGHT,
-        minHeight: "100vh",
+        minHeight: "var(--screen-min-h)",
         pt: { xs: 2, sm: 4, md: 4 },
         pb: { xs: 8, sm: 8, md: 4 },
         px: { xs: 0.5, sm: 1, md: 2 },

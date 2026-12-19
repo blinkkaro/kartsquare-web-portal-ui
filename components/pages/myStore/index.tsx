@@ -2,32 +2,28 @@
 
 import React, { useState } from "react";
 import { Box, useTheme } from "@mui/material";
-import ProductFilter from "./components/ProductFilter";
-import ProductTable from "./components/ProductTable";
-import {
-  useDeleteProduct,
-  useSupplierProducts,
-  useUpdateProductStatus,
-} from "@/hooks/useProducts";
+import { useDeleteProduct, useSupplierProducts, useUpdateProductStatus } from "@/hooks/useProducts";
 import { COLORS } from "@/constants/colors";
 import WarningModel from "@/components/common/WarningModel";
 import Button from "@/components/common/Button";
 import { useTranslate } from "@/hooks/useTranslate";
+import { type product_status } from "@/services/product/product.interface";
+import ProductTable from "./components/ProductTable";
+import ProductFilter from "./components/ProductFilter";
 
 function MyStoreView() {
   const [search, setSearch] = useState("");
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
-  const [selectedProductId, setSelectedProductId] = useState<string | null>(
-    null,
-  );
+  const [selectedProductId, setSelectedProductId] = useState<string | null>(null);
   const deleteMutation = useDeleteProduct();
   const updateStatusMutation = useUpdateProductStatus();
   const theme = useTheme();
   const isDark = theme.palette.mode === "dark";
-  const {t} = useTranslate();
+  const { t } = useTranslate();
 
-  const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } =
-    useSupplierProducts({ search });
+  const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } = useSupplierProducts({
+    search,
+  });
 
   // Flatten the pages into a single array of products
   const products = data?.pages.flatMap((page) => page.products) || [];
@@ -47,13 +43,10 @@ function MyStoreView() {
       sx={{
         p: { xs: 1.5, sm: 3 },
         bgcolor: isDark ? COLORS.BACKGROUND.SECONDARY_DARK : COLORS.BACKGROUND.SECONDARY_LIGHT,
-        minHeight: "100vh",
+        minHeight: "var(--screen-min-h)",
       }}
     >
-      <ProductFilter
-        onSearch={setSearch}
-        totalCount={data?.pages[0]?.pagination?.total}
-      />
+      <ProductFilter onSearch={setSearch} totalCount={data?.pages[0]?.pagination?.total} />
       <ProductTable
         products={products}
         isLoading={isLoading}
@@ -67,7 +60,7 @@ function MyStoreView() {
         onUpdateStatus={(id, status) => {
           updateStatusMutation.mutate({
             product_id: id,
-            product_status: status as any,
+            product_status: status as product_status,
           });
         }}
         onUpdateAvailability={(id, isAvailable) => {

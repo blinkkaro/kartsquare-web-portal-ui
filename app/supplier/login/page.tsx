@@ -1,6 +1,6 @@
 import React from "react";
-import LoginForm from "@/components/supplier/LoginForm";
 import { Box, Container } from "@mui/material";
+import LoginForm from "@/components/supplier/LoginForm";
 import Nav from "@/components/common/Nav";
 import { seoAuth } from "@/lib/seo/buildMetadata";
 
@@ -16,7 +16,7 @@ export default function SupplierLoginPage() {
       <Nav />
       <Box
         sx={{
-          minHeight: "100vh",
+          minHeight: "var(--screen-min-h)",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",

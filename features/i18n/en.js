@@ -1897,4 +1897,18 @@ export const english = {
   refreshing: "Refreshing…",
   // List your business: the sample dashboard illustration
   example_dashboard: "Example dashboard",
+  // App launch: location permission prompt
+  location_prompt_title: "Allow Kartsquare to use your location?",
+  location_prompt_description:
+    "We use it to show service providers near you. You can change this anytime.",
+  location_prompt_allow: "Allow location access",
+  location_prompt_once: "Allow this time",
+  location_prompt_deny: "Don't allow",
+  location_prompt_finding: "Finding your location…",
+  location_prompt_blocked_ios:
+    "Location is blocked for Kartsquare. Open Settings, then Kartsquare, then Location, and choose While Using the App.",
+  location_prompt_blocked_android:
+    "Location is blocked for Kartsquare. Open Settings, then Apps, then Kartsquare, then Permissions, and allow Location.",
+  location_prompt_device_off:
+    "We couldn't get your location. Check that Location is turned on for your phone, then try again.",
 };

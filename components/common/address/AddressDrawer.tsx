@@ -147,7 +147,10 @@ const AddressDrawer: React.FC<AddressDrawerProps> = ({
                 display: "flex",
                 flexDirection: "column",
                 flexGrow: 1,
-                height: { xs: "calc(100vh - 120px)", sm: "calc(100vh - 180px)" },
+                height: {
+                  xs: "calc(var(--screen-h) - 120px)",
+                  sm: "calc(var(--screen-h) - 180px)",
+                },
               }}
             >
               <Box

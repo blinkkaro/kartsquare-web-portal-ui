@@ -45,7 +45,19 @@ export interface ApiProduct {
   product_origin: string;
   is_available: boolean;
   specifications: Specification[] | null;
+  /** Fields some endpoints add (list vs detail responses differ). */
+  id?: string;
+  supplier_id?: string;
+  category_name?: string;
+  product_category_id?: string;
+  similar_products?: ApiProduct[];
   supplier?: {
+    id?: string;
+    store_id?: string;
+    username?: string;
+    whatsapp_number?: string;
+    contact_phone?: string;
+    business_type?: string;
     gst_in?: string;
     logo_url?: string;
     store_name: string;
@@ -63,6 +75,8 @@ export interface ApiProduct {
       city_town?: string | null;
       address_id?: string | null;
       building_no?: string | null;
+      lat?: string;
+      long?: string;
     };
     primary_mobile?: string;
     establishment_year?: string;
@@ -83,6 +97,10 @@ export interface ProductFilters {
   page?: number;
   limit?: number;
   search?: string;
+  /** Not supported by the backend yet; sent for when it is. */
+  business_type?: string[];
+  min_price?: number;
+  max_price?: number;
 }
 
 export const storeService = {

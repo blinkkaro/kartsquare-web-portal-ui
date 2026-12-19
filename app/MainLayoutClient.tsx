@@ -44,7 +44,7 @@ export default function MainLayoutClient({
       <Box
         data-main-shell
         sx={{
-          minHeight: "100vh",
+          minHeight: "var(--screen-min-h)",
           display: "flex",
           flexDirection: "column",
           px: 0,

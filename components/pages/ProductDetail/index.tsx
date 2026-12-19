@@ -69,7 +69,7 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ productId }) => {
       sx={{
         py: { xs: 2, sm: 4 },
         bgcolor: (theme) => (theme.palette.mode === "dark" ? "transparent" : "#FDFBFF"),
-        minHeight: "100vh",
+        minHeight: "var(--screen-min-h)",
       }}
     >
       <Container maxWidth="xl">

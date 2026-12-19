@@ -1,21 +1,14 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
-import {
-  Box,
-  useMediaQuery,
-  useTheme,
-  Container,
-} from "@mui/material";
+import { Box, useMediaQuery, useTheme } from "@mui/material";
 import LogoLoader from "@/components/common/Loader/LogoLoader";
 import { useSupplierQuotations } from "@/hooks/useSupplierQuotations";
 import { COLORS } from "@/constants/colors";
-import OrderHeader from "./components/OrderHeader";
-import OrderContent from "./components/OrderContent";
 import SupplierQuotationDetailsModal from "@/components/common/supplierQuotations/SupplierQuotationDetailsModal";
-import { SupplierQuotation } from "@/services/supplierDashboard/supplierDashoard.interface";
-import { supplierService } from "@/services/supplier/supplier.service";
-import { useQueryClient } from "@tanstack/react-query";
+import { type SupplierQuotation } from "@/services/supplierDashboard/supplierDashoard.interface";
+import OrderContent from "./components/OrderContent";
+import OrderHeader from "./components/OrderHeader";
 
 const SupplierOrderPage = () => {
   const theme = useTheme();
@@ -23,19 +16,17 @@ const SupplierOrderPage = () => {
   const isTablet = useMediaQuery(theme.breakpoints.down("lg"));
   const isDark = theme.palette.mode === "dark";
 
-  const [viewMode, setViewMode] = useState<"grid" | "list">(
-    isMobile ? "grid" : "list",
-  );
+  const [viewMode, setViewMode] = useState<"grid" | "list">(isMobile ? "grid" : "list");
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedQuotation, setSelectedQuotation] =
-    useState<SupplierQuotation | null>(null);
+  const [selectedQuotation, setSelectedQuotation] = useState<SupplierQuotation | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage } =
-    useSupplierQuotations({
+  const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage } = useSupplierQuotations(
+    {
       search: searchQuery,
       limit: 10,
-    });
+    },
+  );
 
   const quotations = data?.pages.flatMap((page) => page.quotations) ?? [];
 
@@ -62,6 +53,7 @@ const SupplierOrderPage = () => {
 
     return () => {
       if (loaderRef.current) {
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- legacy, kept as is to avoid changing behaviour; fix in its own PR
         observer.unobserve(loaderRef.current);
       }
     };
@@ -76,10 +68,8 @@ const SupplierOrderPage = () => {
     <Box
       sx={{
         p: { xs: 2, md: 3 },
-        bgcolor: isDark
-          ? COLORS.BACKGROUND.SECONDARY_DARK
-          : COLORS.BACKGROUND.SECONDARY_LIGHT,
-        minHeight: "100vh",
+        bgcolor: isDark ? COLORS.BACKGROUND.SECONDARY_DARK : COLORS.BACKGROUND.SECONDARY_LIGHT,
+        minHeight: "var(--screen-min-h)",
       }}
     >
       <OrderHeader
@@ -109,9 +99,7 @@ const SupplierOrderPage = () => {
           visibility: hasNextPage ? "visible" : "hidden",
         }}
       >
-        {isFetchingNextPage && (
-          <LogoLoader size={24} />
-        )}
+        {isFetchingNextPage && <LogoLoader size={24} />}
       </Box>
 
       <SupplierQuotationDetailsModal

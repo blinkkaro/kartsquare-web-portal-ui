@@ -12,12 +12,9 @@ import {
   useMediaQuery,
 } from "@mui/material";
 import { GoogleMap, useJsApiLoader, OverlayView } from "@react-google-maps/api";
-import { ChevronLeft, ChevronRight, Close, HomeRepairService, ShoppingBag } from "@mui/icons-material";
-import { Service } from "@/services/serviceList/listInteraface";
+import { ChevronLeft, ChevronRight, HomeRepairService, ShoppingBag } from "@mui/icons-material";
+import { type Service } from "@/services/serviceList/listInteraface";
 import { COLORS } from "@/constants/colors";
-import ServiceProviderCard from "./components/ServiceProviderCard";
-import StoreCard from "./components/StoreCard";
-import MapPinMarker from "./components/MapPinMarker";
 import { useAutoGeolocation } from "@/hooks/useGeolocation";
 import { secureStorage } from "@/helper/SecureStorage";
 import { useTranslate } from "@/hooks/useTranslate";
@@ -26,15 +23,22 @@ import type { MapServiceItem, MapStoreItem, SelectedItem } from "@/services/map/
 import ProfileDrawer from "@/components/common/ProfileDrawer";
 import { getServiceHref } from "@/utils/serviceRoute";
 import { AppUserType } from "@/services/auth/auth.interface";
-
+import MapPinMarker from "./components/MapPinMarker";
+import StoreCard from "./components/StoreCard";
+import ServiceProviderCard from "./components/ServiceProviderCard";
 
 const LIBRARIES: "places"[] = ["places"];
 /** Where to centre the map without a user location: the first real marker, else the whole world. */
-function firstMarkerCenter(items: Array<{ service_address?: { latitude?: number | null; longitude?: number | null } | null }>) {
+function firstMarkerCenter(
+  items: Array<{
+    service_address?: { latitude?: number | null; longitude?: number | null } | null;
+  }>,
+) {
   for (const item of items) {
     const lat = Number(item?.service_address?.latitude);
     const lng = Number(item?.service_address?.longitude);
-    if (Number.isFinite(lat) && Number.isFinite(lng) && !(lat === 0 && lng === 0)) return { lat, lng };
+    if (Number.isFinite(lat) && Number.isFinite(lng) && !(lat === 0 && lng === 0))
+      return { lat, lng };
   }
   return null;
 }
@@ -43,33 +47,27 @@ const WORLD_VIEW = { lat: 20, lng: 0 };
 const SERVICE_COLOR = COLORS.PRIMARY_PURPLE;
 const STORE_COLOR = COLORS.PRIMARY_BLUE;
 
-
 const MapView: React.FC = () => {
   const theme = useTheme();
   const [selectedItem, setSelectedItem] = useState<SelectedItem>(null);
   const [filter, setFilter] = useState<"all" | "services" | "stores">("all");
-  const {
-    coordinates,
-    isLoading: isGeoLoading,
-  } = useAutoGeolocation();
+  const { coordinates, isLoading: isGeoLoading } = useAutoGeolocation();
   const [mapCenter, setMapCenter] = useState<{ lat: number; lng: number } | null>(null);
   const [userProfile, setUserProfile] = useState<string | null>(null);
   const [mapZoom, setMapZoom] = useState(12);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   // const router = useRouter();
   const { t } = useTranslate();
-  const tab =useMediaQuery(theme.breakpoints.down("md"));
+  const tab = useMediaQuery(theme.breakpoints.down("md"));
 
-  
-  const {
-    data: mapData,
-    isLoading: isMapLoading,
-  } = useMapDetails({ limit: 30 });
+  const { data: mapData, isLoading: isMapLoading } = useMapDetails({ limit: 30 });
 
   const visibleCount =
-    filter === "services" ? (mapData?.services?.length ?? 0)
-    : filter === "stores"  ? (mapData?.stores?.length ?? 0)
-    : (mapData?.services?.length ?? 0) + (mapData?.stores?.length ?? 0);
+    filter === "services"
+      ? (mapData?.services?.length ?? 0)
+      : filter === "stores"
+        ? (mapData?.stores?.length ?? 0)
+        : (mapData?.services?.length ?? 0) + (mapData?.stores?.length ?? 0);
   const isShowArrows = tab ? false : visibleCount > 3;
 
   const services = mapData?.services ?? [];
@@ -77,11 +75,13 @@ const MapView: React.FC = () => {
 
   useEffect(() => {
     const profileData = secureStorage.getItem("user_details");
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- legacy, kept as is to avoid changing behaviour; fix in its own PR
     if (profileData?.profile_pic) setUserProfile(profileData.profile_pic);
   }, []);
 
   useEffect(() => {
     if (coordinates?.latitude && coordinates?.longitude && !mapCenter) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- legacy, kept as is to avoid changing behaviour; fix in its own PR
       setMapCenter({ lat: coordinates.latitude, lng: coordinates.longitude });
     }
   }, [coordinates, mapCenter]);
@@ -95,7 +95,7 @@ const MapView: React.FC = () => {
 
   const mapContainerStyle = {
     width: "100%",
-    height: "calc(100vh - 10rem)",
+    height: "calc(var(--screen-h) - 10rem)",
   };
 
   const mapOptions: google.maps.MapOptions = {
@@ -106,9 +106,7 @@ const MapView: React.FC = () => {
     fullscreenControl: false,
     gestureHandling: "greedy",
     zoom: mapZoom,
-    styles: [
-      { featureType: "poi", elementType: "labels", stylers: [{ visibility: "off" }] },
-    ],
+    styles: [{ featureType: "poi", elementType: "labels", stylers: [{ visibility: "off" }] }],
   };
 
   const handleServiceMarkerClick = useCallback((service: MapServiceItem) => {
@@ -164,16 +162,14 @@ const MapView: React.FC = () => {
       <Box
         sx={{
           width: "100%",
-          height: "100vh",
+          height: "var(--screen-h)",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
           bgcolor: "#f5f5f5",
         }}
       >
-        <p style={{ color: COLORS.TEXT.SECONDARY_LIGHT }}>
-          Google Maps API key not configured
-        </p>
+        <p style={{ color: COLORS.TEXT.SECONDARY_LIGHT }}>Google Maps API key not configured</p>
       </Box>
     );
   }
@@ -185,7 +181,7 @@ const MapView: React.FC = () => {
       <Box
         sx={{
           width: "100%",
-          height: "100vh",
+          height: "var(--screen-h)",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
@@ -195,7 +191,20 @@ const MapView: React.FC = () => {
         {/* Google Maps only loads client-side, so this branch is what the
             server always renders — the H1 needs to live here too, not just
             in the loaded-map branch below. */}
-        <Typography component="h1" sx={{ position: "absolute", width: 1, height: 1, p: 0, m: -1, overflow: "hidden", clip: "rect(0,0,0,0)", whiteSpace: "nowrap", border: 0 }}>
+        <Typography
+          component="h1"
+          sx={{
+            position: "absolute",
+            width: 1,
+            height: 1,
+            p: 0,
+            m: -1,
+            overflow: "hidden",
+            clip: "rect(0,0,0,0)",
+            whiteSpace: "nowrap",
+            border: 0,
+          }}
+        >
           Find businesses & services near you on the kartsquare map
         </Typography>
         <p>{t("loadingMap")}</p>
@@ -208,10 +217,23 @@ const MapView: React.FC = () => {
       sx={{
         position: "relative",
         width: "100%",
-        height: "calc(100vh - 10rem)",
+        height: "calc(var(--screen-h) - 10rem)",
       }}
     >
-      <Typography component="h1" sx={{ position: "absolute", width: 1, height: 1, p: 0, m: -1, overflow: "hidden", clip: "rect(0,0,0,0)", whiteSpace: "nowrap", border: 0 }}>
+      <Typography
+        component="h1"
+        sx={{
+          position: "absolute",
+          width: 1,
+          height: 1,
+          p: 0,
+          m: -1,
+          overflow: "hidden",
+          clip: "rect(0,0,0,0)",
+          whiteSpace: "nowrap",
+          border: 0,
+        }}
+      >
         Find businesses & services near you on the kartsquare map
       </Typography>
       <GoogleMap
@@ -220,7 +242,7 @@ const MapView: React.FC = () => {
           mapCenter ||
           (coordinates?.latitude && coordinates?.longitude
             ? { lat: coordinates.latitude, lng: coordinates.longitude }
-            : firstMarkerCenter(services) ?? WORLD_VIEW)
+            : (firstMarkerCenter(services) ?? WORLD_VIEW))
         }
         options={mapOptions}
       >
@@ -268,8 +290,7 @@ const MapView: React.FC = () => {
             const lng = addr?.longitude;
             if (lat == null || lng == null) return null;
             const isSelected =
-              selectedItem?.type === "store" &&
-              selectedItem.data.supplier_id === store.supplier_id;
+              selectedItem?.type === "store" && selectedItem.data.supplier_id === store.supplier_id;
             const directionsUrl =
               lat != null && lng != null
                 ? `https://www.google.com/maps/dir/?api=1&destination=${Number(lat)},${Number(lng)}`
@@ -396,7 +417,9 @@ const MapView: React.FC = () => {
           }}
         >
           <ToggleButton value="all">
-            <Typography variant="body2" sx={{ mr: 0.5 }}>All</Typography>
+            <Typography variant="body2" sx={{ mr: 0.5 }}>
+              All
+            </Typography>
           </ToggleButton>
           <ToggleButton value="services">
             <HomeRepairService sx={{ fontSize: 18, mr: 0.5 }} />

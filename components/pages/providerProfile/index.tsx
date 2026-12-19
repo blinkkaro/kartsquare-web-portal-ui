@@ -320,7 +320,7 @@ const ProviderProfilePage: React.FC<ProviderProfilePageProps> = ({ username, ini
   const surfaceBg = isDark ? COLORS.BACKGROUND.PRIMARY_DARK : COLORS.BACKGROUND.SECONDARY_LIGHT;
 
   return (
-    <Box sx={{ minHeight: "100vh", backgroundColor: surfaceBg }}>
+    <Box sx={{ minHeight: "var(--screen-min-h)", backgroundColor: surfaceBg }}>
       {/* Hero — business website style cover */}
       <Box
         sx={{
