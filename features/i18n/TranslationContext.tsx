@@ -1460,7 +1460,16 @@ export type TranslationKey =
   | "valFirstNameMax"
   | "valLastNameMax"
   | "valBioMax"
-  | "username";
+  | "username"
+  | "location_prompt_title"
+  | "location_prompt_description"
+  | "location_prompt_allow"
+  | "location_prompt_once"
+  | "location_prompt_deny"
+  | "location_prompt_finding"
+  | "location_prompt_blocked_ios"
+  | "location_prompt_blocked_android"
+  | "location_prompt_device_off";
 
 // Sample dictionaries
 const dictionaries: Record<"en", Record<TranslationKey, string>> = {

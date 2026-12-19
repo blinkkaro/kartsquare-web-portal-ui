@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { AI_LOCATION_STORAGE_KEY, DEFAULT_LOCATION } from "@/constants/aiSearch";
 import { resolveCoords } from "@/services/location/locationClient";
+import { hasNativeLocation, requestNativeLocation } from "@/utils/nativeApp";
 
 /**
  * Where the user is — the one place the whole app reads it from.
@@ -111,7 +112,11 @@ function commit(next: AILocation, persist: boolean) {
 }
 
 /** Turns a GPS fix into a location, naming the nearest known area if there is one. */
-async function commitGps(latitude: number, longitude: number, accuracy?: number): Promise<AILocation> {
+async function commitGps(
+  latitude: number,
+  longitude: number,
+  accuracy?: number,
+): Promise<AILocation> {
   const coords = { latitude, longitude, ...(accuracy ? { accuracy } : {}) };
   // Coordinates first, so results can load while the name is looked up.
   resolvingName = true;
@@ -129,7 +134,11 @@ async function commitGps(latitude: number, longitude: number, accuracy?: number)
     source: "gps",
   };
   // A newer pick or fix may have landed while this one resolved.
-  if (current.source === "gps" && current.coords?.latitude === latitude && current.coords?.longitude === longitude) {
+  if (
+    current.source === "gps" &&
+    current.coords?.latitude === latitude &&
+    current.coords?.longitude === longitude
+  ) {
     commit(next, false);
   } else {
     listeners.forEach((l) => l());
@@ -144,22 +153,37 @@ async function commitGps(latitude: number, longitude: number, accuracy?: number)
  */
 function readGps(
   onSuccess: (latitude: number, longitude: number, accuracy: number) => void,
-  onError: () => void,
+  onError: (denied: boolean) => void,
   maxAgeMs = 60 * 1000,
+  prompt = true,
 ) {
-  if (typeof navigator === "undefined" || !navigator.geolocation) {
-    onError();
+  const readFromBrowser = () => {
+    if (typeof navigator === "undefined" || !navigator.geolocation) {
+      onError(false);
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => onSuccess(pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy),
+      (err) => onError(err.code === err.PERMISSION_DENIED),
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: maxAgeMs },
+    );
+  };
+  // In app builds that offer it, the app reads the location (one native permission dialog, no
+  // second website prompt). No answer: fall back to the browser's geolocation.
+  if (typeof window !== "undefined" && hasNativeLocation()) {
+    void requestNativeLocation(prompt).then((result) => {
+      if (!result) readFromBrowser();
+      else if (result.status === "ok")
+        onSuccess(result.latitude, result.longitude, result.accuracy ?? 0);
+      else onError(result.status === "denied");
+    });
     return;
   }
-  navigator.geolocation.getCurrentPosition(
-    (pos) => onSuccess(pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy),
-    onError,
-    { enableHighAccuracy: true, timeout: 15000, maximumAge: maxAgeMs },
-  );
+  readFromBrowser();
 }
 
 /** Reads GPS in the background and makes it the current location. */
-function locateInBackground(maxAgeMs?: number) {
+function locateInBackground(maxAgeMs?: number, prompt = true) {
   locatingNow = true;
   listeners.forEach((l) => l());
   readGps(
@@ -172,6 +196,7 @@ function locateInBackground(maxAgeMs?: number) {
       listeners.forEach((l) => l());
     },
     maxAgeMs,
+    prompt,
   );
 }
 
@@ -189,7 +214,22 @@ function locateInBackground(maxAgeMs?: number) {
 async function autoLocate() {
   if (autoStarted || typeof window === "undefined") return;
   autoStarted = true;
-  if (!navigator.geolocation) return;
+  if (!navigator.geolocation && !hasNativeLocation()) return;
+
+  // App builds that read location natively: the website's own permission state means nothing
+  // there. Read quietly on every launch (answers only if already allowed); show the phone's
+  // dialog only on the very first launch, unless the user already picked a place.
+  if (hasNativeLocation()) {
+    let promptedBefore = false;
+    try {
+      promptedBefore = localStorage.getItem(PROMPTED_KEY) === "1";
+      localStorage.setItem(PROMPTED_KEY, "1");
+    } catch {
+      /* ignore */
+    }
+    locateInBackground(undefined, !promptedBefore && getSnapshot().source !== "picked");
+    return;
+  }
 
   // Show "finding your location" straight away instead of flashing the default
   // city, then "Near you", then the real area. Cleared on every path that
@@ -249,7 +289,11 @@ export function placeLabel(location: AILocation, fallback = "your area"): string
 
 export function useAILocation() {
   const location = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
-  const autoLocating = useSyncExternalStore(subscribe, () => locatingNow || resolvingName, () => false);
+  const autoLocating = useSyncExternalStore(
+    subscribe,
+    () => locatingNow || resolvingName,
+    () => false,
+  );
   const [locating, setLocating] = useState(false);
   const [locateError, setLocateError] = useState<string | null>(null);
 
@@ -260,31 +304,41 @@ export function useAILocation() {
   /** A place the user picked (with its centre point); clearing it goes back to the default city. */
   const setLocation = useCallback(
     (next: AILocation) =>
-      commit(next.coords ? { ...next, source: next.source ?? "picked" } : DEFAULT_AI_LOCATION, true),
+      commit(
+        next.coords ? { ...next, source: next.source ?? "picked" } : DEFAULT_AI_LOCATION,
+        true,
+      ),
     [],
   );
 
   /** Asks the browser for the exact position (the user tapped "Use my location"). */
-  const locateMe = useCallback((onDone?: (l: AILocation) => void) => {
-    setLocateError(null);
-    if (typeof navigator === "undefined" || !navigator.geolocation) {
-      setLocateError("Location is not available on this device. You can type an area instead.");
-      return;
-    }
-    setLocating(true);
-    readGps(
-      async (lat, lng, accuracy) => {
-        const next = await commitGps(lat, lng, accuracy);
-        setLocating(false);
-        onDone?.(next);
-      },
-      () => {
-        setLocating(false);
-        setLocateError("Couldn't get your location. Allow location access, or type an area instead.");
-      },
-      0, // the user asked for where they are now: never a cached fix
-    );
-  }, []);
+  const locateMe = useCallback(
+    (onDone?: (l: AILocation) => void, onFail?: (denied: boolean) => void) => {
+      setLocateError(null);
+      if (typeof navigator === "undefined" || !navigator.geolocation) {
+        setLocateError("Location is not available on this device. You can type an area instead.");
+        onFail?.(false);
+        return;
+      }
+      setLocating(true);
+      readGps(
+        async (lat, lng, accuracy) => {
+          const next = await commitGps(lat, lng, accuracy);
+          setLocating(false);
+          onDone?.(next);
+        },
+        (denied) => {
+          setLocating(false);
+          setLocateError(
+            "Couldn't get your location. Allow location access, or type an area instead.",
+          );
+          onFail?.(denied);
+        },
+        0, // the user asked for where they are now: never a cached fix
+      );
+    },
+    [],
+  );
 
   return {
     location,

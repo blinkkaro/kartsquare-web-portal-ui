@@ -19,6 +19,7 @@ import NativeBridge from "@/components/common/NativeBridge";
 import GlobalLoading from "@/components/common/Loader/GlobalLoading";
 import NavigationProgress from "@/components/common/Loader/NavigationProgress";
 import OfflineScreen from "@/components/common/OfflineScreen";
+import LocationPrompt from "@/components/common/LocationPrompt";
 import { onSessionEnd } from "@/utils/auth";
 
 function ThemeWrapper({ children }: { children: React.ReactNode }) {
@@ -90,6 +91,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
                 </Suspense>
                 <GlobalLoading />
                 <OfflineScreen />
+                <LocationPrompt />
                 <RegistrationGuard>{children}</RegistrationGuard>
               </ThemeWrapper>
             </SocketProvider>

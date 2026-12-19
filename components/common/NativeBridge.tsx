@@ -4,15 +4,7 @@ import { usePathname } from "next/navigation";
 import { useAppSelector } from "@/store/hooks";
 import { selectCurrentUser, selectIsAuthenticated } from "@/features/ui/authSlice";
 import { getTokens } from "@/utils/auth";
-
-declare global {
-  interface Window {
-    ReactNativeWebView?: { postMessage: (message: string) => void };
-    __KARTSQUARE_WEBVIEW__?: boolean;
-    /** Set only by app builds that draw their own native tab bar. */
-    __KARTSQUARE_NATIVE_TABS__?: boolean;
-  }
-}
+import "@/utils/nativeApp";
 
 /**
  * Inside the Kartsquare mobile app this reports the session to the native
